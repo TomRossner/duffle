@@ -226,6 +226,22 @@ const schedule = {
       other: "{count} plans",
     },
   },
+  staysPage: {
+    title: "Stays",
+    intro: "Where you sleep each night, with check-in times and booking details.",
+    covered: "Every night has a place to stay",
+    gap: {
+      one: "No stay booked for the night of {dates}",
+      other: "No stay booked for the nights of {dates}",
+    },
+    more: {
+      one: "{count} more",
+      other: "{count} more",
+    },
+    night: "Night {current} of {total}",
+    checkoutToday: "Check-out today",
+    past: "Past stays",
+  },
 };
 
 export default schedule;

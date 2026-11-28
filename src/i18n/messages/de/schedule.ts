@@ -229,6 +229,22 @@ const schedule: Translation<Messages["schedule"]> = {
       other: "{count} Pläne",
     },
   },
+  staysPage: {
+    title: "Unterkünfte",
+    intro: "Wo du jede Nacht schläfst, mit Check-in-Zeiten und Buchungsdetails.",
+    covered: "Jede Nacht hat eine Unterkunft",
+    gap: {
+      one: "Keine Unterkunft für die Nacht vom {dates}",
+      other: "Keine Unterkunft für die Nächte vom {dates}",
+    },
+    more: {
+      one: "{count} weitere",
+      other: "{count} weitere",
+    },
+    night: "Nacht {current} von {total}",
+    checkoutToday: "Check-out heute",
+    past: "Vergangene Unterkünfte",
+  },
 };
 
 export default schedule;

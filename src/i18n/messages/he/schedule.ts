@@ -236,6 +236,24 @@ const schedule: Translation<Messages["schedule"]> = {
       other: "{count} תוכניות",
     },
   },
+  staysPage: {
+    title: "לינה",
+    intro: "איפה ישנים בכל לילה, עם שעות צ׳ק-אין ופרטי ההזמנה.",
+    covered: "לכל לילה יש מקום לינה",
+    gap: {
+      one: "אין לינה מוזמנת ללילה של {dates}",
+      two: "אין לינה מוזמנת ללילות של {dates}",
+      other: "אין לינה מוזמנת ללילות של {dates}",
+    },
+    more: {
+      one: "ועוד {count}",
+      two: "ועוד {count}",
+      other: "ועוד {count}",
+    },
+    night: "לילה {current} מתוך {total}",
+    checkoutToday: "צ׳ק-אאוט היום",
+    past: "לינות קודמות",
+  },
 };
 
 export default schedule;

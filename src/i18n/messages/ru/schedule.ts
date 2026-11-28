@@ -247,6 +247,26 @@ const schedule: Translation<Messages["schedule"]> = {
       other: "{count} плана",
     },
   },
+  staysPage: {
+    title: "Жильё",
+    intro: "Где вы ночуете каждую ночь: время заезда и данные брони.",
+    covered: "На каждую ночь есть жильё",
+    gap: {
+      one: "Нет жилья на ночь {dates}",
+      few: "Нет жилья на ночи {dates}",
+      many: "Нет жилья на ночи {dates}",
+      other: "Нет жилья на ночи {dates}",
+    },
+    more: {
+      one: "ещё {count}",
+      few: "ещё {count}",
+      many: "ещё {count}",
+      other: "ещё {count}",
+    },
+    night: "Ночь {current} из {total}",
+    checkoutToday: "Выезд сегодня",
+    past: "Прошлое жильё",
+  },
 };
 
 export default schedule;
