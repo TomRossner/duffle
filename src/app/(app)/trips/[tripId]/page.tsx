@@ -23,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
-import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDateRange, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
+import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
 import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
