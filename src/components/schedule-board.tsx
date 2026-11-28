@@ -15,7 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { WeatherMark } from "@/components/weather-mark";
 import type { Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
-import { formatMonthYear, weekdayNames } from "@/lib/dates";
+import { dayOfWeek, formatMonthYear, weekdayNames } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export type ScheduleDay = {
@@ -243,7 +243,7 @@ function CalendarMonth({
   const t = useT("schedule");
   const locale = useLocale();
   const first = new Date(`${days[0].date}T00:00:00Z`);
-  const lead = (first.getUTCDay() + 6) % 7;
+  const lead = dayOfWeek(first, locale);
   const cells: (ScheduleDay | null)[] = [...Array.from({ length: lead }, () => null), ...days];
   while (cells.length % 7 !== 0) cells.push(null);
 

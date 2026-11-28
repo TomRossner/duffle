@@ -64,11 +64,22 @@ export function formatMonthYear(date: Date, locale: Locale = "en") {
   return dateFormat(locale, { month: "long", year: "numeric" }).format(date);
 }
 
-/** Short weekday names from Monday, for calendar headings. */
+/** The day a calendar week starts on, as getUTCDay() numbers it: Sunday (0) in Hebrew, Monday (1) otherwise. */
+export function weekStartDay(locale: Locale = "en") {
+  return locale === "he" ? 0 : 1;
+}
+
+/** How many days `date` comes after the start of its calendar week (0–6). */
+export function dayOfWeek(date: Date, locale: Locale = "en") {
+  return (date.getUTCDay() - weekStartDay(locale) + 7) % 7;
+}
+
+/** Short weekday names from the locale's first day of the week, for calendar headings. */
 export function weekdayNames(locale: Locale = "en") {
   const format = dateFormat(locale, { weekday: "short" });
-  // 2024-01-01 was a Monday.
-  return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2024, 0, 1 + index))));
+  // 2023-12-31 was a Sunday, so day 0 + the week start lands on the first heading.
+  const first = weekStartDay(locale);
+  return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 11, 31 + first + index))));
 }
 
 /**
