@@ -126,7 +126,11 @@ export function TripTabs({ tripId }: { tripId: string }) {
 
   return (
     <nav aria-label={t("tripSections")} className="glass sticky top-16 z-30 -mx-4 hidden border-b border-foreground/[0.05] px-4 py-2 sm:block lg:hidden">
-      <div ref={scrollerRef} className="scrollbar-none flex gap-1.5 overflow-x-auto">
+      {/* Faded edges show the row scrolls; the padding keeps the first and last pills clear of the fade. */}
+      <div
+        ref={scrollerRef}
+        className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-6 [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]"
+      >
         {allSections.map((section) => {
           const active = isActive(section);
           const Icon = section.icon;

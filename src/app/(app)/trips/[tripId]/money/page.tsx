@@ -266,8 +266,8 @@ function Stat({
       <span
         className={cn(
           "mt-1 font-heading text-2xl font-semibold tabular-nums",
-          tone === "good" && "text-emerald-700 dark:text-emerald-400",
-          tone === "bad" && "text-rose-700 dark:text-rose-400",
+          tone === "good" && "text-success",
+          tone === "bad" && "text-destructive",
         )}
       >
         {children}
@@ -407,7 +407,7 @@ async function ExpenseItem({
           <span className="sr-only">{categoryLabel}</span>
           {row.phase === "PLANNED" ? <Badge variant="outline">{t("list.fromPlan")}</Badge> : null}
           {row.phase === "ACTUAL" && row.paid && !settlement ? (
-            <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 [&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
+            <Badge className="tone-green [&_svg]:text-[var(--tone-icon)]">
               <Check aria-hidden />
               {t("list.paid")}
             </Badge>
