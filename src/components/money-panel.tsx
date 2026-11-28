@@ -1,6 +1,6 @@
 "use client";
 
-import { HandCoins, ReceiptText } from "lucide-react";
+import { HandCoins, Plus, ReceiptText } from "lucide-react";
 import { ExpenseForm } from "@/components/expense-form";
 import { FormDialog } from "@/components/form-dialog";
 import { SettlementForm } from "@/components/settlement-form";
@@ -29,7 +29,15 @@ export function ExpenseFormToggle({
   submitLabel: string;
 }) {
   return (
-    <FormDialog title={label} description={description} icon={<ReceiptText />} triggerClassName="w-full sm:w-fit" wide>
+    <FormDialog
+      title={label}
+      description={description}
+      icon={<ReceiptText />}
+      triggerIcon={<Plus />}
+      triggerVariant="cta"
+      triggerClassName="w-full sm:w-fit"
+      wide
+    >
       <ExpenseForm action={action} members={members} currency={currency} submitLabel={submitLabel} />
     </FormDialog>
   );
@@ -39,10 +47,15 @@ export function SettlementFormToggle({
   tripId,
   members,
   currency,
+  defaults,
+  triggerLabel,
 }: {
   tripId: string;
   members: { id: string; name: string }[];
   currency: string;
+  /** A suggested payment from Settle up: the form opens filled in, from a small button. */
+  defaults?: { fromUserId: string; toUserId: string; amount: number; date: string };
+  triggerLabel?: React.ReactNode;
 }) {
   const t = useT("money");
   return (
@@ -50,10 +63,13 @@ export function SettlementFormToggle({
       title={t("panel.recordTitle")}
       description={t("panel.recordDescription")}
       icon={<HandCoins />}
-      triggerVariant="secondary"
-      triggerClassName="w-full sm:w-fit"
+      triggerIcon={defaults ? <HandCoins /> : undefined}
+      triggerLabel={triggerLabel}
+      triggerVariant={defaults ? "outline" : "secondary"}
+      triggerSize={defaults ? "sm" : "default"}
+      triggerClassName={defaults ? "shrink-0 rounded-full bg-card" : "w-full sm:w-fit"}
     >
-      <SettlementForm tripId={tripId} members={members} currency={currency} />
+      <SettlementForm tripId={tripId} members={members} currency={currency} defaults={defaults} />
     </FormDialog>
   );
 }

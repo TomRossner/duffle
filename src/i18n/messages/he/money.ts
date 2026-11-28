@@ -3,8 +3,8 @@ import type { Translation } from "@/i18n/translate";
 
 const money: Translation<Messages["money"]> = {
   tabs: {
-    planned: "מתוכנן",
-    actual: "במהלך הטיול",
+    planned: "תקציב",
+    actual: "הוצאות",
   },
   stats: {
     groupSpending: "הוצאות הקבוצה",
@@ -166,6 +166,22 @@ const money: Translation<Messages["money"]> = {
     percentSum: "האחוזים חייבים להסתכם ב-100.",
     noRate: "אין שער חליפין מ-{from} ל-{to}. הזינו שער ידני.",
     rateUnavailable: "שירות המטבעות אינו זמין. הזינו שער ידני.",
+  },
+  head: {
+    title: "כסף",
+    intro: "כמה הקבוצה מוציאה, מי שילם על מה ומי חייב למי.",
+  },
+  settleUp: {
+    record: "רישום",
+    recordLabel: "רישום תשלום מ{from} ל{to}",
+  },
+  ledger: {
+    splitWays: {
+      one: "לאדם אחד",
+      two: "מחולק בין שניים",
+      other: "מחולק בין {count}",
+    },
+    yourPart: "החלק שלך {amount}",
   },
 };
 

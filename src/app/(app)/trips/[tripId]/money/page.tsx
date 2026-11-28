@@ -1,8 +1,10 @@
-import { Check, Wallet } from "lucide-react";
+import { Check, ChevronDown, HandCoins, PieChart, Scale, Wallet } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { BalanceSummary } from "@/components/balance-summary";
 import { BudgetSheets } from "@/components/budget-sheets";
-import { ExpenseCategoryTag } from "@/components/expense-category";
+import { ExpenseCategoryIcon } from "@/components/expense-category";
+import { IconTile } from "@/components/icon-tile";
+import { PageHeader, SectionHeading } from "@/components/page-header";
 import { ExpenseRowMenu } from "@/components/expense-editor";
 import { ExpenseSearch } from "@/components/expense-search";
 import { ExpenseFormToggle, SettlementFormToggle } from "@/components/money-panel";
@@ -10,7 +12,6 @@ import { SplitTypeIcon } from "@/components/split-type";
 import { ConvertCurrencyButton, DisplayCurrencyProvider, Money, OriginalAmount } from "@/components/money-view";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createExpense, deleteExpense, markExpensePaid, markExpenseUnpaid, updateExpense } from "@/lib/actions/expenses";
 import { getT } from "@/i18n/server";
@@ -115,12 +116,20 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   const yourNet = balances.find((row) => row.userId === user.id)?.net ?? 0;
 
   return (
-    <Tabs defaultValue="planned">
-      <TabsList>
-        <TabsTrigger value="planned">{t("tabs.planned")}</TabsTrigger>
-        <TabsTrigger value="actual">{t("tabs.actual")}</TabsTrigger>
-      </TabsList>
-      <TabsContent value="planned" className="grid gap-6 pt-4">
+    // Spent is what people come here for during a trip, so it opens first; the budget is one tap away.
+    <Tabs defaultValue="actual" className="grid gap-6">
+      <PageHeader
+        as="h2"
+        title={t("head.title")}
+        description={t("head.intro")}
+        actions={
+          <TabsList>
+            <TabsTrigger value="actual">{t("tabs.actual")}</TabsTrigger>
+            <TabsTrigger value="planned">{t("tabs.planned")}</TabsTrigger>
+          </TabsList>
+        }
+      />
+      <TabsContent value="planned" className="grid gap-6">
         <BudgetSheets
           tripId={tripId}
           currency={trip.baseCurrency}
@@ -143,17 +152,24 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
           }))}
         />
       </TabsContent>
-      <TabsContent value="actual" className="pt-4">
+      <TabsContent value="actual">
         <DisplayCurrencyProvider tripId={tripId} base={trip.baseCurrency}>
           <div className="grid gap-6">
             <div className="grid gap-3 sm:grid-cols-3">
-              <Stat label={t("stats.groupSpending")} hint={t("stats.expensesSoFar", { count: spending.length })}>
+              <Stat
+                icon={<Wallet />}
+                iconTone="tone-sky"
+                label={t("stats.groupSpending")}
+                hint={t("stats.expensesSoFar", { count: spending.length })}
+              >
                 <Money amount={groupTotal} />
               </Stat>
-              <Stat label={t("stats.yourShare")} hint={t("stats.yourShareHint")}>
+              <Stat icon={<PieChart />} iconTone="tone-violet" label={t("stats.yourShare")} hint={t("stats.yourShareHint")}>
                 <Money amount={yourShare} />
               </Stat>
               <Stat
+                icon={<Scale />}
+                iconTone={yourNet > 0.009 ? "tone-green" : yourNet < -0.009 ? "tone-rose" : "tone-slate"}
                 label={yourNet > 0.009 ? t("stats.getBack") : yourNet < -0.009 ? t("stats.owe") : t("stats.balance")}
                 hint={
                   yourNet > 0.009
@@ -164,7 +180,14 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                 }
                 tone={yourNet > 0.009 ? "good" : yourNet < -0.009 ? "bad" : undefined}
               >
-                {Math.abs(yourNet) > 0.009 ? <Money amount={Math.abs(yourNet)} /> : t("stats.settled")}
+                {Math.abs(yourNet) > 0.009 ? (
+                  <bdi dir="ltr">
+                    {yourNet > 0 ? "+" : "−"}
+                    <Money amount={Math.abs(yourNet)} />
+                  </bdi>
+                ) : (
+                  t("stats.settled")
+                )}
               </Stat>
             </div>
 
@@ -183,18 +206,24 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               </div>
             </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("settle.title")}</CardTitle>
-                <CardDescription>{t("settle.description")}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <BalanceSummary currency={trip.baseCurrency} people={people} balances={balances} viewerId={user.id} />
-              </CardContent>
-            </Card>
+            <section className="grid gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5">
+              <div className="flex items-start gap-3">
+                <IconTile tone="tone-orange" className="size-10 rounded-2xl [&_svg]:size-5">
+                  <HandCoins />
+                </IconTile>
+                <SectionHeading title={t("settle.title")} description={t("settle.description")} />
+              </div>
+              <BalanceSummary
+                tripId={tripId}
+                currency={trip.baseCurrency}
+                people={people}
+                balances={balances}
+                viewerId={user.id}
+              />
+            </section>
 
             <section className="grid gap-3">
-              <h2 className="font-heading text-base font-medium">{t("list.heading")}</h2>
+              <SectionHeading title={t("list.heading")} />
               {ledger.length > 0 ? <ExpenseSearch entries={searchEntries} /> : null}
               <ExpenseList
                 tripId={tripId}
@@ -212,22 +241,31 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
 }
 
 function Stat({
+  icon,
+  iconTone,
   label,
   hint,
   tone,
   children,
 }: {
+  icon: React.ReactNode;
+  iconTone: string;
   label: string;
   hint: string;
   tone?: "good" | "bad";
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-1 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    <div className="grid content-start gap-1 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05]">
+      <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+        <IconTile tone={iconTone} className="size-8 rounded-xl [&_svg]:size-4">
+          {icon}
+        </IconTile>
+        {label}
+      </span>
       <span
         className={cn(
-          "font-heading text-2xl font-semibold",
+          "mt-1 font-heading text-2xl font-semibold tabular-nums",
           tone === "good" && "text-emerald-700 dark:text-emerald-400",
           tone === "bad" && "text-rose-700 dark:text-rose-400",
         )}
@@ -301,11 +339,11 @@ async function ExpenseList({
         );
         return (
           <div key={formatDate(dayRows[0].date)} className="grid gap-2">
-            <div className="flex items-baseline justify-between gap-3 px-1 text-xs font-medium text-muted-foreground">
+            <div className="flex items-baseline justify-between gap-3 px-1 text-xs font-semibold text-muted-foreground">
               <span>{formatDateLong(dayRows[0].date, t.locale)}</span>
               {dayTotal > 0 ? <span>{t.rich("list.spent", { amount: <Money amount={dayTotal} /> })}</span> : null}
             </div>
-            <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+            <ul className="divide-y divide-foreground/[0.06] rounded-3xl bg-card shadow-soft ring-1 ring-foreground/[0.05]">
               {dayRows.map((row) => (
                 <ExpenseItem
                   key={row.id}
@@ -344,18 +382,29 @@ async function ExpenseItem({
     person.id === viewerId ? tCommon("you") : firstName(person.name);
   const fxRate = Number(row.fxRate);
   const recipient = settlement ? row.shares[0]?.user : null;
+  const tLabels = await getT("labels");
+  const categoryLabel = tLabels.dynamic(
+    `expenseCategories.${row.category}`,
+    undefined,
+    EXPENSE_CATEGORY_LABELS[row.category as keyof typeof EXPENSE_CATEGORY_LABELS] ?? row.category,
+  );
+  const viewerShare = row.shares.find((share) => share.user.id === viewerId);
+  const yourPart = viewerShare ? roundMoney(Number(viewerShare.amount) * fxRate) : null;
 
   return (
     <li
       data-expense-id={row.id}
-      className="flex scroll-mt-24 items-start gap-3 px-3 py-3 transition-[background-color,box-shadow] duration-500 first:rounded-t-xl last:rounded-b-xl data-flash:bg-primary/10 data-flash:ring-2 data-flash:ring-primary data-flash:ring-inset"
+      className="flex scroll-mt-24 items-start gap-3 px-3.5 py-3.5 transition-[background-color,box-shadow] duration-500 first:rounded-t-3xl last:rounded-b-3xl data-flash:bg-primary/10 data-flash:ring-2 data-flash:ring-primary data-flash:ring-inset"
     >
-      <div className="grid min-w-0 flex-1 gap-1.5">
+      <span title={categoryLabel}>
+        <ExpenseCategoryIcon category={row.category} className="size-9 rounded-xl" />
+      </span>
+      <div className="grid min-w-0 flex-1 gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">
             {settlement && recipient ? paymentTitle(t, row.paidBy, recipient, viewerId) : row.title}
           </span>
-          <ExpenseCategoryTag category={row.category} className="whitespace-nowrap" />
+          <span className="sr-only">{categoryLabel}</span>
           {row.phase === "PLANNED" ? <Badge variant="outline">{t("list.fromPlan")}</Badge> : null}
           {row.phase === "ACTUAL" && row.paid && !settlement ? (
             <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 [&_svg]:text-emerald-600 dark:[&_svg]:text-emerald-400">
@@ -375,17 +424,30 @@ async function ExpenseItem({
                 })}
               </span>
             </span>
-            <span className="inline-flex flex-wrap items-center gap-x-1">
-              <SplitTypeIcon splitType={row.splitType} />
-              {t("list.split")}{" "}
-              {row.shares.map((share, index) => (
-                <span key={share.user.id}>
-                  {index > 0 ? " · " : ""}
-                  {name(share.user)} <Money amount={roundMoney(Number(share.amount) * fxRate)} />
-                </span>
-              ))}
-            </span>
+            {yourPart != null ? (
+              <span className="font-medium text-foreground">
+                {t.rich("ledger.yourPart", { amount: <Money amount={yourPart} /> })}
+              </span>
+            ) : null}
           </div>
+        )}
+        {settlement ? null : (
+          // Who owes what for this expense, folded away until wanted.
+          <details className="group/split text-xs text-muted-foreground">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full hover:text-foreground [&::-webkit-details-marker]:hidden">
+              <SplitTypeIcon splitType={row.splitType} />
+              {t("ledger.splitWays", { count: row.shares.length })}
+              <ChevronDown className="size-3.5 transition-transform group-open/split:rotate-180" aria-hidden />
+            </summary>
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {row.shares.map((share) => (
+                <li key={share.user.id} className="inline-flex items-center gap-1.5 rounded-full bg-surface py-0.5 ps-0.5 pe-2.5">
+                  <Avatar name={share.user.name} userId={share.user.id} imageKey={share.user.imageKey} />
+                  {name(share.user)} <Money amount={roundMoney(Number(share.amount) * fxRate)} className="font-medium text-foreground" />
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         {row.notes ? <p className="text-xs text-muted-foreground">{row.notes}</p> : null}
       </div>

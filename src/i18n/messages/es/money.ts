@@ -3,8 +3,8 @@ import type { Translation } from "@/i18n/translate";
 
 const money: Translation<Messages["money"]> = {
   tabs: {
-    planned: "Planificado",
-    actual: "Durante el viaje",
+    planned: "Presupuesto",
+    actual: "Gastado",
   },
   stats: {
     groupSpending: "Gasto del grupo",
@@ -165,6 +165,21 @@ const money: Translation<Messages["money"]> = {
     percentSum: "Los porcentajes deben sumar 100.",
     noRate: "No hay tipo de cambio de {from} a {to}. Introduce uno manual.",
     rateUnavailable: "El servicio de divisas no está disponible. Introduce un tipo manual.",
+  },
+  head: {
+    title: "Dinero",
+    intro: "Lo que gasta el grupo, quién pagó qué y quién debe a quién.",
+  },
+  settleUp: {
+    record: "Registrar",
+    recordLabel: "Registrar el pago de {from} a {to}",
+  },
+  ledger: {
+    splitWays: {
+      one: "Para una persona",
+      other: "Dividido entre {count}",
+    },
+    yourPart: "Tu parte {amount}",
   },
 };
 

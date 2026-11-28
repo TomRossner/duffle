@@ -13,11 +13,14 @@ export function SettlementForm({
   tripId,
   members,
   currency,
+  defaults,
   onSaved,
 }: {
   tripId: string;
   members: { id: string; name: string }[];
   currency: string;
+  /** Filled in from a suggested payment in Settle up. */
+  defaults?: { fromUserId: string; toUserId: string; amount: number; date: string };
   onSaved?: () => void;
 }) {
   const t = useT("money");
@@ -35,7 +38,7 @@ export function SettlementForm({
     <form action={formAction} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("form.from")}>
-          <Select name="fromUserId" defaultValue={members[0]?.id}>
+          <Select name="fromUserId" defaultValue={defaults?.fromUserId ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.name}
@@ -44,7 +47,7 @@ export function SettlementForm({
           </Select>
         </Field>
         <Field label={t("form.to")}>
-          <Select name="toUserId" defaultValue={members[1]?.id ?? members[0]?.id}>
+          <Select name="toUserId" defaultValue={defaults?.toUserId ?? members[1]?.id ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.name}
@@ -53,11 +56,11 @@ export function SettlementForm({
           </Select>
         </Field>
         <Field label={t("form.amount")}>
-          <Input name="amount" type="number" min="0.01" step="0.01" required />
+          <Input name="amount" type="number" min="0.01" step="0.01" defaultValue={defaults?.amount.toFixed(2)} required />
         </Field>
         <CurrencyRateFields defaultValue={currency} baseCurrency={currency} withSymbols />
         <Field label={t("form.date")}>
-          <Input name="date" type="date" required />
+          <Input name="date" type="date" defaultValue={defaults?.date} required />
         </Field>
       </div>
       {state && "error" in state ? <p className="text-sm text-destructive">{state.error}</p> : null}

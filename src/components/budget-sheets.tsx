@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { EllipsisVertical, Pencil, Plus, Sheet, Trash2 } from "lucide-react";
+import { EllipsisVertical, FileSpreadsheet, Pencil, Plus, Sheet, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -84,9 +84,12 @@ function ImportExcelButton({ tripId }: { tripId: string }) {
     <div className="grid gap-1">
       <Button
         type="button"
+        variant="outline"
+        className="w-full sm:w-fit"
         disabled={pending}
         onClick={() => inputRef.current?.click()}
       >
+        <FileSpreadsheet />
         {pending ? t("sheets.reading") : t("sheets.import")}
       </Button>
       <input
@@ -182,11 +185,18 @@ export function BudgetSheets({
   return (
     <section className="grid gap-4">
       <div>
-        <h2 className="text-base font-medium">{t("sheets.heading")}</h2>
+        <h3 className="font-heading text-lg font-semibold tracking-tight">{t("sheets.heading")}</h3>
         <p className="text-sm text-muted-foreground">{t("sheets.hint")}</p>
       </div>
       <div className="grid grid-cols-2 items-start gap-2 sm:flex sm:flex-wrap">
-        <FormDialog title={t("sheets.addTableTitle")} description={t("sheets.addTableDescription")}>
+        <FormDialog
+          title={t("sheets.addTableTitle")}
+          description={t("sheets.addTableDescription")}
+          icon={<Sheet />}
+          triggerIcon={<Plus />}
+          triggerVariant="cta"
+          triggerClassName="w-full sm:w-fit"
+        >
           <ActionForm action={createBudgetTable.bind(null, tripId)} submitLabel={t("sheets.addTable")}>
             <Field label={t("sheets.name")}>
               <Input name="title" placeholder={t("sheets.namePlaceholder")} />

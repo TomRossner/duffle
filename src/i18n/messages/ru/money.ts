@@ -3,8 +3,8 @@ import type { Translation } from "@/i18n/translate";
 
 const money: Translation<Messages["money"]> = {
   tabs: {
-    planned: "План",
-    actual: "В поездке",
+    planned: "Бюджет",
+    actual: "Потрачено",
   },
   stats: {
     groupSpending: "Расходы группы",
@@ -169,6 +169,23 @@ const money: Translation<Messages["money"]> = {
     percentSum: "Проценты должны в сумме давать 100.",
     noRate: "Нет курса из {from} в {to}. Введите курс вручную.",
     rateUnavailable: "Сервис валют недоступен. Введите курс вручную.",
+  },
+  head: {
+    title: "Деньги",
+    intro: "Сколько тратит группа, кто за что платил и кто кому должен.",
+  },
+  settleUp: {
+    record: "Записать",
+    recordLabel: "Записать платёж: {from} → {to}",
+  },
+  ledger: {
+    splitWays: {
+      one: "На одного",
+      few: "На {count} человек",
+      many: "На {count} человек",
+      other: "На {count} человек",
+    },
+    yourPart: "Ваша доля {amount}",
   },
 };
 

@@ -1,7 +1,7 @@
 const money = {
   tabs: {
-    planned: "Planned",
-    actual: "Mid-trip",
+    planned: "Budget",
+    actual: "Spent",
   },
   stats: {
     groupSpending: "Group spending",
@@ -162,6 +162,21 @@ const money = {
     percentSum: "Percents must add up to 100.",
     noRate: "No exchange rate for {from} to {to}. Enter a manual rate.",
     rateUnavailable: "Currency service is unavailable. Enter a manual rate.",
+  },
+  head: {
+    title: "Money",
+    intro: "What the group spends, who paid for what, and who owes whom.",
+  },
+  settleUp: {
+    record: "Record",
+    recordLabel: "Record {from} paying {to}",
+  },
+  ledger: {
+    splitWays: {
+      one: "For one person",
+      other: "Split {count} ways",
+    },
+    yourPart: "Your part {amount}",
   },
 };
 

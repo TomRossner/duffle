@@ -1,19 +1,23 @@
 import { ArrowRight, PartyPopper } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { SettlementFormToggle } from "@/components/money-panel";
 import { Money } from "@/components/money-view";
 import { getT } from "@/i18n/server";
+import { formatDate } from "@/lib/dates";
 import { simplifyDebts, type BalanceRow } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 type Person = { id: string; name: string; imageKey?: string | null };
 
-/** Who pays whom to settle the trip, plus where each traveler stands overall. */
+/** Who pays whom to settle the trip, each with a one-tap Record, plus where each traveler stands overall. */
 export async function BalanceSummary({
+  tripId,
   currency,
   people,
   balances,
   viewerId,
 }: {
+  tripId: string;
   currency: string;
   people: Person[];
   balances: BalanceRow[];
@@ -25,6 +29,7 @@ export async function BalanceSummary({
   const person = (id: string) => byId.get(id) ?? { id, name: t("balance.traveler"), imageKey: null };
   const label = (id: string) => (id === viewerId ? tCommon("you") : person(id).name);
   const transfers = simplifyDebts(balances);
+  const today = formatDate(new Date());
 
   if (balances.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("balance.empty")}</p>;
@@ -35,8 +40,8 @@ export async function BalanceSummary({
   return (
     <div className="grid gap-5">
       {transfers.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <PartyPopper className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+        <p className="tone-green flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium">
+          <PartyPopper className="size-4 text-[var(--tone-icon)]" aria-hidden />
           {t("balance.settledUp")}
         </p>
       ) : (
@@ -49,11 +54,11 @@ export async function BalanceSummary({
               <li
                 key={`${transfer.fromUserId}-${transfer.toUserId}`}
                 className={cn(
-                  "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2.5 ring-1 ring-foreground/10",
-                  involvesViewer && "bg-muted/60",
+                  "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface px-3.5 py-3",
+                  involvesViewer && "ring-1 ring-primary/30",
                 )}
               >
-                <span className="inline-flex min-w-0 items-center gap-2">
+                <span className="inline-flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                   <Avatar name={from.name} userId={from.id} imageKey={from.imageKey} />
                   <span className="font-medium">{label(from.id)}</span>
                   <span className="text-muted-foreground">{from.id === viewerId ? t("balance.youPay") : t("balance.pays")}</span>
@@ -61,7 +66,21 @@ export async function BalanceSummary({
                   <Avatar name={to.name} userId={to.id} imageKey={to.imageKey} />
                   <span className="font-medium">{to.id === viewerId ? t("balance.you") : to.name}</span>
                 </span>
-                <Money amount={transfer.amount} currency={currency} className="ms-auto text-base font-semibold" />
+                <span className="ms-auto flex items-center gap-2">
+                  <Money amount={transfer.amount} currency={currency} className="font-heading text-base font-semibold" />
+                  <SettlementFormToggle
+                    tripId={tripId}
+                    members={people}
+                    currency={currency}
+                    defaults={{ fromUserId: from.id, toUserId: to.id, amount: transfer.amount, date: today }}
+                    triggerLabel={
+                      <>
+                        <span aria-hidden>{t("settleUp.record")}</span>
+                        <span className="sr-only">{t("settleUp.recordLabel", { from: from.name, to: to.name })}</span>
+                      </>
+                    }
+                  />
+                </span>
               </li>
             );
           })}
@@ -69,7 +88,7 @@ export async function BalanceSummary({
       )}
 
       <div className="grid gap-2">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("balance.standings")}</p>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("balance.standings")}</p>
         <ul className="flex flex-wrap gap-2">
           {standings.map((row) => {
             const who = person(row.userId);
@@ -81,19 +100,17 @@ export async function BalanceSummary({
             return (
               <li
                 key={row.userId}
-                className="inline-flex items-center gap-2 rounded-full py-1 pe-3 ps-1 text-sm ring-1 ring-foreground/10"
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full py-1 ps-1 pe-3 text-sm",
+                  owed ? "tone-green" : owes ? "tone-rose" : "bg-surface",
+                )}
               >
                 <Avatar name={who.name} userId={who.id} imageKey={who.imageKey} />
-                <span>{label(row.userId)}</span>
+                <span className="font-medium">{label(row.userId)}</span>
                 {owed || owes ? (
-                  <span
-                    className={cn(
-                      "font-medium",
-                      owed ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400",
-                    )}
-                  >
+                  <span>
                     {t.rich(verb, {
-                      amount: <Money amount={Math.abs(row.net)} currency={currency} />,
+                      amount: <Money amount={Math.abs(row.net)} currency={currency} className="font-semibold" />,
                     })}
                   </span>
                 ) : (
