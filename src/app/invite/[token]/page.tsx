@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { CircleAlert, LinkIcon } from "lucide-react";
 import { InlineAction } from "@/components/action-form";
-import { CardContent } from "@/components/ui/card";
 import { InviteShell, TripInviteCard } from "@/components/trip-invite-card";
 import { acceptInvite, declineInvite } from "@/lib/actions/trips";
 import { getT } from "@/i18n/server";
@@ -24,15 +23,15 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   if (!invite || invite.status !== "PENDING" || invite.expiresAt < new Date()) {
     return (
       <InviteShell>
-        <CardContent className="grid justify-items-center gap-2 py-4 text-center">
-          <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <div className="grid justify-items-center gap-2 p-8 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-secondary text-primary">
             <LinkIcon className="size-5" />
           </span>
-          <h1 className="text-lg font-semibold">{t("invitePage.unavailableTitle")}</h1>
+          <h1 className="font-heading text-xl font-semibold">{t("invitePage.unavailableTitle")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("invitePage.unavailableBody")}
           </p>
-        </CardContent>
+        </div>
       </InviteShell>
     );
   }
@@ -56,8 +55,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           <InlineAction action={declineInvite.bind(null, token)} label={t("invites.decline")} variant="outline" fullWidth />
         </div>
       ) : (
-        <div className="flex gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="tone-amber flex gap-2.5 rounded-2xl p-3.5 text-sm">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" />
           <p className="min-w-0 break-words">
             {t.rich("invitePage.wrongEmail", {
               email: invite.email,

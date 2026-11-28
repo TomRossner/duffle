@@ -3,35 +3,65 @@ import type { Translation } from "@/i18n/translate";
 
 const guide: Translation<Messages["guide"]> = {
   landing: {
-    heading: "Ein Ort für die ganze Reise.",
-    intro: "Teile eine Reise mit allen, die mitkommen. Karte, Wetter, Zeitplan, Dokumente, Versicherung, Packliste und wer wem was schuldet – alles an einem Ort.",
-    register: "Konto erstellen",
+    eyebrow: "Gruppenreisen entspannt planen",
+    heading: "Gemeinsam planen. Jeden Tag genießen.",
+    intro: "Ein gemeinsamer Ort für Plan, Karte, Wetter, Packliste und wer wem was schuldet – für alle, die mitkommen.",
+    register: "Jetzt planen",
     signIn: "Anmelden",
     features: "Funktionen",
+    featuresTitle: "Alles, was die Reise braucht – und nicht mehr",
+    featuresIntro: "Jeder Teil von Duffle macht eine Sache gut, und alle auf der Reise sehen dasselbe.",
     map: {
       title: "Karte",
-      body: "Jeder Halt, markiert und geteilt.",
+      body: "Jeder Stopp markiert, die Route nur einen Tipp entfernt.",
     },
     schedule: {
-      title: "Zeitplan",
-      body: "Ein Plan, den alle sehen.",
+      title: "Ablauf",
+      body: "Flüge, Unterkünfte und Pläne in einer Zeitleiste, Tag für Tag.",
     },
     weather: {
       title: "Wetter",
-      body: "Vorhersagen für dein Reiseziel.",
+      body: "Die Vorhersage für jeden Ort, an den Tagen, an denen du dort bist.",
     },
     documents: {
       title: "Dokumente",
-      body: "Pässe, Tickets und Versicherungen.",
+      body: "Pässe, Tickets und Versicherung – griffbereit, wenn du sie brauchst.",
     },
     packing: {
       title: "Packen",
-      body: "Listen aus deinem Kleiderschrank.",
+      body: "Taschen aus deinem eigenen Kleiderschrank gepackt, plus eine gemeinsame Liste.",
     },
     expenses: {
-      title: "Ausgaben",
-      body: "Behalte im Blick, wer wem was schuldet.",
+      title: "Geld",
+      body: "Kosten fair teilen und sehen, wer wem was schuldet – in jeder Währung.",
     },
+    preview: {
+      trip: "Langes Wochenende in Lissabon",
+      dates: "9.–12. Okt.",
+      day: "Heute",
+      plan1: "Mit der Tram 28 nach Alfama",
+      plan2: "Abendessen in der Taberna",
+      weather: "Sonnig, 24°",
+      split: "Maya hat das Abendessen bezahlt",
+      splitAmount: "42 € · durch 3 geteilt",
+      packed: "12 von 15 gepackt",
+    },
+    stepsTitle: "In drei Schritten startklar",
+    step1: {
+      title: "Reise erstellen",
+      body: "Wähle Daten, Länder und Währung.",
+    },
+    step2: {
+      title: "Leute einladen",
+      body: "Teile einen Link oder QR-Code. Alle planen zusammen.",
+    },
+    step3: {
+      title: "Los geht's",
+      body: "Ablauf, Wetter und Taschen reisen mit dir.",
+    },
+    closingTitle: "Wohin geht es als Nächstes?",
+    closingBody: "Deine nächste Reise ist nur ein paar Tipps entfernt.",
+    footer: "Gemacht für Menschen, die zusammen reisen.",
   },
   how: {
     metaTitle: "So funktioniert's",

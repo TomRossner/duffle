@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { LinkIcon } from "lucide-react";
 import { InlineAction } from "@/components/action-form";
-import { CardContent } from "@/components/ui/card";
 import { InviteShell, TripInviteCard } from "@/components/trip-invite-card";
 import { acceptJoin } from "@/lib/actions/trips";
 import { getT } from "@/i18n/server";
@@ -24,15 +23,15 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   if (!trip) {
     return (
       <InviteShell>
-        <CardContent className="grid justify-items-center gap-2 py-4 text-center">
-          <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <div className="grid justify-items-center gap-2 p-8 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-secondary text-primary">
             <LinkIcon className="size-5" />
           </span>
-          <h1 className="text-lg font-semibold">{t("invitePage.linkUnavailableTitle")}</h1>
+          <h1 className="font-heading text-xl font-semibold">{t("invitePage.linkUnavailableTitle")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("invitePage.linkUnavailableBody")}
           </p>
-        </CardContent>
+        </div>
       </InviteShell>
     );
   }

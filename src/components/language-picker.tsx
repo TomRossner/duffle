@@ -35,7 +35,7 @@ export function LanguagePicker({ className, compact = false }: { className?: str
         aria-label={t("language")}
         disabled={pending}
         className={cn(
-          "flex h-11 items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 text-base outline-none sm:h-8 sm:px-2 sm:text-sm",
+          "flex h-11 items-center justify-between gap-2 rounded-full border border-input bg-card px-3.5 text-base shadow-[0_1px_2px_var(--shadow-color-1)] outline-none transition-colors hover:bg-secondary/60 sm:h-9 sm:px-3 sm:text-sm",
           "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
           "data-popup-open:border-ring data-popup-open:ring-3 data-popup-open:ring-ring/50",
           compact ? "w-auto" : "w-full",

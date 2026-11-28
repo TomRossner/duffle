@@ -3,35 +3,65 @@ import type { Translation } from "@/i18n/translate";
 
 const guide: Translation<Messages["guide"]> = {
   landing: {
-    heading: "Un solo lugar para todo el viaje.",
-    intro: "Comparte un viaje con quienes van. Mantén juntos el mapa, el tiempo, el itinerario, los documentos, el seguro, la lista de equipaje y quién debe qué.",
-    register: "Crear una cuenta",
+    eyebrow: "La forma tranquila de planear un viaje en grupo",
+    heading: "Planead el viaje juntos. Disfrutad cada día.",
+    intro: "Un lugar compartido para el plan, el mapa, el tiempo, el equipaje y quién debe qué, para todos los que van.",
+    register: "Empezar a planear",
     signIn: "Iniciar sesión",
     features: "Funciones",
+    featuresTitle: "Todo lo que el viaje necesita, nada que no",
+    featuresIntro: "Cada parte de Duffle hace bien una cosa, y todos en el viaje ven lo mismo.",
     map: {
       title: "Mapa",
-      body: "Cada parada, marcada y compartida.",
+      body: "Cada parada marcada, con indicaciones a un toque.",
     },
     schedule: {
       title: "Itinerario",
-      body: "Un itinerario que todos pueden ver.",
+      body: "Vuelos, alojamientos y planes en una línea de tiempo día a día.",
     },
     weather: {
       title: "Tiempo",
-      body: "Previsiones para tu destino.",
+      body: "El pronóstico de cada lugar, en los días que estás allí.",
     },
     documents: {
       title: "Documentos",
-      body: "Pasaportes, billetes y seguros.",
+      body: "Pasaportes, billetes y seguro, listos cuando los necesites.",
     },
     packing: {
       title: "Equipaje",
-      body: "Listas creadas a partir de tu armario.",
+      body: "Maletas hechas desde tu propio armario, con una lista compartida.",
     },
     expenses: {
-      title: "Gastos",
-      body: "Controla quién debe qué.",
+      title: "Dinero",
+      body: "Divide gastos de forma justa y mira quién debe a quién, en cualquier moneda.",
     },
+    preview: {
+      trip: "Fin de semana en Lisboa",
+      dates: "9 – 12 oct",
+      day: "Hoy",
+      plan1: "Tranvía 28 a Alfama",
+      plan2: "Cena en la taberna",
+      weather: "Soleado, 24°",
+      split: "Maya pagó la cena",
+      splitAmount: "42 € · entre 3",
+      packed: "12 de 15 listos",
+    },
+    stepsTitle: "Listo en tres pasos",
+    step1: {
+      title: "Crea un viaje",
+      body: "Elige las fechas, los países y la moneda.",
+    },
+    step2: {
+      title: "Invita a tu gente",
+      body: "Comparte un enlace o un código QR. Todos planean juntos.",
+    },
+    step3: {
+      title: "A viajar",
+      body: "El itinerario, el tiempo y tus maletas viajan contigo.",
+    },
+    closingTitle: "¿Adónde vamos ahora?",
+    closingBody: "Tu próximo viaje está a unos toques.",
+    footer: "Hecho para quienes viajan juntos.",
   },
   how: {
     metaTitle: "Cómo funciona",

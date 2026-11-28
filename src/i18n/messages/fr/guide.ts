@@ -3,35 +3,65 @@ import type { Translation } from "@/i18n/translate";
 
 const guide: Translation<Messages["guide"]> = {
   landing: {
-    heading: "Un seul endroit pour tout le voyage.",
-    intro: "Partagez un voyage avec ceux qui partent. Gardez ensemble la carte, la météo, le programme, les documents, l'assurance, la liste de bagages et qui doit quoi.",
-    register: "Créer un compte",
+    eyebrow: "La façon sereine d'organiser un voyage à plusieurs",
+    heading: "Préparez le voyage ensemble. Profitez de chaque jour.",
+    intro: "Un seul espace partagé pour le programme, la carte, la météo, les bagages et qui doit quoi, pour tous ceux qui partent.",
+    register: "Commencer",
     signIn: "Se connecter",
     features: "Fonctionnalités",
+    featuresTitle: "Tout ce dont le voyage a besoin, rien de plus",
+    featuresIntro: "Chaque partie de Duffle fait une seule chose, bien, et tous les voyageurs voient la même chose.",
     map: {
       title: "Carte",
-      body: "Chaque étape, épinglée et partagée.",
+      body: "Chaque étape épinglée, l'itinéraire à portée de doigt.",
     },
     schedule: {
       title: "Programme",
-      body: "Un programme visible par tous.",
+      body: "Vols, hébergements et activités sur une frise jour par jour.",
     },
     weather: {
       title: "Météo",
-      body: "Les prévisions là où vous allez.",
+      body: "Les prévisions de chaque lieu, les jours où vous y êtes.",
     },
     documents: {
       title: "Documents",
-      body: "Passeports, billets et assurances.",
+      body: "Passeports, billets et assurance, prêts quand il le faut.",
     },
     packing: {
       title: "Bagages",
-      body: "Des listes tirées de votre garde-robe.",
+      body: "Des valises faites depuis votre propre garde-robe, avec une liste commune.",
     },
     expenses: {
-      title: "Dépenses",
-      body: "Suivez qui doit quoi.",
+      title: "Argent",
+      body: "Partagez les frais équitablement et voyez qui doit quoi, dans toutes les devises.",
     },
+    preview: {
+      trip: "Long week-end à Lisbonne",
+      dates: "9 – 12 oct.",
+      day: "Aujourd'hui",
+      plan1: "Tram 28 jusqu'à Alfama",
+      plan2: "Dîner à la taberna",
+      weather: "Ensoleillé, 24°",
+      split: "Maya a payé le dîner",
+      splitAmount: "42 € · partagé en 3",
+      packed: "12 sur 15 prêts",
+    },
+    stepsTitle: "Prêt en trois étapes",
+    step1: {
+      title: "Créez un voyage",
+      body: "Choisissez les dates, les pays et la devise.",
+    },
+    step2: {
+      title: "Invitez vos proches",
+      body: "Partagez un lien ou un QR code. Tout le monde prépare ensemble.",
+    },
+    step3: {
+      title: "Partez",
+      body: "Le programme, la météo et vos bagages voyagent avec vous.",
+    },
+    closingTitle: "Où allez-vous ensuite ?",
+    closingBody: "Votre prochain voyage est à quelques clics.",
+    footer: "Conçu pour ceux qui voyagent ensemble.",
   },
   how: {
     metaTitle: "Comment ça marche",

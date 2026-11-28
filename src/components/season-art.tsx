@@ -85,7 +85,7 @@ function Winter() {
       <path d="M0 240 V205 Q150 175 300 200 T600 195 V240Z" fill="var(--scene-near)" />
       <path d="M0 240 V222 Q160 205 320 220 T600 215 V240Z" fill="var(--scene-dot)" opacity="0.85" />
       {/* a few pines */}
-      {[70, 96, 520, 548].map((x, i) => (
+      {[470, 496, 540, 566].map((x, i) => (
         <path key={x} d={`M${x} ${212 - (i % 2) * 6} l12 -34 l12 34Z`} fill="var(--scene-near)" opacity="0.9" />
       ))}
     </g>
@@ -131,8 +131,8 @@ function Autumn() {
     <g>
       <path d="M0 175 Q120 130 250 160 T600 140 V240 H0Z" fill="var(--scene-far)" />
       <path d="M0 200 Q140 160 300 190 T600 175 V240 H0Z" fill="var(--scene-mid)" />
-      <Tree x={110} y={165} r={16} />
-      <Tree x={140} y={172} r={11} />
+      <Tree x={400} y={170} r={11} />
+      <Tree x={430} y={164} r={15} />
       <Tree x={470} y={160} r={18} />
       <Tree x={505} y={170} r={12} />
       <path d="M0 240 V215 Q170 195 330 214 T600 205 V240Z" fill="var(--scene-near)" />

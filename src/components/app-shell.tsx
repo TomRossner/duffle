@@ -4,20 +4,11 @@ import { AppNav, BottomNav } from "@/components/app-nav";
 import { BackButton } from "@/components/back-button";
 import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
+import { Wordmark } from "@/components/wordmark";
 import { refreshUpcomingFlights } from "@/lib/flight-refresh";
 import { prisma } from "@/lib/prisma";
 import { seasonToday } from "@/lib/season";
 import { requireUser } from "@/lib/trip-access";
-
-/** The Duffle mark and wordmark. */
-export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span className={`inline-flex shrink-0 items-center gap-2 ${className ?? ""}`}>
-      <img src="/duffle-bag.webp" alt="" className="h-8 w-auto -translate-y-px sm:h-9" />
-      <span className="font-heading text-[1.35rem] font-semibold tracking-tight text-foreground">Duffle</span>
-    </span>
-  );
-}
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const sessionUser = await requireUser();
