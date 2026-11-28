@@ -11,6 +11,7 @@ import { PendingInvites } from "@/components/pending-invites";
 import { ProfileEditor } from "@/components/profile-editor";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PageHeader } from "@/components/page-header";
+import { SeasonArt } from "@/components/season-art";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,7 @@ import { getT } from "@/i18n/server";
 import { countryList, countryName, formatPhone } from "@/lib/account-details";
 import { formatDate, formatDateRange, formatDateText, formatMonthYear } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { tripSeason } from "@/lib/season";
 import { requireUser } from "@/lib/trip-access";
 import { notFound } from "next/navigation";
 
@@ -81,6 +83,7 @@ export default async function ProfilePage() {
               startDate: true,
               endDate: true,
               countries: true,
+              destinations: { select: { lat: true } },
             },
           },
         },
@@ -218,27 +221,41 @@ export default async function ProfilePage() {
             <ul className="grid gap-2">
               {user.memberships.map((membership) => {
                 const countries = membership.trip.countries;
+                const season = tripSeason(membership.trip);
                 return (
                   <li key={membership.id}>
                     <Link
                       href={`/trips/${membership.trip.id}`}
-                      className="group flex flex-col gap-1.5 rounded-2xl bg-surface px-3.5 py-3 transition-colors hover:bg-secondary sm:flex-row sm:items-center sm:justify-between sm:gap-2"
+                      className="group relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-surface px-3.5 py-3 transition-colors hover:bg-secondary"
                     >
-                      <span className="grid min-w-0 justify-items-start gap-0.5">
-                        <span className="font-heading font-semibold break-words">{membership.trip.name}</span>
-                        {countries.length > 0 ? (
-                          <FlagStack codes={countries} label={countryList(countries, locale)} size="sm" />
-                        ) : null}
-                      </span>
-                      <span className="flex shrink-0 items-center gap-2">
-                        <span className="whitespace-nowrap text-sm text-muted-foreground">
-                          {formatDateRange(membership.trip.startDate, membership.trip.endDate, locale)}
-                        </span>
-                        <Badge variant="secondary">{membership.role === "ADMIN" ? t("admin") : t("traveler")}</Badge>
-                        <ChevronRight
-                          className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                          aria-hidden
+                      {/* The trip's season scene on the end side, fading out towards the text. */}
+                      <span
+                        data-season={season}
+                        aria-hidden
+                        className="atmo-hero pointer-events-none absolute inset-y-0 end-0 -z-10 w-3/5 [mask-image:linear-gradient(to_left,black_25%,transparent)] sm:w-2/5 rtl:[mask-image:linear-gradient(to_right,black_25%,transparent)]"
+                      >
+                        <SeasonArt
+                          season={season}
+                          animated={false}
+                          sun={false}
+                          className="absolute inset-0 h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
                         />
+                      </span>
+                      {/* Everything to read sits on the start side, clear of the scene. */}
+                      <span className="grid min-w-0 flex-1 justify-items-start gap-1">
+                        <span className="font-heading font-semibold break-words">{membership.trip.name}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {countries.length > 0 ? (
+                            <FlagStack codes={countries} label={countryList(countries, locale)} size="sm" />
+                          ) : null}
+                          <span className="whitespace-nowrap text-sm text-muted-foreground">
+                            {formatDateRange(membership.trip.startDate, membership.trip.endDate, locale)}
+                          </span>
+                          <Badge variant="secondary">{membership.role === "ADMIN" ? t("admin") : t("traveler")}</Badge>
+                        </span>
+                      </span>
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card/85 text-muted-foreground shadow-soft transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+                        <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
                       </span>
                     </Link>
                   </li>
