@@ -43,7 +43,7 @@ export function UserMenu({ user }: { user: { id: string; name: string; imageKey:
             </Menu.Item>
             <div className="my-1 h-px bg-border" />
             <form action={signOutAction}>
-              <Menu.Item className="menu-item w-full text-destructive" render={<button type="submit" />} closeOnClick={false}>
+              <Menu.Item className="menu-item w-full text-destructive" nativeButton render={<button type="submit" />} closeOnClick={false}>
                 <LogOut />
                 {tc("signOut")}
               </Menu.Item>

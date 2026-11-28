@@ -257,6 +257,8 @@
   --scene-near: oklch(0.73 0.07 262);
   --scene-dot: oklch(1 0 0);
   --scene-dot-2: oklch(0.96 0.02 240);
+  --scene-pine: oklch(0.56 0.06 225);
+  --scene-trunk: oklch(0.47 0.08 55);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -316,6 +318,8 @@
     --scene-near: oklch(0.26 0.05 262);
     --scene-dot: oklch(0.95 0.01 240);
     --scene-dot-2: oklch(0.85 0.03 240);
+    --scene-pine: oklch(0.46 0.05 215);
+    --scene-trunk: oklch(0.52 0.08 55);
   }
 }
 

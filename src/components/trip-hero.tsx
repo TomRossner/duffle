@@ -55,13 +55,18 @@ export function TripHero({
           )}
           sun={home}
         />
+        {/* Keeps the title readable over any scenery: the sky color fades in behind the text. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--atmo-from)_0%,color-mix(in_oklch,var(--atmo-from)_50%,transparent)_35%,transparent_60%)]"
+        />
         <div className={cn("relative flex flex-col gap-3 p-5 sm:p-7", home && "min-h-56 justify-between sm:min-h-64")}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               {flags ? <div className="mb-2 flex">{flags}</div> : null}
               <h1
                 className={cn(
-                  "font-heading font-semibold tracking-tight text-balance break-words",
+                  "font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)]",
                   home ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl",
                 )}
               >
