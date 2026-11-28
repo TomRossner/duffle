@@ -108,6 +108,21 @@ export function formatDateRange(start: Date, end: Date, locale: Locale = "en") {
   return `${fromText} – ${toText}`;
 }
 
+/**
+ * A range without years, for places where the trip's dates already show them, like the route:
+ * "5 – 9 Dec", "28 Dec – 5 Jan", or "9 Dec" for one day.
+ */
+export function formatDayRange(start: Date, end: Date, locale: Locale = "en") {
+  if (locale !== "en") {
+    const format = dateFormat(locale, { day: "numeric", month: "short" });
+    return formatDate(start) === formatDate(end) ? format.format(end) : format.formatRange(start, end);
+  }
+  const toText = `${end.getUTCDate()} ${shortMonth.format(end)}`;
+  if (formatDate(start) === formatDate(end)) return toText;
+  const sameMonth = start.getUTCFullYear() === end.getUTCFullYear() && start.getUTCMonth() === end.getUTCMonth();
+  return `${sameMonth ? start.getUTCDate() : `${start.getUTCDate()} ${shortMonth.format(start)}`} – ${toText}`;
+}
+
 export function formatDateText(date: Date, locale: Locale = "en") {
   if (locale !== "en") return dateFormat(locale, { month: "short", day: "numeric", year: "numeric" }).format(date);
   return new Intl.DateTimeFormat("en", {

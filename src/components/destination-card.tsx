@@ -160,11 +160,15 @@ export function DestinationRow({
 
   return (
     <li className="grid gap-1.5 rounded-2xl bg-surface px-3.5 py-2.5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0">
-          <span className="font-medium">{destination.name}</span>
-          <span className="text-muted-foreground"> · {dates}</span>
-        </p>
+      <div className="flex items-center justify-between gap-2">
+        {/* Name above dates: side by side they wrapped mid-date on phones. */}
+        <div className="grid min-w-0 gap-0.5">
+          <p className="font-medium break-words">{destination.name}</p>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CalendarDays className="size-3.5 shrink-0" aria-hidden />
+            <span className="[text-wrap:balance]">{dates}</span>
+          </p>
+        </div>
         <span className="flex shrink-0 items-center gap-0.5">
           <DirectionsButton places={[{ place: destinationPlace(destination) }]} />
           <DestinationMenu name={destination.name} onEdit={() => setEditing(true)} remove={remove} onError={setError} />

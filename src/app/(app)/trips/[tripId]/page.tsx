@@ -23,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
-import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDateRange, formatDateShort, formatTime } from "@/lib/dates";
+import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDateRange, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
 import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
@@ -425,7 +425,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                 <ul className="min-w-0 flex-1">
                   <DestinationRow
                     tripId={tripId}
-                    dates={formatDateRange(destination.startDate, destination.endDate, locale)}
+                    // The trip's dates above already carry the years.
+                    dates={formatDayRange(destination.startDate, destination.endDate, locale)}
                     dateHint={dateHint}
                     remove={deleteDestination.bind(null, tripId, destination.id)}
                     destination={{
