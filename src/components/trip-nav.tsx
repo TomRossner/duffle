@@ -159,6 +159,7 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
   const t = useT("nav");
   const isActive = useActive(tripId);
   const [open, setOpen] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const [lastPathname, setLastPathname] = useState(pathname);
   if (pathname !== lastPathname) {
@@ -216,7 +217,12 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
         <Dialog.Portal>
           <Dialog.Backdrop className="dialog-backdrop" />
           <Dialog.Viewport className="dialog-viewport">
-            <Dialog.Popup className="dialog-popup">
+            <Dialog.Popup
+              className="dialog-popup"
+              ref={popupRef}
+              // Keyboard users start on the first item; a tap focuses the sheet itself, so no ring shows.
+              initialFocus={(type) => (type === "keyboard" ? true : popupRef.current)}
+            >
               <Dialog.Title className="mb-4 font-heading text-lg font-semibold">{t("tripSections")}</Dialog.Title>
               <div className="grid grid-cols-3 gap-2.5">
                 {allSections.map((section, index) => {
