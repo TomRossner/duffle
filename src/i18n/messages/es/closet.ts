@@ -62,6 +62,10 @@ const closet: Translation<Messages["closet"]> = {
     readFailed: "No se pudo leer la foto. Rellena los datos tú mismo.",
     notFound: "No se encontró la prenda.",
   },
+  emptyState: {
+    title: "Tu armario está vacío",
+    body: "Añade la ropa y el equipo con los que viajas. Sube una foto y Duffle completa los detalles; luego tus viajes usan el armario para sugerirte qué llevar.",
+  },
 };
 
 export default closet;

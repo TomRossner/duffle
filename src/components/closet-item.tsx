@@ -6,6 +6,7 @@ import { Droplets, EllipsisVertical, Pencil, Plus, Shirt, Trash2, X } from "luci
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { ClosetImageField } from "@/components/closet-image-field";
+import { ClothingSlotIcon } from "@/lib/tag-meta";
 import { CheckList, Field, FieldGroup, Select } from "@/components/fields";
 import { StoredImage } from "@/components/stored-image";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -194,9 +195,11 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
   return (
     <Card className="pt-0">
       {item.src ? (
-        <StoredImage src={item.src} alt={item.name} className="aspect-square w-full object-cover" />
+        <StoredImage src={item.src} alt={item.name} className="aspect-square w-full bg-white object-contain" />
       ) : (
-        <div className="aspect-square w-full" aria-hidden />
+        <div className={cn("grid h-32 w-full place-items-center", slotColor(item.slot))} aria-hidden>
+          <ClothingSlotIcon slot={item.slot} className="size-10 opacity-80" />
+        </div>
       )}
       <CardHeader>
         <CardTitle>
@@ -213,7 +216,7 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
           </span>
           {item.quantity > 1 ? <span>× {item.quantity}</span> : null}
           {item.tempMin && item.tempMax ? (
-            <span>
+            <span dir="ltr">
               {item.tempMin}–{item.tempMax}°C
             </span>
           ) : null}
@@ -230,14 +233,14 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
               <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
                 <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
                   <Menu.Item
-                    className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base outline-none data-highlighted:bg-accent sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5"
+                    className="menu-item"
                     onClick={() => setEditing(true)}
                   >
                     <Pencil className="size-3.5" />
                     {tCommon("edit")}
                   </Menu.Item>
                   <Menu.Item
-                    className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base text-destructive outline-none data-highlighted:bg-accent sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5"
+                    className="menu-item text-destructive"
                     disabled={deleting}
                     onClick={() => setConfirmingDelete(true)}
                   >
@@ -369,7 +372,7 @@ export function ClosetAddButton() {
 
   return (
     <>
-      <Button type="button" className="w-full shrink-0 sm:w-fit" onClick={() => setOpen(true)}>
+      <Button type="button" variant="cta" className="w-full shrink-0 sm:w-fit" onClick={() => setOpen(true)}>
         <Plus />
         {t("add.button")}
       </Button>

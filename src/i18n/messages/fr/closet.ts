@@ -62,6 +62,10 @@ const closet: Translation<Messages["closet"]> = {
     readFailed: "Impossible de lire la photo. Remplissez les informations vous-même.",
     notFound: "Article introuvable.",
   },
+  emptyState: {
+    title: "Votre penderie est vide",
+    body: "Ajoutez les vêtements et l’équipement avec lesquels vous voyagez. Importez une photo et Duffle remplit les détails ; vos voyages s’en servent ensuite pour suggérer quoi emporter.",
+  },
 };
 
 export default closet;

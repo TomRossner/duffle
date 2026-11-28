@@ -114,6 +114,10 @@ const documents: Translation<Messages["documents"]> = {
     intro: "Tickets, Buchungen und Ausweise für die Reise, an einem Ort für alle.",
     dismiss: "Hinweis ausblenden",
   },
+  personalEmpty: {
+    title: "Noch keine Dokumente",
+    body: "Füge Reisepass, Ausweis oder Führerschein einmal hinzu. Sie bleiben privat, und du entscheidest, welche Reisen sie sehen.",
+  },
 };
 
 export default documents;

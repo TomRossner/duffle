@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleHelp } from "lucide-react";
+import { Cake, ChevronRight, CircleHelp, Globe, Home, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { LanguagePicker } from "@/components/language-picker";
 import { Avatar } from "@/components/avatar";
@@ -7,6 +7,7 @@ import { CountryFlag, FlagStack } from "@/components/country-flag";
 import { PendingInvites } from "@/components/pending-invites";
 import { ProfileEditor } from "@/components/profile-editor";
 import { SignOutButton } from "@/components/sign-out-button";
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,24 +15,34 @@ import { getT } from "@/i18n/server";
 import { countryList, countryName, formatPhone } from "@/lib/account-details";
 import { formatDate, formatDateRange, formatDateText, formatMonthYear } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { seasonToday } from "@/lib/season";
 import { requireUser } from "@/lib/trip-access";
 import { notFound } from "next/navigation";
 
 function Detail({
+  icon: Icon,
   label,
   value,
   empty,
   className,
+  children,
 }: {
+  icon: LucideIcon;
   label: string;
-  value: string | null;
+  value?: string | null;
   empty: string;
   className?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <div className={className}>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={value ? "text-sm" : "text-sm text-muted-foreground"}>{value ?? empty}</p>
+    <div className={`flex items-start gap-3 rounded-2xl bg-surface p-3 ${className ?? ""}`}>
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-card text-muted-foreground shadow-sm">
+        <Icon className="size-4" aria-hidden />
+      </span>
+      <div className="grid min-w-0 gap-0.5">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        {children ?? <p className={value ? "text-sm font-medium break-words" : "text-sm text-muted-foreground"}>{value ?? empty}</p>}
+      </div>
     </div>
   );
 }
@@ -82,20 +93,23 @@ export default async function ProfilePage() {
 
   return (
     <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t("intro")}
-        </p>
-      </div>
+      <PageHeader title={t("title")} description={t("intro")} />
 
-      <Card>
-        <CardContent className="grid gap-4">
+      <Card className="pt-0">
+        {/* A banner in today's season where the person lives. */}
+        <div data-season={seasonToday(user.country)} className="atmo-hero h-20 sm:h-24" aria-hidden />
+        <CardContent className="grid gap-5">
           {/* On phones the avatar and buttons share the top row, and the name and email get the full width below. */}
-          <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap sm:items-center">
-            <Avatar name={user.name} userId={user.id} imageKey={user.imageKey} size="lg" />
+          <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
+            <Avatar
+              name={user.name}
+              userId={user.id}
+              imageKey={user.imageKey}
+              size="lg"
+              className="-mt-14 ring-4 ring-card sm:-mt-16 sm:size-24 sm:text-3xl"
+            />
             <div className="order-last grid min-w-0 basis-full gap-1 text-start sm:order-none sm:flex-1 sm:basis-auto">
-              <p className="text-lg font-medium break-words">{user.name}</p>
+              <p className="font-heading text-2xl font-semibold tracking-tight break-words">{user.name}</p>
               <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 <span dir="ltr">{user.email}</span>
               </p>
@@ -120,31 +134,39 @@ export default async function ProfilePage() {
               <AccountMenu hasPassword={Boolean(user.passwordHash)} />
             </div>
           </div>
-          <div className="grid gap-3 border-t pt-4 sm:grid-cols-2">
-            <Detail label={t("gender")} empty={notSet} value={user.gender ? t.dynamic(`genders.${user.gender}`) : null} />
+          <div className="grid gap-2 sm:grid-cols-2">
             <Detail
+              icon={UserRound}
+              label={t("gender")}
+              empty={notSet}
+              value={user.gender ? t.dynamic(`genders.${user.gender}`) : null}
+            />
+            <Detail
+              icon={Cake}
               label={t("birthDate")}
               empty={notSet}
               value={user.birthDate ? formatDateText(user.birthDate, locale) : null}
             />
-            <div>
-              <p className="text-xs text-muted-foreground">{t("phone")}</p>
-              <p dir="ltr" className={user.phone ? "text-start text-sm" : "text-start text-sm text-muted-foreground"}>
+            <Detail icon={Phone} label={t("phone")} empty={notSet}>
+              <p
+                dir="ltr"
+                className={user.phone ? "text-start text-sm font-medium" : "text-start text-sm text-muted-foreground"}
+              >
                 {formatPhone(user.phone, user.country) ?? notSet}
               </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{t("country")}</p>
+            </Detail>
+            <Detail icon={Globe} label={t("country")} empty={notSet}>
               {user.country ? (
-                <p className="flex items-center gap-2 text-sm">
+                <p className="flex items-center gap-2 text-sm font-medium">
                   <CountryFlag code={user.country} />
                   {countryName(user.country, locale)}
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">{notSet}</p>
               )}
-            </div>
+            </Detail>
             <Detail
+              icon={Home}
               empty={notSet}
               label={t("address")}
               value={[user.address, [user.city, user.postalCode].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null}
@@ -187,10 +209,10 @@ export default async function ProfilePage() {
                   <li key={membership.id}>
                     <Link
                       href={`/trips/${membership.trip.id}`}
-                      className="flex flex-col gap-1.5 rounded-lg bg-muted/60 px-3 py-2 hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-2"
+                      className="group flex flex-col gap-1.5 rounded-2xl bg-surface px-3.5 py-3 transition-colors hover:bg-secondary sm:flex-row sm:items-center sm:justify-between sm:gap-2"
                     >
                       <span className="grid min-w-0 justify-items-start gap-0.5">
-                        <span className="break-words font-medium">{membership.trip.name}</span>
+                        <span className="font-heading font-semibold break-words">{membership.trip.name}</span>
                         {countries.length > 0 ? (
                           <FlagStack codes={countries} label={countryList(countries, locale)} size="sm" />
                         ) : null}
@@ -200,6 +222,10 @@ export default async function ProfilePage() {
                           {formatDateRange(membership.trip.startDate, membership.trip.endDate, locale)}
                         </span>
                         <Badge variant="secondary">{membership.role === "ADMIN" ? t("admin") : t("traveler")}</Badge>
+                        <ChevronRight
+                          className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                          aria-hidden
+                        />
                       </span>
                     </Link>
                   </li>

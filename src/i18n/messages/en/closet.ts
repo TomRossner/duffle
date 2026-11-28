@@ -59,6 +59,10 @@ const closet = {
     readFailed: "Couldn't read the photo. Fill in the details yourself.",
     notFound: "Item not found.",
   },
+  emptyState: {
+    title: "Your closet is empty",
+    body: "Add the clothes and gear you travel with. Upload a photo and Duffle fills in the details, then your trips use the closet to suggest what to pack.",
+  },
 };
 
 export default closet;

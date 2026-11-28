@@ -114,6 +114,10 @@ const documents: Translation<Messages["documents"]> = {
     intro: "כרטיסים, הזמנות ותעודות לטיול, במקום אחד לכולם.",
     dismiss: "הסתרת הטיפ",
   },
+  personalEmpty: {
+    title: "עדיין אין מסמכים",
+    body: "הוסיפו דרכון, תעודת זהות או רישיון פעם אחת. הם נשארים פרטיים, ואתם בוחרים אילו טיולים יראו אותם.",
+  },
 };
 
 export default documents;

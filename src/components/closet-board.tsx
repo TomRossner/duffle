@@ -1,8 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Shirt } from "lucide-react";
 import { useState } from "react";
 import { ClosetCard, useSlotLabels, type ClosetDraft } from "@/components/closet-item";
+import { EmptyState } from "@/components/empty-state";
 import { Field, Select } from "@/components/fields";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
@@ -53,6 +54,14 @@ export function ClosetBoard({ items }: { items: ClosetDraft[] }) {
     }))
     .filter((section) => section.items.length > 0);
 
+  if (items.length === 0) {
+    return (
+      <EmptyState icon={Shirt} title={t("emptyState.title")}>
+        {t("emptyState.body")}
+      </EmptyState>
+    );
+  }
+
   return (
     <div className="grid gap-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -83,23 +92,25 @@ export function ClosetBoard({ items }: { items: ClosetDraft[] }) {
         </Field>
       </div>
       {visible.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{items.length === 0 ? t("board.empty") : t("board.noMatch")}</p>
+        <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t("board.noMatch")}</p>
       ) : (
         visible.map((section) => (
           <section key={section.id} className="grid gap-3">
-            <h2 className="flex items-center gap-2 text-lg font-medium">
+            <h2 className="flex items-center gap-2.5 font-heading text-lg font-semibold tracking-tight">
               <span
                 className={cn(
-                  "inline-flex size-8 items-center justify-center rounded-full",
+                  "inline-flex size-9 items-center justify-center rounded-xl",
                   slotColor(section.iconSlot),
                 )}
               >
                 <ClothingSlotIcon slot={section.iconSlot} className="size-4" />
               </span>
               {sectionLabel(section)}
-              <span className="text-sm font-normal text-muted-foreground">{section.items.length}</span>
+              <span className="rounded-full bg-secondary px-2 py-0.5 font-sans text-xs font-semibold text-secondary-foreground">
+                {section.items.length}
+              </span>
             </h2>
-            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {section.items.map((item) => (
                 <ClosetCard key={item.id} item={item} />
               ))}

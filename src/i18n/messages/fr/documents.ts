@@ -114,6 +114,10 @@ const documents: Translation<Messages["documents"]> = {
     intro: "Billets, réservations et pièces d’identité du voyage, au même endroit pour tout le monde.",
     dismiss: "Masquer ce conseil",
   },
+  personalEmpty: {
+    title: "Aucun document pour l’instant",
+    body: "Ajoutez une fois votre passeport, carte d’identité ou permis. Ils restent privés, et vous choisissez quels voyages peuvent les voir.",
+  },
 };
 
 export default documents;

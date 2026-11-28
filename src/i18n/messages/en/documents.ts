@@ -111,6 +111,10 @@ const documents = {
     intro: "Tickets, bookings and IDs for the trip, in one place for everyone.",
     dismiss: "Hide this tip",
   },
+  personalEmpty: {
+    title: "No documents yet",
+    body: "Add your passport, ID or licence once. They stay private, and you choose which trips can see them.",
+  },
 };
 
 export default documents;

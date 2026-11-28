@@ -1,5 +1,6 @@
 import { ClosetAddButton } from "@/components/closet-item";
 import { ClosetBoard } from "@/components/closet-board";
+import { PageHeader } from "@/components/page-header";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
@@ -14,13 +15,7 @@ export default async function ClosetPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <ClosetAddButton />
-      </div>
+      <PageHeader title={t("title")} description={t("subtitle")} actions={<ClosetAddButton />} />
       <ClosetBoard
         items={items.map((item) => ({
           id: item.id,

@@ -62,6 +62,10 @@ const closet: Translation<Messages["closet"]> = {
     readFailed: "לא ניתן לקרוא את התמונה. מלאו את הפרטים בעצמכם.",
     notFound: "הפריט לא נמצא.",
   },
+  emptyState: {
+    title: "הארון שלך ריק",
+    body: "הוסיפו את הבגדים והציוד שאתם לוקחים לטיולים. מעלים תמונה ו-Duffle ממלא את הפרטים, ואז הטיולים משתמשים בארון כדי להציע מה לארוז.",
+  },
 };
 
 export default closet;

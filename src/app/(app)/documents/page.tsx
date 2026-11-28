@@ -1,4 +1,6 @@
-import { FileImage } from "lucide-react";
+import { IdCard } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { PersonalDocumentAddButton, PersonalDocumentCard } from "@/components/personal-documents";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/lib/dates";
@@ -16,20 +18,13 @@ export default async function DocumentsPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("personal.heading")}</h1>
-          <p className="text-sm text-muted-foreground">{t("personal.sub")}</p>
-        </div>
-        <PersonalDocumentAddButton />
-      </div>
+      <PageHeader title={t("personal.heading")} description={t("personal.sub")} actions={<PersonalDocumentAddButton />} />
       {documents.length === 0 ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <FileImage className="size-4" />
-          {t("personal.empty")}
-        </p>
+        <EmptyState icon={IdCard} title={t("personalEmpty.title")}>
+          {t("personalEmpty.body")}
+        </EmptyState>
       ) : (
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {documents.map((document) => (
             <PersonalDocumentCard
               key={document.id}

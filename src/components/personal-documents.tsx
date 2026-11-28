@@ -275,7 +275,7 @@ export function PersonalDocumentAddButton() {
 
   return (
     <>
-      <Button type="button" className="w-full shrink-0 sm:w-fit" onClick={() => setOpen(true)}>
+      <Button type="button" variant="cta" className="w-full shrink-0 sm:w-fit" onClick={() => setOpen(true)}>
         <Plus />
         {t("personal.addTitle")}
       </Button>
