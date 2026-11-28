@@ -13,6 +13,8 @@ import { Money } from "@/components/money-view";
 import { ProgressRing } from "@/components/progress-ring";
 import { ShareJoinLinkButton } from "@/components/share-trip";
 import { TripDetailsForm } from "@/components/trip-details-form";
+import { WeatherArt } from "@/components/weather-art";
+import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -115,7 +117,15 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         where: { destination: { tripId }, date: { gte: today > trip.startDate ? today : trip.startDate } },
         orderBy: { date: "asc" },
         take: 21,
-        select: { date: true, tempMin: true, tempMax: true, condition: true, destination: { select: { name: true } } },
+        select: {
+          date: true,
+          tempMin: true,
+          tempMax: true,
+          precipitation: true,
+          windSpeed: true,
+          condition: true,
+          destination: { select: { id: true, name: true } },
+        },
       }),
       prisma.luggage.findMany({
         where: { tripId, userId: membership.userId },
@@ -294,17 +304,29 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           <ol className="scrollbar-none relative -mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0 sm:[mask-image:none]">
             {forecast.map((day) => {
               const look = weatherLook(day.condition);
-              const Icon = look.icon;
               return (
-                <li
-                  key={dateKey(day.date)}
-                  className={cn("grid min-w-[5.5rem] shrink-0 snap-start justify-items-center gap-1 rounded-2xl px-2 py-3 text-center", look.panel)}
-                  title={`${day.destination.name} · ${tLabels(`weather.${day.condition}` as "weather.Clear")}`}
-                >
-                  <span className="text-xs font-medium">{weekday(day.date)}</span>
-                  <Icon className="my-1 size-6" aria-hidden />
-                  <span className="text-sm font-semibold tabular-nums">{Math.round(day.tempMax)}°</span>
-                  <span className="text-xs tabular-nums opacity-70">{Math.round(day.tempMin)}°</span>
+                // Each day opens in full, as on the weather page; its scene moves while hovered or focused.
+                <li key={dateKey(day.date)} className="flex min-w-[5.5rem] shrink-0 snap-start">
+                  <WeatherDayDialog
+                    destinationId={day.destination.id}
+                    place={day.destination.name}
+                    dateKey={formatDate(day.date)}
+                    dateLabel={formatDateLong(day.date, locale)}
+                    summary={{
+                      tempMax: day.tempMax,
+                      tempMin: day.tempMin,
+                      precipitation: day.precipitation,
+                      windSpeed: day.windSpeed,
+                      condition: day.condition,
+                    }}
+                    className={cn("grid justify-items-center gap-1 rounded-2xl px-2 py-3 text-center", look.panel)}
+                  >
+                    <span className="text-xs font-medium">{weekday(day.date)}</span>
+                    <WeatherArt condition={day.condition} animate="hover" className="size-9" />
+                    <span className="sr-only">{tLabels(`weather.${day.condition}` as "weather.Clear")}</span>
+                    <span dir="ltr" className="text-sm font-semibold tabular-nums">{Math.round(day.tempMax)}°</span>
+                    <span dir="ltr" className="text-xs tabular-nums opacity-70">{Math.round(day.tempMin)}°</span>
+                  </WeatherDayDialog>
                 </li>
               );
             })}
