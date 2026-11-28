@@ -117,7 +117,7 @@ export function DestinationRow({
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <li className="grid gap-1.5 rounded-lg bg-muted/60 px-3 py-2">
+    <li className="grid gap-1.5 rounded-2xl bg-surface px-3.5 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0">
           <span className="font-medium">{destination.name}</span>

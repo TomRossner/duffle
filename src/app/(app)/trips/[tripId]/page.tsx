@@ -1,59 +1,179 @@
 import Link from "next/link";
-import { Pencil, UserPlus } from "lucide-react";
+import { ArrowRight, CalendarClock, CloudSun, Luggage, MapPinned, Pencil, Plus, Trash2, UserPlus, Users, Wallet } from "lucide-react";
 import { ActionForm, InlineAction } from "@/components/action-form";
-import { BalanceSummary } from "@/components/balance-summary";
-import { FlagStack } from "@/components/country-flag";
 import { CountriesPicker } from "@/components/countries-picker";
 import { DestinationRow } from "@/components/destination-card";
 import { Field, FieldGroup } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
+import { IconTile } from "@/components/icon-tile";
+import { KindIcon } from "@/components/kind-icon";
 import { MemberMenu } from "@/components/member-menu";
 import { MemberTag } from "@/components/member-tag";
+import { Money } from "@/components/money-view";
+import { ProgressRing } from "@/components/progress-ring";
 import { ShareJoinLinkButton } from "@/components/share-trip";
 import { TripDetailsForm } from "@/components/trip-details-form";
+import { weatherLook } from "@/components/weather-mark";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
-import { countryList } from "@/lib/account-details";
-import { formatDate, formatDateLong, formatDateRange } from "@/lib/dates";
+import { PLAN_COLORS } from "@/lib/constants";
+import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDateRange, formatDateShort, formatTime } from "@/lib/dates";
 import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
+import { ACTIVITY_COLORS, isActivityTag } from "@/lib/tag-meta";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { createInvite, deleteTrip, makeAdmin, removeMember, updateTrip } from "@/lib/actions/trips";
 import { deleteDestination } from "@/lib/actions/destinations";
+import { cn } from "@/lib/utils";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A dashboard card: an icon, a title, an optional "see all" link, then its content. */
+function HomeCard({
+  icon,
+  tone,
+  title,
+  href,
+  linkLabel,
+  className,
+  children,
+}: {
+  icon: React.ReactNode;
+  tone: string;
+  title: string;
+  href?: string;
+  linkLabel?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={cn("flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05]", className)}>
+      <div className="flex items-center gap-3">
+        <IconTile tone={tone} size="sm">
+          {icon}
+        </IconTile>
+        <h2 className="min-w-0 flex-1 font-heading text-base font-semibold tracking-tight">{title}</h2>
+        {href && linkLabel ? (
+          <Link
+            href={href}
+            className="group/link inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {linkLabel}
+            <ArrowRight className="size-3.5 transition-transform group-hover/link:translate-x-0.5 rtl:rotate-180 rtl:group-hover/link:-translate-x-0.5" />
+          </Link>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip, membership } = await requireTrip(tripId);
-  const t = await getT("trips");
+  const [t, tLabels] = await Promise.all([getT("trips"), getT("labels")]);
   const locale = t.locale;
-  const [members, invites, destinations, expenses, scheduleCount, activityCount] = await Promise.all([
-    acceptedMembers(tripId),
-    prisma.tripInvite.findMany({
-      where: { tripId, status: "PENDING" },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
-    prisma.expense.findMany({
-      where: { tripId, OR: [{ phase: "ACTUAL" }, { phase: "PLANNED", paid: true }] },
-      include: { shares: true },
-    }),
-    prisma.scheduleItem.count({ where: { tripId } }),
-    prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
-  ]);
+  const now = new Date();
+  // Plans are stored as wall-clock times, so "today" is compared by calendar day.
+  const today = new Date(`${dateKey(now)}T00:00:00Z`);
+  const isAdmin = membership.role === "ADMIN";
 
-  const dateHint = t("overview.dateHint", {
-    start: formatDateLong(trip.startDate, locale),
-    end: formatDateLong(trip.endDate, locale),
-  });
-  const people = members.map((member) => ({
-    id: member.userId,
-    name: member.user.name.trim().split(/\s+/)[0] || member.user.name,
-    imageKey: member.user.imageKey,
-  }));
+  const [members, invites, destinations, expenses, scheduleCount, activityCount, plans, activities, flights, weather, bags] =
+    await Promise.all([
+      acceptedMembers(tripId),
+      prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
+      prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
+      prisma.expense.findMany({
+        where: { tripId, OR: [{ phase: "ACTUAL" }, { phase: "PLANNED", paid: true }] },
+        include: { shares: true },
+      }),
+      prisma.scheduleItem.count({ where: { tripId } }),
+      prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
+      prisma.scheduleItem.findMany({
+        where: { tripId, startAt: { gte: today } },
+        orderBy: { startAt: "asc" },
+        take: 4,
+        select: { id: true, title: true, kind: true, startAt: true, allDay: true, placeName: true },
+      }),
+      prisma.activity.findMany({
+        where: { destination: { tripId }, startAt: { gte: today } },
+        orderBy: { startAt: "asc" },
+        take: 4,
+        select: { id: true, title: true, tags: true, startAt: true, allDay: true, destination: { select: { name: true } } },
+      }),
+      prisma.flight.findMany({
+        where: { tripId, departAt: { gte: today } },
+        orderBy: { departAt: "asc" },
+        take: 4,
+        select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true },
+      }),
+      prisma.weatherDay.findMany({
+        where: { destination: { tripId }, date: { gte: today > trip.startDate ? today : trip.startDate } },
+        orderBy: { date: "asc" },
+        take: 21,
+        select: { date: true, tempMin: true, tempMax: true, condition: true, destination: { select: { name: true } } },
+      }),
+      prisma.luggage.findMany({
+        where: { tripId, userId: membership.userId },
+        select: { items: { select: { packed: true } } },
+      }),
+    ]);
+
+  // The next few things on the calendar, whatever kind they are.
+  const nextUp = [
+    ...plans.map((plan) => ({
+      id: plan.id,
+      title: plan.title,
+      kind: plan.kind,
+      tone: PLAN_COLORS[plan.kind as keyof typeof PLAN_COLORS] ?? "tone-slate",
+      at: plan.startAt,
+      allDay: plan.allDay,
+      where: plan.placeName,
+    })),
+    ...activities.map((activity) => {
+      const tag = activity.tags.find(isActivityTag);
+      return {
+        id: activity.id,
+        title: activity.title,
+        kind: "ACTIVITY",
+        tone: tag ? ACTIVITY_COLORS[tag] : "tone-teal",
+        at: activity.startAt!,
+        allDay: activity.allDay,
+        where: activity.destination.name,
+      };
+    }),
+    ...flights.map((flight) => ({
+      id: flight.id,
+      title: `${flight.airline} ${flight.flightNumber}`,
+      kind: "FLIGHT",
+      tone: PLAN_COLORS.FLIGHT,
+      at: flight.departAt,
+      allDay: false,
+      where: `${flight.fromAirport} → ${flight.toAirport}`,
+    })),
+  ]
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
+    .slice(0, 4);
+
+  const weekdays = weekdayNames(locale);
+  const weekday = (date: Date) => weekdays[dayOfWeek(date, locale)];
+  const dayLabel = (date: Date) => {
+    const diff = Math.round((new Date(`${dateKey(date)}T00:00:00Z`).getTime() - today.getTime()) / DAY_MS);
+    if (diff === 0) return t("home.today");
+    if (diff === 1) return t("home.tomorrow");
+    return `${weekday(date)}, ${formatDateShort(date, locale)}`;
+  };
+
+  // One forecast per day: the first destination listed for that date.
+  const forecast = [...new Map(weather.map((day) => [dateKey(day.date), day])).values()].slice(0, 7);
+
+  const items = bags.flatMap((bag) => bag.items);
+  const packed = items.filter((item) => item.packed).length;
+
   const balances = netBalances(
     expenses.map((expense) => ({
       paidById: expense.paidById,
@@ -62,45 +182,159 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
     })),
   );
+  const myNet = balances.find((row) => row.userId === membership.userId)?.net ?? 0;
+
+  const dateHint = t("overview.dateHint", {
+    start: formatDateLong(trip.startDate, locale),
+    end: formatDateLong(trip.endDate, locale),
+  });
+  const base = `/trips/${tripId}`;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("overview.travelers")}</CardTitle>
-          <CardDescription>
-            {membership.role === "ADMIN"
-              ? t("overview.travelersAdminHint")
-              : t("overview.travelersHint")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4">
-          <ul className="grid grid-cols-1 gap-2">
-            {members.map((member) => (
-              <li key={member.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <MemberTag
-                    userId={member.userId}
-                    name={member.user.name}
-                    imageKey={member.user.imageKey}
-                    className="shrink-0"
-                  />
-                  <span className="truncate text-muted-foreground">{member.user.email}</span>
-                </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  <Badge variant="secondary">{member.role === "ADMIN" ? t("roles.admin") : t("roles.traveler")}</Badge>
-                  {membership.role === "ADMIN" && member.role !== "ADMIN" ? (
-                    <MemberMenu
-                      name={member.user.name ?? member.user.email}
-                      makeAdmin={makeAdmin.bind(null, tripId, member.userId)}
-                      remove={removeMember.bind(null, tripId, member.userId)}
-                    />
-                  ) : null}
-                </span>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
+      <HomeCard
+        icon={<CalendarClock />}
+        tone="tone-sky"
+        title={t("home.nextUp")}
+        href={`${base}/schedule`}
+        linkLabel={t("home.seeSchedule")}
+        className="lg:col-span-4"
+      >
+        {nextUp.length === 0 ? (
+          <div className="grid flex-1 place-items-start gap-3 rounded-2xl bg-surface p-4">
+            <p className="text-sm text-muted-foreground">{t("home.nextUpEmpty")}</p>
+            <Button nativeButton={false} size="sm" render={<Link href={`${base}/schedule`} />}>
+              <Plus />
+              {t("home.addPlans")}
+            </Button>
+          </div>
+        ) : (
+          <ol className="grid gap-2">
+            {nextUp.map((item, index) => (
+              <li
+                key={item.id}
+                style={{ "--i": index } as React.CSSProperties}
+                className="stagger flex animate-fade-up items-center gap-3 rounded-2xl bg-surface p-3"
+              >
+                <IconTile tone={item.tone}>
+                  <KindIcon kind={item.kind} />
+                </IconTile>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{item.title}</p>
+                  {item.where ? <p className="truncate text-sm text-muted-foreground">{item.where}</p> : null}
+                </div>
+                <div className="shrink-0 text-end">
+                  <p className={cn("text-sm font-medium", index === 0 && "text-primary")}>{dayLabel(item.at)}</p>
+                  {item.allDay ? null : <p className="text-sm text-muted-foreground tabular-nums">{formatTime(item.at)}</p>}
+                </div>
               </li>
             ))}
-          </ul>
-          {membership.role === "ADMIN" ? (
+          </ol>
+        )}
+      </HomeCard>
+
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
+        <HomeCard icon={<Luggage />} tone="tone-violet" title={t("home.packing")} href={`${base}/packing`} linkLabel={items.length ? t("home.startPacking") : undefined}>
+          {items.length === 0 ? (
+            <div className="grid place-items-start gap-3">
+              <p className="text-sm text-muted-foreground">{t("home.packingEmpty")}</p>
+              <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`${base}/packing`} />}>
+                {t("home.startPacking")}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <ProgressRing value={packed / items.length} size={64} stroke={7}>
+                <span className="text-sm font-semibold tabular-nums">{Math.round((packed / items.length) * 100)}%</span>
+              </ProgressRing>
+              <p className="text-sm text-muted-foreground">{t("home.packed", { done: packed, total: items.length })}</p>
+            </div>
+          )}
+        </HomeCard>
+
+        <HomeCard icon={<Wallet />} tone="tone-emerald" title={t("home.balance")} href={`${base}/money`} linkLabel={t("home.seeMoney")}>
+          <div className="grid gap-0.5">
+            <p className="text-sm text-muted-foreground">
+              {myNet > 0.004 ? t("home.owed") : myNet < -0.004 ? t("home.owe") : t("home.settled")}
+            </p>
+            <p
+              className={cn(
+                "font-heading text-2xl font-semibold tabular-nums",
+                myNet > 0.004 ? "text-success" : myNet < -0.004 ? "text-destructive" : "text-foreground",
+              )}
+            >
+              <bdi dir="ltr">
+                {myNet > 0.004 ? "+" : myNet < -0.004 ? "−" : ""}
+                <Money amount={Math.abs(myNet)} currency={trip.baseCurrency} />
+              </bdi>
+            </p>
+          </div>
+        </HomeCard>
+      </div>
+
+      <HomeCard
+        icon={<CloudSun />}
+        tone="tone-cyan"
+        title={t("home.weather")}
+        href={`${base}/weather`}
+        linkLabel={forecast.length ? t("home.seeWeather") : undefined}
+        className="lg:col-span-6"
+      >
+        {forecast.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t.rich("overview.noDestinations", {
+              link: (chunks) => (
+                <Link href={`${base}/map`} className="font-medium text-primary underline-offset-4 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+        ) : (
+          <ol className="scrollbar-none -mx-5 flex snap-x gap-2 overflow-x-auto px-5 sm:grid sm:grid-cols-7 sm:overflow-visible">
+            {forecast.map((day) => {
+              const look = weatherLook(day.condition);
+              const Icon = look.icon;
+              return (
+                <li
+                  key={dateKey(day.date)}
+                  className={cn("grid min-w-[5.5rem] shrink-0 snap-start justify-items-center gap-1 rounded-2xl px-2 py-3 text-center", look.panel)}
+                  title={`${day.destination.name} · ${tLabels(`weather.${day.condition}` as "weather.Clear")}`}
+                >
+                  <span className="text-xs font-medium">{weekday(day.date)}</span>
+                  <Icon className="my-1 size-6" aria-hidden />
+                  <span className="text-sm font-semibold tabular-nums">{Math.round(day.tempMax)}°</span>
+                  <span className="text-xs tabular-nums opacity-70">{Math.round(day.tempMin)}°</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </HomeCard>
+
+      <HomeCard icon={<Users />} tone="tone-orange" title={t("overview.travelers")} className="lg:col-span-3">
+        <ul className="grid gap-2">
+          {members.map((member) => (
+            <li key={member.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-2.5 ps-3 text-sm">
+              <span className="flex min-w-0 items-center gap-2">
+                <MemberTag userId={member.userId} name={member.user.name} imageKey={member.user.imageKey} className="shrink-0" />
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                {member.role === "ADMIN" ? <Badge variant="secondary">{t("roles.admin")}</Badge> : null}
+                {isAdmin && member.role !== "ADMIN" ? (
+                  <MemberMenu
+                    name={member.user.name ?? member.user.email}
+                    makeAdmin={makeAdmin.bind(null, tripId, member.userId)}
+                    remove={removeMember.bind(null, tripId, member.userId)}
+                  />
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto grid gap-2 sm:grid-cols-2">
+          <ShareJoinLinkButton name={trip.name} url={tripJoinUrl(trip.joinToken)} label={t("overview.shareJoinLink")} />
+          {isAdmin ? (
             <FormDialog
               title={t("overview.inviteTitle")}
               description={t("overview.inviteDescription")}
@@ -109,90 +343,105 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
               triggerVariant="outline"
               triggerClassName="w-full"
             >
-              <ActionForm
-                action={createInvite.bind(null, tripId)}
-                submitLabel={t("overview.inviteSubmit")}
-                submitIcon={<UserPlus />}
-              >
+              <ActionForm action={createInvite.bind(null, tripId)} submitLabel={t("overview.inviteSubmit")} submitIcon={<UserPlus />}>
                 <Field label={t("overview.theirEmail")}>
                   <Input name="email" type="email" placeholder={t("overview.emailPlaceholder")} dir="ltr" required />
                 </Field>
               </ActionForm>
             </FormDialog>
           ) : null}
-          <div className="grid gap-2">
-            {membership.role === "ADMIN" ? (
-              <p className="text-sm text-muted-foreground">{t("overview.orShare")}</p>
-            ) : null}
-            <ShareJoinLinkButton name={trip.name} url={tripJoinUrl(trip.joinToken)} label={t("overview.shareJoinLink")} />
+        </div>
+        {isAdmin && invites.length > 0 ? (
+          <div className="grid gap-1 text-xs text-muted-foreground">
+            {invites.map((invite) => (
+              <p key={invite.id} className="break-all">
+                {t("overview.pendingInvite", { email: invite.email, link: `/invite/${invite.token}` })}
+              </p>
+            ))}
           </div>
-          {membership.role === "ADMIN" && invites.length > 0 ? (
-            <div className="grid gap-1 text-sm text-muted-foreground">
-              {invites.map((invite) => (
-                <p key={invite.id} className="break-all">
-                  {t("overview.pendingInvite", { email: invite.email, link: `/invite/${invite.token}` })}
-                </p>
-              ))}
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
+        ) : null}
+      </HomeCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("overview.details")}</CardTitle>
-          {trip.coverNote ? <CardDescription>{trip.coverNote}</CardDescription> : null}
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <dl className="grid gap-3 text-sm">
-            <div className="grid gap-0.5">
-              <dt className="text-muted-foreground">{t("overview.dates")}</dt>
-              <dd>{formatDateRange(trip.startDate, trip.endDate, locale)}</dd>
+      <HomeCard icon={<MapPinned />} tone="tone-teal" title={t("home.route")} className="lg:col-span-3">
+        {destinations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t.rich("overview.noDestinations", {
+              link: (chunks) => (
+                <Link href={`${base}/map`} className="font-medium text-primary underline-offset-4 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+        ) : (
+          <ol className="relative grid gap-2 text-sm before:absolute before:inset-y-4 before:start-[1.0625rem] before:w-0.5 before:rounded-full before:bg-border">
+            {destinations.map((destination, index) => (
+              <li key={destination.id} className="relative flex items-start gap-3">
+                <span className="relative z-10 mt-2.5 grid size-[2.125rem] shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-card">
+                  {index + 1}
+                </span>
+                <ul className="min-w-0 flex-1">
+                  <DestinationRow
+                    tripId={tripId}
+                    dates={formatDateRange(destination.startDate, destination.endDate, locale)}
+                    dateHint={dateHint}
+                    remove={deleteDestination.bind(null, tripId, destination.id)}
+                    destination={{
+                      id: destination.id,
+                      name: destination.name,
+                      address: destination.address,
+                      placeId: destination.placeId,
+                      lat: destination.lat,
+                      lng: destination.lng,
+                      startDate: formatDate(destination.startDate),
+                      endDate: formatDate(destination.endDate),
+                      notes: destination.notes,
+                    }}
+                  />
+                </ul>
+              </li>
+            ))}
+          </ol>
+        )}
+      </HomeCard>
+
+      <div className="flex justify-center lg:col-span-6">
+        <FormDialog title={t("overview.editTitle")} icon={<Pencil />} triggerLabel={t("home.editTrip")} triggerVariant="ghost">
+          <TripDetailsForm
+            action={updateTrip.bind(null, tripId)}
+            submitLabel={t("overview.saveDetails")}
+            startDate={formatDate(trip.startDate)}
+            datedPlans={scheduleCount + activityCount}
+          >
+            <Field label={t("overview.name")}>
+              <Input name="name" defaultValue={trip.name} required />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t("dates.start")}>
+                <Input name="startDate" type="date" defaultValue={formatDate(trip.startDate)} required />
+              </Field>
+              <Field label={t("dates.end")}>
+                <Input name="endDate" type="date" defaultValue={formatDate(trip.endDate)} required />
+              </Field>
             </div>
-            {trip.countries.length > 0 ? (
-              <div className="grid gap-1">
-                <dt className="text-muted-foreground">{t("overview.countries")}</dt>
-                <dd className="flex flex-wrap items-center gap-2">
-                  <FlagStack codes={trip.countries} label={countryList(trip.countries, locale)} />
-                  <span>{countryList(trip.countries, locale)}</span>
-                </dd>
-              </div>
-            ) : null}
-          </dl>
-          <div className="grid gap-2">
-            <FormDialog
-              title={t("overview.editTitle")}
-              icon={<Pencil />}
-              triggerLabel={t("overview.editTrigger")}
-              triggerVariant="outline"
-              triggerClassName="w-full"
-            >
-              <TripDetailsForm
-                action={updateTrip.bind(null, tripId)}
-                submitLabel={t("overview.saveDetails")}
-                startDate={formatDate(trip.startDate)}
-                datedPlans={scheduleCount + activityCount}
-              >
-                <Field label={t("overview.name")}>
-                  <Input name="name" defaultValue={trip.name} required />
-                </Field>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t("dates.start")}>
-                    <Input name="startDate" type="date" defaultValue={formatDate(trip.startDate)} required />
-                  </Field>
-                  <Field label={t("dates.end")}>
-                    <Input name="endDate" type="date" defaultValue={formatDate(trip.endDate)} required />
-                  </Field>
+            <FieldGroup label={t("overview.countries")}>
+              <CountriesPicker defaultValue={trip.countries} />
+            </FieldGroup>
+            <Field label={t("overview.note")}>
+              <Textarea name="coverNote" defaultValue={trip.coverNote ?? ""} rows={3} />
+            </Field>
+          </TripDetailsForm>
+          {isAdmin ? (
+            <div className="mt-6 grid gap-3 rounded-2xl bg-destructive/[0.06] p-4 ring-1 ring-destructive/15">
+              <div className="flex items-start gap-3">
+                <IconTile tone="bg-destructive/10 text-destructive" size="sm">
+                  <Trash2 />
+                </IconTile>
+                <div className="grid gap-0.5">
+                  <p className="font-medium">{t("home.dangerZone")}</p>
+                  <p className="text-sm text-muted-foreground">{t("home.dangerHint")}</p>
                 </div>
-                <FieldGroup label={t("overview.countries")}>
-                  <CountriesPicker defaultValue={trip.countries} />
-                </FieldGroup>
-                <Field label={t("overview.note")}>
-                  <Textarea name="coverNote" defaultValue={trip.coverNote ?? ""} rows={3} />
-                </Field>
-              </TripDetailsForm>
-            </FormDialog>
-            {membership.role === "ADMIN" ? (
+              </div>
               <InlineAction
                 action={deleteTrip.bind(null, tripId)}
                 label={t("overview.deleteTrip")}
@@ -200,63 +449,10 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                 confirmMessage={t("overview.confirmDelete", { name: trip.name })}
                 fullWidth
               />
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("overview.destinations")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {destinations.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t.rich("overview.noDestinations", {
-                link: (chunks) => (
-                  <Link href={`/trips/${tripId}/map`} className="font-medium text-primary underline-offset-4 hover:underline">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-          ) : (
-            <ul className="grid gap-2 text-sm">
-              {destinations.map((destination) => (
-                <DestinationRow
-                  key={destination.id}
-                  tripId={tripId}
-                  dates={formatDateRange(destination.startDate, destination.endDate, locale)}
-                  dateHint={dateHint}
-                  remove={deleteDestination.bind(null, tripId, destination.id)}
-                  destination={{
-                    id: destination.id,
-                    name: destination.name,
-                    address: destination.address,
-                    placeId: destination.placeId,
-                    lat: destination.lat,
-                    lng: destination.lng,
-                    startDate: formatDate(destination.startDate),
-                    endDate: formatDate(destination.endDate),
-                    notes: destination.notes,
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("overview.balances")}</CardTitle>
-          <CardDescription>{t("overview.balancesHint", { currency: trip.baseCurrency })}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BalanceSummary currency={trip.baseCurrency} people={people} balances={balances} viewerId={membership.userId} />
-        </CardContent>
-      </Card>
-
+            </div>
+          ) : null}
+        </FormDialog>
+      </div>
     </div>
   );
 }
