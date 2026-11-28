@@ -34,6 +34,54 @@ function uvLevel(uv: number) {
 /** The hour the strip starts at, so a day opens on the morning rather than midnight. */
 const FIRST_SHOWN_HOUR = 7;
 
+/** How far the mouse moves before a press counts as a drag. */
+const DRAG_THRESHOLD_PX = 4;
+
+/**
+ * Lets a mouse drag a horizontal strip sideways, the way a finger swipes it. Touch and pens keep their
+ * native scrolling. Snapping is paused mid-drag so it doesn't fight the pointer.
+ */
+function dragToScroll(): React.HTMLAttributes<HTMLElement> {
+  let start: { x: number; scrollLeft: number; id: number } | null = null;
+  let dragging = false;
+  const end = (strip: HTMLElement) => {
+    if (start && strip.hasPointerCapture(start.id)) strip.releasePointerCapture(start.id);
+    start = null;
+    if (!dragging) return;
+    dragging = false;
+    strip.removeAttribute("data-dragging");
+    // Settle on the nearest hour once let go.
+    const left = strip.scrollLeft;
+    strip.style.scrollSnapType = "";
+    strip.scrollLeft = left;
+  };
+  return {
+    onPointerDown: (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      start = { x: event.clientX, scrollLeft: event.currentTarget.scrollLeft, id: event.pointerId };
+    },
+    onPointerMove: (event) => {
+      if (!start) return;
+      const strip = event.currentTarget;
+      const moved = event.clientX - start.x;
+      if (!dragging) {
+        if (Math.abs(moved) < DRAG_THRESHOLD_PX) return;
+        dragging = true;
+        strip.setPointerCapture(start.id);
+        strip.setAttribute("data-dragging", "");
+        strip.style.scrollSnapType = "none";
+      }
+      // The same subtraction works right to left, where scrollLeft runs negative.
+      strip.scrollLeft = start.scrollLeft - moved;
+    },
+    onPointerUp: (event) => end(event.currentTarget),
+    onPointerCancel: (event) => end(event.currentTarget),
+    onLostPointerCapture: (event) => end(event.currentTarget),
+    // Stop the browser dragging the icons as images.
+    onDragStart: (event) => event.preventDefault(),
+  };
+}
+
 /**
  * A weather tile that opens the day in full: the saved summary at once, then hour-by-hour detail,
  * feels-like, wind, UV and daylight fetched when it opens.
@@ -64,6 +112,7 @@ export function WeatherDayDialog({
   const [detail, setDetail] = useState<DayDetail | null | undefined>(undefined);
   const [, startLoading] = useTransition();
   const hoursRef = useRef<HTMLOListElement>(null);
+  const [drag] = useState(dragToScroll);
 
   const look = weatherLook(summary.condition);
   const Icon = look.icon;
@@ -169,6 +218,7 @@ export function WeatherDayDialog({
                       <h3 className="text-sm font-semibold">{t("detail.hourly")}</h3>
                       <ol
                         ref={hoursRef}
+                        {...drag}
                         className="hour-strip relative -mx-1 flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain px-1 pb-2"
                       >
                         {detail.hours.map((hour) => {

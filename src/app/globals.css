@@ -937,3 +937,13 @@
     scrollbar-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent) transparent;
   }
 }
+@media (pointer: fine) {
+  /* A mouse can drag the strip sideways. */
+  .hour-strip {
+    cursor: grab;
+  }
+  .hour-strip[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
