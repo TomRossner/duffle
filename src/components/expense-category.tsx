@@ -34,7 +34,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { Tee } from "@/components/icons/tee";
+import { IconShirt } from "@tabler/icons-react";
 import { useState } from "react";
 import {
   EXPENSE_CATEGORY_LABELS,
@@ -60,7 +60,7 @@ const ICONS: Record<string, LucideIcon> = {
   PETS: PawPrint,
   INSURANCE: Shield,
   MEDICAL: HeartPulse,
-  CLOTHING: Tee,
+  CLOTHING: IconShirt,
   EDUCATION: GraduationCap,
   GIFTS: Gift,
   FLIGHT: Plane,

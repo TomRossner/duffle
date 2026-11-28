@@ -16,7 +16,7 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
-import { Tee } from "@/components/icons/tee";
+import { IconShirt } from "@tabler/icons-react";
 import {
   CLOSET_ACTIVITY_TAGS,
   CLOTHING_SLOTS,
@@ -131,7 +131,7 @@ function Socks({ className }: { className?: string }) {
 }
 
 const FAMILY_ICONS: Record<SlotFamily, (props: { className?: string }) => React.ReactNode> = {
-  TOP: Tee,
+  TOP: IconShirt,
   BOTTOM: Pants,
   OUTER: Jacket,
   SHOES: SportShoe,

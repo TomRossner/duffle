@@ -1,5 +1,5 @@
 import { Backpack, Bath, Briefcase, FileText, Glasses, Handbag, Luggage, Package, Pill, Plug } from "lucide-react";
-import { Tee } from "@/components/icons/tee";
+import { IconShirt } from "@tabler/icons-react";
 import {
   CATEGORY_LABELS,
   LUGGAGE_LABELS,
@@ -17,7 +17,7 @@ const KIND_ICONS: Record<LuggageKind, (props: { className?: string }) => React.R
 };
 
 const CATEGORY_ICONS: Record<PackingCategory, (props: { className?: string }) => React.ReactNode> = {
-  CLOTHES: Tee,
+  CLOTHES: IconShirt,
   TOILETRIES: Bath,
   ELECTRONICS: Plug,
   DOCUMENTS: FileText,
