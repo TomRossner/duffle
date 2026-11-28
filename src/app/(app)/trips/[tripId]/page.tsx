@@ -10,6 +10,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { MemberMenu } from "@/components/member-menu";
 import { MemberTag } from "@/components/member-tag";
 import { ShareJoinLinkButton } from "@/components/share-trip";
+import { TripDetailsForm } from "@/components/trip-details-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const { trip, membership } = await requireTrip(tripId);
   const t = await getT("trips");
   const locale = t.locale;
-  const [members, invites, destinations, expenses] = await Promise.all([
+  const [members, invites, destinations, expenses, scheduleCount, activityCount] = await Promise.all([
     acceptedMembers(tripId),
     prisma.tripInvite.findMany({
       where: { tripId, status: "PENDING" },
@@ -40,6 +41,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       where: { tripId, OR: [{ phase: "ACTUAL" }, { phase: "PLANNED", paid: true }] },
       include: { shares: true },
     }),
+    prisma.scheduleItem.count({ where: { tripId } }),
+    prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
   ]);
 
   const dateHint = t("overview.dateHint", {
@@ -164,7 +167,12 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
               triggerVariant="outline"
               triggerClassName="w-full"
             >
-              <ActionForm action={updateTrip.bind(null, tripId)} submitLabel={t("overview.saveDetails")}>
+              <TripDetailsForm
+                action={updateTrip.bind(null, tripId)}
+                submitLabel={t("overview.saveDetails")}
+                startDate={formatDate(trip.startDate)}
+                datedPlans={scheduleCount + activityCount}
+              >
                 <Field label={t("overview.name")}>
                   <Input name="name" defaultValue={trip.name} required />
                 </Field>
@@ -182,7 +190,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                 <Field label={t("overview.note")}>
                   <Textarea name="coverNote" defaultValue={trip.coverNote ?? ""} rows={3} />
                 </Field>
-              </ActionForm>
+              </TripDetailsForm>
             </FormDialog>
             {membership.role === "ADMIN" ? (
               <InlineAction

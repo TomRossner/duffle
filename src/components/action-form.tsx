@@ -16,6 +16,7 @@ export function ActionForm({
   submitIcon,
   className,
   onSaved,
+  onSubmit,
 }: {
   // Actions declare their own state type and ignore the previous state, so accept any of them.
   action: (state: never, formData: FormData) => Promise<ActionState>;
@@ -24,6 +25,8 @@ export function ActionForm({
   submitIcon?: React.ReactNode;
   className?: string;
   onSaved?: () => void;
+  /** Runs before the action; calling preventDefault() on the event keeps it from being sent. */
+  onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
   const [state, formAction, pending] = useActionState(
     action as (state: ActionState, formData: FormData) => Promise<ActionState>,
@@ -41,7 +44,7 @@ export function ActionForm({
   }, [state, onSaved, closeDialog]);
 
   return (
-    <form action={formAction} className={className ?? "grid gap-3"}>
+    <form action={formAction} onSubmit={onSubmit} className={className ?? "grid gap-3"}>
       {children}
       {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       {state?.message ? <p className="text-sm">{state.message}</p> : null}

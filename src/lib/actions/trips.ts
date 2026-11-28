@@ -12,6 +12,8 @@ import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip } from "@/lib/notify";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export async function createTrip(_: unknown, formData: FormData) {
   const t = await getT("trips");
   const user = await requireUser();
@@ -50,22 +52,44 @@ export async function createTrip(_: unknown, formData: FormData) {
 
 export async function updateTrip(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("trips");
-  await requireTrip(tripId);
+  const { trip } = await requireTrip(tripId);
 
   const name = String(formData.get("name") ?? "").trim();
   const startDate = parseDate(String(formData.get("startDate") ?? ""));
   const endDate = parseDate(String(formData.get("endDate") ?? ""));
   const coverNote = String(formData.get("coverNote") ?? "").trim() || null;
   const countries = readTripCountries(formData);
+  const shiftPlans = formData.get("shiftPlans") === "1";
 
   if (name.length < 2) return { error: t("errors.name") };
   if (!startDate || !endDate) return { error: t("errors.dates") };
   if (endDate < startDate) return { error: t("errors.endBeforeStart") };
 
-  await prisma.trip.update({
-    where: { id: tripId },
-    data: { name, startDate, endDate, countries, coverNote },
-  });
+  // Moving the start can carry the trip's plans, activities and destinations along by the same days.
+  // Flights and stays are real bookings, so they keep their dates.
+  const days = Math.round((startDate.getTime() - trip.startDate.getTime()) / DAY_MS);
+  await prisma.$transaction([
+    prisma.trip.update({
+      where: { id: tripId },
+      data: { name, startDate, endDate, countries, coverNote },
+    }),
+    ...(shiftPlans && days !== 0
+      ? [
+          prisma.$executeRaw`UPDATE "ScheduleItem"
+            SET "startAt" = "startAt" + make_interval(days => ${days}::int),
+                "endAt" = "endAt" + make_interval(days => ${days}::int)
+            WHERE "tripId" = ${tripId}`,
+          prisma.$executeRaw`UPDATE "Activity"
+            SET "startAt" = "startAt" + make_interval(days => ${days}::int),
+                "endAt" = "endAt" + make_interval(days => ${days}::int)
+            WHERE "destinationId" IN (SELECT "id" FROM "Destination" WHERE "tripId" = ${tripId})`,
+          prisma.$executeRaw`UPDATE "Destination"
+            SET "startDate" = "startDate" + ${days}::int,
+                "endDate" = "endDate" + ${days}::int
+            WHERE "tripId" = ${tripId}`,
+        ]
+      : []),
+  ]);
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
 }
