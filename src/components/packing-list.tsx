@@ -2,7 +2,8 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Check, CloudSun, EllipsisVertical, GripVertical, Luggage, Pencil, Plus, Shirt, Sparkles, Trash2, Users, X } from "lucide-react";
+import { Check, CloudSun, EllipsisVertical, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2, Users, X } from "lucide-react";
+import { Hanger } from "@/components/icons/hanger";
 import { useActionState, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
@@ -409,7 +410,7 @@ function SharedRow({
 
 const SUGGEST_CLOTHES_STEP_ICONS = {
   forecast: CloudSun,
-  match: Shirt,
+  match: Hanger,
   choose: Sparkles,
   save: Luggage,
 } satisfies Record<SuggestClothesStep, typeof CloudSun>;
@@ -736,7 +737,7 @@ function BagCard({
             {t("bag.addItem")}
           </Button>
           <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setFromCloset(true)}>
-            <Shirt />
+            <Hanger />
             {t("bag.addFromCloset")}
           </Button>
         </div>

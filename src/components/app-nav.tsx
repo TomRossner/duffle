@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Luggage, Shirt, UserRound, WalletCards, type LucideIcon } from "lucide-react";
+import { Luggage, UserRound, WalletCards, type LucideIcon } from "lucide-react";
+import { Hanger } from "@/components/icons/hanger";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/trips", label: "trips", icon: Luggage },
-  { href: "/closet", label: "closet", icon: Shirt },
+  { href: "/closet", label: "closet", icon: Hanger },
   { href: "/documents", label: "documents", icon: WalletCards },
 ] as const satisfies readonly { href: string; label: string; icon: LucideIcon }[];
 

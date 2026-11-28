@@ -1,6 +1,7 @@
 "use client";
 
-import { Search, Shirt } from "lucide-react";
+import { Search } from "lucide-react";
+import { Hanger } from "@/components/icons/hanger";
 import { useState } from "react";
 import { ClosetCard, useSlotLabels, type ClosetDraft } from "@/components/closet-item";
 import { EmptyState } from "@/components/empty-state";
@@ -56,7 +57,7 @@ export function ClosetBoard({ items }: { items: ClosetDraft[] }) {
 
   if (items.length === 0) {
     return (
-      <EmptyState icon={Shirt} title={t("emptyState.title")}>
+      <EmptyState icon={Hanger} title={t("emptyState.title")}>
         {t("emptyState.body")}
       </EmptyState>
     );

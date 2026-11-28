@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
+import { Hanger } from "@/components/icons/hanger";
 import {
   BedDouble,
   Bell,
@@ -14,7 +15,6 @@ import {
   MapPinned,
   Plus,
   ShieldCheck,
-  Shirt,
   Sparkles,
   UserPlus,
   UserRound,
@@ -52,7 +52,7 @@ const tripSections: Feature[] = [
 ];
 
 const accountSections: Feature[] = [
-  { id: "closet", icon: Shirt, points: 2, tone: "tone-violet" },
+  { id: "closet", icon: Hanger, points: 2, tone: "tone-violet" },
   { id: "documents", icon: IdCard, points: 2, tone: "tone-orange" },
   { id: "notifications", icon: Bell, points: 1, tone: "tone-sky" },
   { id: "profile", icon: UserRound, points: 1, tone: "tone-emerald" },
