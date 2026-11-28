@@ -2,7 +2,8 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Droplets, EllipsisVertical, Pencil, Plus, Shirt, Trash2, X } from "lucide-react";
+import { Droplets, EllipsisVertical, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Tee } from "@/components/icons/tee";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { ClosetImageField } from "@/components/closet-image-field";
@@ -171,7 +172,7 @@ export function ClosetFields({
                 color: "tone-sky",
                 label: (
                   <span className="inline-flex items-center gap-1.5">
-                    <Shirt className="size-4 text-sky-600" aria-hidden />
+                    <Tee className="size-4 text-sky-600" aria-hidden />
                     Dri-Fit
                   </span>
                 ),
@@ -281,7 +282,7 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
                 ) : null}
                 {item.driFit ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-1 text-sm text-sky-950">
-                    <Shirt className="size-4 text-sky-600" aria-hidden />
+                    <Tee className="size-4 text-sky-600" aria-hidden />
                     Dri-Fit
                   </span>
                 ) : null}
