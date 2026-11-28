@@ -31,6 +31,16 @@ export const LOCALE_ENGLISH_NAMES: Record<Locale, string> = {
  * The locale passed to Intl for dates and numbers. English uses British conventions, matching the app's
  * day-month dates ("14 Sep 2026").
  */
+/** The flag shown beside each language in the picker (a country code, matching INTL_LOCALES). */
+export const LOCALE_FLAGS: Record<Locale, string> = {
+  en: "GB",
+  he: "IL",
+  es: "ES",
+  fr: "FR",
+  de: "DE",
+  ru: "RU",
+};
+
 export const INTL_LOCALES: Record<Locale, string> = {
   en: "en-GB",
   he: "he-IL",
