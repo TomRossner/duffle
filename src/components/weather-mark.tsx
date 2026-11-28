@@ -11,7 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export const WEATHER_LOOK: Record<string, { icon: LucideIcon; panel: string; chip: string }> = {
-  Clear: { icon: Sun, panel: "tone-sky", chip: "bg-amber-400 text-amber-950" },
+  // Warm for sun; the blues are kept for rain and snow.
+  Clear: { icon: Sun, panel: "tone-amber", chip: "bg-amber-400 text-amber-950" },
   Cloudy: { icon: Cloud, panel: "tone-slate", chip: "bg-slate-500 text-white" },
   Fog: { icon: CloudFog, panel: "tone-zinc", chip: "bg-zinc-500 text-white" },
   Rain: { icon: CloudRain, panel: "tone-blue", chip: "bg-blue-600 text-white" },
