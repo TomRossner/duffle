@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
 import { SheetDrag } from "@/components/sheet-drag";
 import { dirOf } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
+import { isTheme, THEME_COLORS, THEME_COOKIE, themeAttribute, type Theme } from "@/lib/theme";
 import "./globals.css";
 
 // Cyrillic too, for Russian. The browser only downloads the parts a page's text uses.
@@ -35,13 +37,24 @@ const rubik = Rubik({
   subsets: ["latin", "latin-ext", "cyrillic", "hebrew"],
 });
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5faf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1c19" },
-  ],
-  viewportFit: "cover",
-};
+/** The theme chosen on the profile page, or "system" to follow the device. */
+async function getTheme(): Promise<Theme> {
+  const saved = (await cookies()).get(THEME_COOKIE)?.value;
+  return isTheme(saved) ? saved : "system";
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const forced = themeAttribute(await getTheme());
+  return {
+    themeColor: forced
+      ? THEME_COLORS[forced]
+      : [
+          { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+          { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+        ],
+    viewportFit: "cover",
+  };
+}
 
 const description = "Plan a shared trip: map, weather, schedule, money, documents, and packing.";
 
@@ -59,9 +72,11 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  const theme = await getTheme();
   return (
     <html
       lang={locale}
+      data-theme={themeAttribute(theme)}
       dir={dirOf(locale)}
       className={`${geistSans.variable} ${geistMono.variable} ${heebo.variable} ${rubik.variable} h-full antialiased`}
     >

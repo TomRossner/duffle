@@ -56,6 +56,13 @@ const profile = {
     tooBig: "{name} is still over 5MB. Choose a smaller photo.",
     optimized: "{name} · optimized {from} → {to}",
   },
+  appearance: {
+    title: "Theme",
+    hint: "Light, dark, or match your device. Saved on this device.",
+    light: "Light",
+    dark: "Dark",
+    system: "System",
+  },
 };
 
 export default profile;

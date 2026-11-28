@@ -59,6 +59,13 @@ const profile: Translation<Messages["profile"]> = {
     tooBig: "{name} dépasse encore 5 Mo. Choisissez une photo plus petite.",
     optimized: "{name} · optimisée {from} → {to}",
   },
+  appearance: {
+    title: "Thème",
+    hint: "Clair, sombre ou comme votre appareil. Enregistré sur cet appareil.",
+    light: "Clair",
+    dark: "Sombre",
+    system: "Système",
+  },
 };
 
 export default profile;

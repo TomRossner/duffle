@@ -179,8 +179,13 @@ export function MapView({
           center: { lat: center.lat, lng: center.lng },
           zoom: markers.length ? 6 : 2,
           mapId: mapId || DEMO_MAP_ID,
-          // Light or dark tiles to match the device.
-          colorScheme: "FOLLOW_SYSTEM",
+          // Light or dark tiles to match the theme chosen in the profile, or else the device.
+          colorScheme:
+            document.documentElement.dataset.theme === "dark"
+              ? "DARK"
+              : document.documentElement.dataset.theme === "light"
+                ? "LIGHT"
+                : "FOLLOW_SYSTEM",
           disableDefaultUI: true,
           // Phones zoom with a pinch, so the buttons would only cover the small map there.
           zoomControl: !window.matchMedia("(max-width: 639px)").matches,

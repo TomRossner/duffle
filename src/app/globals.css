@@ -3,8 +3,17 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode follows the device setting. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Dark mode follows the device setting, unless light or dark is chosen in the profile (data-theme on <html>). */
+@custom-variant dark {
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -164,7 +173,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --background: oklch(0.175 0.014 172);
     --surface: oklch(0.2 0.016 172);
@@ -196,6 +205,39 @@
     --shadow-color-2: oklch(0 0 0 / 0.3);
     --shadow-color-3: oklch(0 0 0 / 0.5);
   }
+}
+/* Dark chosen in the profile, whatever the system says. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.175 0.014 172);
+  --surface: oklch(0.2 0.016 172);
+  --foreground: oklch(0.95 0.01 160);
+  --card: oklch(0.215 0.017 172);
+  --card-foreground: oklch(0.95 0.01 160);
+  --popover: oklch(0.235 0.018 172);
+  --popover-foreground: oklch(0.95 0.01 160);
+  --primary: oklch(0.74 0.12 160);
+  --primary-foreground: oklch(0.2 0.03 165);
+  --secondary: oklch(0.28 0.03 165);
+  --secondary-foreground: oklch(0.9 0.04 160);
+  --muted: oklch(0.255 0.018 172);
+  --muted-foreground: oklch(0.72 0.02 165);
+  --accent: oklch(0.29 0.026 168);
+  --accent-foreground: oklch(0.95 0.01 160);
+  --cta: oklch(0.74 0.15 55);
+  --cta-foreground: oklch(0.22 0.04 50);
+  --info: oklch(0.74 0.11 240);
+  --success: oklch(0.74 0.13 155);
+  --warning: oklch(0.8 0.14 75);
+  --done: oklch(0.32 0.06 158);
+  --done-foreground: oklch(0.88 0.08 158);
+  --destructive: oklch(0.7 0.18 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.65 0.11 160);
+  --shadow-color-1: oklch(0 0 0 / 0.25);
+  --shadow-color-2: oklch(0 0 0 / 0.3);
+  --shadow-color-3: oklch(0 0 0 / 0.5);
 }
 
 /* ── Seasonal atmospheres ──────────────────────────────────────────────────────────────────────
@@ -262,8 +304,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root,
-  [data-season="spring"] {
+  :root:not([data-theme="light"]),
+  :root:not([data-theme="light"]) [data-season="spring"] {
     --atmo-from: oklch(0.27 0.045 350);
     --atmo-via: oklch(0.24 0.03 200);
     --atmo-to: oklch(0.27 0.05 158);
@@ -277,7 +319,7 @@
     --scene-dot: oklch(0.72 0.12 350);
     --scene-dot-2: oklch(0.88 0.05 350);
   }
-  [data-season="summer"] {
+  :root:not([data-theme="light"]) [data-season="summer"] {
     --atmo-from: oklch(0.29 0.05 85);
     --atmo-via: oklch(0.25 0.03 170);
     --atmo-to: oklch(0.27 0.05 215);
@@ -291,7 +333,7 @@
     --scene-dot: oklch(0.9 0.05 90);
     --scene-dot-2: oklch(0.8 0.08 85);
   }
-  [data-season="autumn"] {
+  :root:not([data-theme="light"]) [data-season="autumn"] {
     --atmo-from: oklch(0.29 0.05 75);
     --atmo-via: oklch(0.25 0.035 55);
     --atmo-to: oklch(0.27 0.05 38);
@@ -305,7 +347,7 @@
     --scene-dot: oklch(0.7 0.15 50);
     --scene-dot-2: oklch(0.78 0.13 80);
   }
-  [data-season="winter"] {
+  :root:not([data-theme="light"]) [data-season="winter"] {
     --atmo-from: oklch(0.27 0.04 235);
     --atmo-via: oklch(0.24 0.03 260);
     --atmo-to: oklch(0.27 0.05 285);
@@ -321,6 +363,66 @@
     --scene-pine: oklch(0.46 0.05 215);
     --scene-trunk: oklch(0.52 0.08 55);
   }
+}
+/* Dark chosen in the profile, whatever the system says. */
+:root[data-theme="dark"],
+:root[data-theme="dark"] [data-season="spring"] {
+  --atmo-from: oklch(0.27 0.045 350);
+  --atmo-via: oklch(0.24 0.03 200);
+  --atmo-to: oklch(0.27 0.05 158);
+  --atmo-glow: oklch(0.45 0.12 350 / 0.35);
+  --atmo-tint: oklch(0.78 0.12 352);
+  --atmo-ink: oklch(0.93 0.04 350);
+  --scene-sun: oklch(0.85 0.08 95);
+  --scene-far: oklch(0.34 0.05 150);
+  --scene-mid: oklch(0.3 0.06 152);
+  --scene-near: oklch(0.25 0.05 155);
+  --scene-dot: oklch(0.72 0.12 350);
+  --scene-dot-2: oklch(0.88 0.05 350);
+}
+:root[data-theme="dark"] [data-season="summer"] {
+  --atmo-from: oklch(0.29 0.05 85);
+  --atmo-via: oklch(0.25 0.03 170);
+  --atmo-to: oklch(0.27 0.05 215);
+  --atmo-glow: oklch(0.5 0.12 85 / 0.35);
+  --atmo-tint: oklch(0.8 0.1 210);
+  --atmo-ink: oklch(0.94 0.04 210);
+  --scene-sun: oklch(0.85 0.14 85);
+  --scene-far: oklch(0.36 0.06 210);
+  --scene-mid: oklch(0.31 0.07 215);
+  --scene-near: oklch(0.26 0.06 220);
+  --scene-dot: oklch(0.9 0.05 90);
+  --scene-dot-2: oklch(0.8 0.08 85);
+}
+:root[data-theme="dark"] [data-season="autumn"] {
+  --atmo-from: oklch(0.29 0.05 75);
+  --atmo-via: oklch(0.25 0.035 55);
+  --atmo-to: oklch(0.27 0.05 38);
+  --atmo-glow: oklch(0.5 0.12 60 / 0.35);
+  --atmo-tint: oklch(0.8 0.12 55);
+  --atmo-ink: oklch(0.94 0.04 60);
+  --scene-sun: oklch(0.82 0.12 75);
+  --scene-far: oklch(0.36 0.06 65);
+  --scene-mid: oklch(0.31 0.07 50);
+  --scene-near: oklch(0.26 0.06 40);
+  --scene-dot: oklch(0.7 0.15 50);
+  --scene-dot-2: oklch(0.78 0.13 80);
+}
+:root[data-theme="dark"] [data-season="winter"] {
+  --atmo-from: oklch(0.27 0.04 235);
+  --atmo-via: oklch(0.24 0.03 260);
+  --atmo-to: oklch(0.27 0.05 285);
+  --atmo-glow: oklch(0.48 0.1 250 / 0.35);
+  --atmo-tint: oklch(0.8 0.09 255);
+  --atmo-ink: oklch(0.94 0.03 250);
+  --scene-sun: oklch(0.92 0.03 90);
+  --scene-far: oklch(0.36 0.04 250);
+  --scene-mid: oklch(0.31 0.05 255);
+  --scene-near: oklch(0.26 0.05 262);
+  --scene-dot: oklch(0.95 0.01 240);
+  --scene-dot-2: oklch(0.85 0.03 240);
+  --scene-pine: oklch(0.46 0.05 215);
+  --scene-trunk: oklch(0.52 0.08 55);
 }
 
 @layer base {
@@ -515,96 +617,187 @@
     color: var(--tone-icon);
   }
   @media (prefers-color-scheme: dark) {
-    .tone-sky {
+    :root:not([data-theme="light"]) .tone-sky {
       background-color: color-mix(in oklch, var(--color-sky-400) 16%, transparent);
       color: var(--color-sky-100);
       --tone-icon: var(--color-sky-300);
     }
-    .tone-teal {
+    :root:not([data-theme="light"]) .tone-teal {
       background-color: color-mix(in oklch, var(--color-teal-400) 16%, transparent);
       color: var(--color-teal-100);
       --tone-icon: var(--color-teal-300);
     }
-    .tone-indigo {
+    :root:not([data-theme="light"]) .tone-indigo {
       background-color: color-mix(in oklch, var(--color-indigo-400) 16%, transparent);
       color: var(--color-indigo-100);
       --tone-icon: var(--color-indigo-300);
     }
-    .tone-amber {
+    :root:not([data-theme="light"]) .tone-amber {
       background-color: color-mix(in oklch, var(--color-amber-400) 16%, transparent);
       color: var(--color-amber-100);
       --tone-icon: var(--color-amber-300);
     }
-    .tone-rose {
+    :root:not([data-theme="light"]) .tone-rose {
       background-color: color-mix(in oklch, var(--color-rose-400) 16%, transparent);
       color: var(--color-rose-100);
       --tone-icon: var(--color-rose-300);
     }
-    .tone-orange {
+    :root:not([data-theme="light"]) .tone-orange {
       background-color: color-mix(in oklch, var(--color-orange-400) 16%, transparent);
       color: var(--color-orange-100);
       --tone-icon: var(--color-orange-300);
     }
-    .tone-slate {
+    :root:not([data-theme="light"]) .tone-slate {
       background-color: color-mix(in oklch, var(--color-slate-400) 16%, transparent);
       color: var(--color-slate-100);
       --tone-icon: var(--color-slate-300);
     }
-    .tone-emerald {
+    :root:not([data-theme="light"]) .tone-emerald {
       background-color: color-mix(in oklch, var(--color-emerald-400) 16%, transparent);
       color: var(--color-emerald-100);
       --tone-icon: var(--color-emerald-300);
     }
-    .tone-violet {
+    :root:not([data-theme="light"]) .tone-violet {
       background-color: color-mix(in oklch, var(--color-violet-400) 16%, transparent);
       color: var(--color-violet-100);
       --tone-icon: var(--color-violet-300);
     }
-    .tone-blue {
+    :root:not([data-theme="light"]) .tone-blue {
       background-color: color-mix(in oklch, var(--color-blue-400) 16%, transparent);
       color: var(--color-blue-100);
       --tone-icon: var(--color-blue-300);
     }
-    .tone-cyan {
+    :root:not([data-theme="light"]) .tone-cyan {
       background-color: color-mix(in oklch, var(--color-cyan-400) 16%, transparent);
       color: var(--color-cyan-100);
       --tone-icon: var(--color-cyan-300);
     }
-    .tone-zinc {
+    :root:not([data-theme="light"]) .tone-zinc {
       background-color: color-mix(in oklch, var(--color-zinc-400) 16%, transparent);
       color: var(--color-zinc-100);
       --tone-icon: var(--color-zinc-300);
     }
-    .tone-green {
+    :root:not([data-theme="light"]) .tone-green {
       background-color: color-mix(in oklch, var(--color-green-400) 16%, transparent);
       color: var(--color-green-100);
       --tone-icon: var(--color-green-300);
     }
-    .tone-lime {
+    :root:not([data-theme="light"]) .tone-lime {
       background-color: color-mix(in oklch, var(--color-lime-400) 16%, transparent);
       color: var(--color-lime-100);
       --tone-icon: var(--color-lime-300);
     }
-    .tone-yellow {
+    :root:not([data-theme="light"]) .tone-yellow {
       background-color: color-mix(in oklch, var(--color-yellow-400) 16%, transparent);
       color: var(--color-yellow-100);
       --tone-icon: var(--color-yellow-300);
     }
-    .tone-stone {
+    :root:not([data-theme="light"]) .tone-stone {
       background-color: color-mix(in oklch, var(--color-stone-400) 16%, transparent);
       color: var(--color-stone-100);
       --tone-icon: var(--color-stone-300);
     }
-    .tone-fuchsia {
+    :root:not([data-theme="light"]) .tone-fuchsia {
       background-color: color-mix(in oklch, var(--color-fuchsia-400) 16%, transparent);
       color: var(--color-fuchsia-100);
       --tone-icon: var(--color-fuchsia-300);
     }
-    .tone-pink {
+    :root:not([data-theme="light"]) .tone-pink {
       background-color: color-mix(in oklch, var(--color-pink-400) 16%, transparent);
       color: var(--color-pink-100);
       --tone-icon: var(--color-pink-300);
     }
+  }
+  /* Dark chosen in the profile, whatever the system says. */
+  :root[data-theme="dark"] .tone-sky {
+    background-color: color-mix(in oklch, var(--color-sky-400) 16%, transparent);
+    color: var(--color-sky-100);
+    --tone-icon: var(--color-sky-300);
+  }
+  :root[data-theme="dark"] .tone-teal {
+    background-color: color-mix(in oklch, var(--color-teal-400) 16%, transparent);
+    color: var(--color-teal-100);
+    --tone-icon: var(--color-teal-300);
+  }
+  :root[data-theme="dark"] .tone-indigo {
+    background-color: color-mix(in oklch, var(--color-indigo-400) 16%, transparent);
+    color: var(--color-indigo-100);
+    --tone-icon: var(--color-indigo-300);
+  }
+  :root[data-theme="dark"] .tone-amber {
+    background-color: color-mix(in oklch, var(--color-amber-400) 16%, transparent);
+    color: var(--color-amber-100);
+    --tone-icon: var(--color-amber-300);
+  }
+  :root[data-theme="dark"] .tone-rose {
+    background-color: color-mix(in oklch, var(--color-rose-400) 16%, transparent);
+    color: var(--color-rose-100);
+    --tone-icon: var(--color-rose-300);
+  }
+  :root[data-theme="dark"] .tone-orange {
+    background-color: color-mix(in oklch, var(--color-orange-400) 16%, transparent);
+    color: var(--color-orange-100);
+    --tone-icon: var(--color-orange-300);
+  }
+  :root[data-theme="dark"] .tone-slate {
+    background-color: color-mix(in oklch, var(--color-slate-400) 16%, transparent);
+    color: var(--color-slate-100);
+    --tone-icon: var(--color-slate-300);
+  }
+  :root[data-theme="dark"] .tone-emerald {
+    background-color: color-mix(in oklch, var(--color-emerald-400) 16%, transparent);
+    color: var(--color-emerald-100);
+    --tone-icon: var(--color-emerald-300);
+  }
+  :root[data-theme="dark"] .tone-violet {
+    background-color: color-mix(in oklch, var(--color-violet-400) 16%, transparent);
+    color: var(--color-violet-100);
+    --tone-icon: var(--color-violet-300);
+  }
+  :root[data-theme="dark"] .tone-blue {
+    background-color: color-mix(in oklch, var(--color-blue-400) 16%, transparent);
+    color: var(--color-blue-100);
+    --tone-icon: var(--color-blue-300);
+  }
+  :root[data-theme="dark"] .tone-cyan {
+    background-color: color-mix(in oklch, var(--color-cyan-400) 16%, transparent);
+    color: var(--color-cyan-100);
+    --tone-icon: var(--color-cyan-300);
+  }
+  :root[data-theme="dark"] .tone-zinc {
+    background-color: color-mix(in oklch, var(--color-zinc-400) 16%, transparent);
+    color: var(--color-zinc-100);
+    --tone-icon: var(--color-zinc-300);
+  }
+  :root[data-theme="dark"] .tone-green {
+    background-color: color-mix(in oklch, var(--color-green-400) 16%, transparent);
+    color: var(--color-green-100);
+    --tone-icon: var(--color-green-300);
+  }
+  :root[data-theme="dark"] .tone-lime {
+    background-color: color-mix(in oklch, var(--color-lime-400) 16%, transparent);
+    color: var(--color-lime-100);
+    --tone-icon: var(--color-lime-300);
+  }
+  :root[data-theme="dark"] .tone-yellow {
+    background-color: color-mix(in oklch, var(--color-yellow-400) 16%, transparent);
+    color: var(--color-yellow-100);
+    --tone-icon: var(--color-yellow-300);
+  }
+  :root[data-theme="dark"] .tone-stone {
+    background-color: color-mix(in oklch, var(--color-stone-400) 16%, transparent);
+    color: var(--color-stone-100);
+    --tone-icon: var(--color-stone-300);
+  }
+  :root[data-theme="dark"] .tone-fuchsia {
+    background-color: color-mix(in oklch, var(--color-fuchsia-400) 16%, transparent);
+    color: var(--color-fuchsia-100);
+    --tone-icon: var(--color-fuchsia-300);
+  }
+  :root[data-theme="dark"] .tone-pink {
+    background-color: color-mix(in oklch, var(--color-pink-400) 16%, transparent);
+    color: var(--color-pink-100);
+    --tone-icon: var(--color-pink-300);
   }
   .tone-text {
     color: var(--tone-icon);
@@ -964,7 +1157,7 @@
   overflow: visible;
 }
 @media (prefers-color-scheme: dark) {
-  .wx-art {
+  :root:not([data-theme="light"]) .wx-art {
     --wx-glow: var(--color-amber-500);
     --wx-cloud-fill: var(--color-slate-200);
     --wx-cloud-edge: transparent;
@@ -974,6 +1167,17 @@
     --wx-snow-edge: var(--color-cyan-300);
     --wx-fog: var(--color-slate-400);
   }
+}
+/* Dark chosen in the profile, whatever the system says. */
+:root[data-theme="dark"] .wx-art {
+  --wx-glow: var(--color-amber-500);
+  --wx-cloud-fill: var(--color-slate-200);
+  --wx-cloud-edge: transparent;
+  --wx-cloud-back: var(--color-slate-500);
+  --wx-cloud-storm: var(--color-slate-500);
+  --wx-rain: var(--color-sky-300);
+  --wx-snow-edge: var(--color-cyan-300);
+  --wx-fog: var(--color-slate-400);
 }
 .wx-art * {
   transform-box: fill-box;

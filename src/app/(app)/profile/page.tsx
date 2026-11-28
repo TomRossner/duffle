@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Cake, ChevronRight, CircleHelp, Globe, Home, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { LanguagePicker } from "@/components/language-picker";
+import { ThemePicker } from "@/components/theme-picker";
+import { cookies } from "next/headers";
+import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/avatar";
 import { CountryFlag, FlagStack } from "@/components/country-flag";
 import { PendingInvites } from "@/components/pending-invites";
@@ -89,6 +92,7 @@ export default async function ProfilePage() {
 
   const joined = formatMonthYear(user.createdAt, locale);
   const notSet = t("notSet");
+  const savedTheme = (await cookies()).get(THEME_COOKIE)?.value;
 
   return (
     <div className="grid gap-6">
@@ -182,6 +186,16 @@ export default async function ProfilePage() {
         </CardHeader>
         <CardContent>
           <LanguagePicker className="sm:max-w-xs" />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("appearance.title")}</CardTitle>
+          <CardDescription>{t("appearance.hint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ThemePicker initial={isTheme(savedTheme) ? savedTheme : "system"} />
         </CardContent>
       </Card>
 
