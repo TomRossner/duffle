@@ -23,14 +23,14 @@ export function RefreshWeather({ tripId }: { tripId: string }) {
   }, [state, saved]);
 
   return (
-    <form action={formAction} className="grid w-full gap-2 sm:w-auto sm:justify-items-end">
+    <form action={formAction} className="grid w-full gap-2 sm:w-auto sm:max-w-xs sm:justify-items-end">
       <Button type="submit" variant="cta" disabled={pending} className="w-full sm:w-auto">
         <RefreshCw className={cn("size-4", pending && "animate-spin")} />
         {pending ? t("loading") : t("load")}
       </Button>
       {state?.error ? <p className="text-sm text-destructive sm:text-end">{state.error}</p> : null}
       {state?.notice ? (
-        <p className="flex items-start gap-1.5 text-sm text-muted-foreground sm:text-end">
+        <p className="flex animate-fade-in items-start gap-1.5 text-sm text-muted-foreground sm:justify-end sm:text-end">
           <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
           {state.notice}
         </p>
