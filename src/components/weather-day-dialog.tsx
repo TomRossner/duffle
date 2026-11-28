@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowUp, CloudRain, Moon, Sun, Sunrise, Sunset, Wind, X } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { weatherLook } from "@/components/weather-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
@@ -33,6 +33,19 @@ function uvLevel(uv: number) {
 
 /** The hour the strip starts at, so a day opens on the morning rather than midnight. */
 const FIRST_SHOWN_HOUR = 7;
+
+// Start the hour strip in the morning. A ref callback runs each time the strip mounts, before it's
+// painted, so it never shows midnight first and still starts there when the day is opened again.
+// Kept outside the component so React doesn't call it again on later renders and undo a drag.
+function startInMorning(strip: HTMLOListElement | null) {
+  if (!strip) return;
+  const first = strip.children[FIRST_SHOWN_HOUR] as HTMLElement | undefined;
+  if (!first) return;
+  // Measured within the strip, so the dialog's opening animation doesn't skew it.
+  const start = strip.children[0] as HTMLElement;
+  const offset = Math.abs(first.offsetLeft - start.offsetLeft);
+  strip.scrollLeft = getComputedStyle(strip).direction === "rtl" ? -offset : offset;
+}
 
 /** How far the mouse moves before a press counts as a drag. */
 const DRAG_THRESHOLD_PX = 4;
@@ -111,7 +124,7 @@ export function WeatherDayDialog({
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<DayDetail | null | undefined>(undefined);
   const [, startLoading] = useTransition();
-  const hoursRef = useRef<HTMLOListElement>(null);
+  const requested = useRef(false);
   const [drag] = useState(dragToScroll);
 
   const look = weatherLook(summary.condition);
@@ -122,25 +135,16 @@ export function WeatherDayDialog({
   const clock = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
   const time = (value: string) => clock.format(new Date(`${value}Z`));
 
+  // Started on hover or focus too, so the detail is usually there by the time the day opens.
   const load = () => {
-    if (detail) return;
+    if (requested.current) return;
+    requested.current = true;
     startLoading(async () => {
       const result = await getWeatherDayDetail(destinationId, dateKey).catch(() => ({ detail: null }));
       setDetail(result.detail);
     });
   };
 
-  // Start the hour strip in the morning.
-  useEffect(() => {
-    if (!detail || !hoursRef.current) return;
-    const strip = hoursRef.current;
-    const first = strip.children[FIRST_SHOWN_HOUR] as HTMLElement | undefined;
-    if (!first) return;
-    // Measured within the strip, so the dialog's opening animation doesn't skew it.
-    const start = strip.children[0] as HTMLElement;
-    const offset = Math.abs(first.offsetLeft - start.offsetLeft);
-    strip.scrollLeft = getComputedStyle(strip).direction === "rtl" ? -offset : offset;
-  }, [detail]);
 
   const direction =
     detail?.windDirection != null ? COMPASS[Math.round(detail.windDirection / 45) % 8] : null;
@@ -155,6 +159,8 @@ export function WeatherDayDialog({
           className,
         )}
         aria-label={t("detail.open", { date: dateLabel })}
+        onPointerEnter={load}
+        onFocus={load}
         onClick={() => {
           setOpen(true);
           load();
@@ -193,8 +199,13 @@ export function WeatherDayDialog({
                       <span className="text-lg opacity-70">{degrees(summary.tempMin)}</span>
                     </p>
                     <p className="font-medium">{condition}</p>
-                    {detail?.feelsMin != null && detail.feelsMax != null ? (
-                      <p className="text-sm opacity-80">
+                    {/* Its line is kept while the detail loads, so the card doesn't grow when it arrives. */}
+                    {detail === undefined ? (
+                      <p className="flex h-5 items-center" aria-hidden>
+                        <span className="h-3 w-36 animate-pulse rounded-full bg-current/15" />
+                      </p>
+                    ) : detail?.feelsMin != null && detail.feelsMax != null ? (
+                      <p className="h-5 animate-fade-in text-sm opacity-80">
                         {t("detail.feelsLike", { min: degrees(detail.feelsMin), max: degrees(detail.feelsMax) })}
                       </p>
                     ) : null}
@@ -202,22 +213,32 @@ export function WeatherDayDialog({
                 </section>
 
                 {detail === undefined ? (
-                  <div className="grid gap-3" aria-busy>
-                    <p className="text-sm text-muted-foreground">{t("detail.loading")}</p>
-                    <div className="h-24 animate-pulse rounded-2xl bg-muted" />
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="h-20 animate-pulse rounded-2xl bg-muted" />
-                      <div className="h-20 animate-pulse rounded-2xl bg-muted" />
+                  // Shaped like what's coming, so nothing moves when it arrives.
+                  <div className="grid grid-cols-[minmax(0,1fr)] gap-5" aria-busy>
+                    <span className="sr-only">{t("detail.loading")}</span>
+                    <div className="grid gap-2">
+                      <span className="h-5 w-28 animate-pulse rounded-full bg-muted" />
+                      <div className="flex gap-1.5 overflow-hidden pb-2">
+                        {Array.from({ length: 9 }, (_, index) => (
+                          <span key={index} className="h-[6.875rem] w-16 shrink-0 animate-pulse rounded-2xl bg-muted" />
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {/* Rain and wind run to two lines; daylight and UV are shorter. */}
+                      {["h-[7.75rem]", "h-[7.75rem]", "h-[6.5rem]", "h-[6.5rem]"].map((height, index) => (
+                        <span key={index} className={cn(height, "animate-pulse rounded-2xl bg-muted")} />
+                      ))}
                     </div>
                   </div>
                 ) : detail === null ? (
                   <p className="rounded-2xl bg-surface px-4 py-3 text-sm text-muted-foreground">{t("detail.failed")}</p>
                 ) : (
-                  <>
+                  <div className="grid animate-fade-in grid-cols-[minmax(0,1fr)] gap-5">
                     <section className="grid min-w-0 gap-2">
                       <h3 className="text-sm font-semibold">{t("detail.hourly")}</h3>
                       <ol
-                        ref={hoursRef}
+                        ref={startInMorning}
                         {...drag}
                         className="hour-strip relative -mx-1 flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain px-1 pb-2"
                       >
@@ -323,7 +344,7 @@ export function WeatherDayDialog({
                         </Fact>
                       ) : null}
                     </section>
-                  </>
+                  </div>
                 )}
 
                 <p className="text-xs text-muted-foreground">{t("detail.source")}</p>
