@@ -21,6 +21,20 @@ const weather: Translation<Messages["weather"]> = {
     tooEarly: "מוקדם מדי לתחזית. חזרו כשבועיים לפני הטיול.",
     failed: "לא ניתן לטעון את התחזית כרגע. נסו שוב בעוד זמן מה.",
   },
+  page: {
+    title: "מזג אוויר",
+    intro: "התחזית היומית לכל תחנה, בימים שאתם שם.",
+    lows: "מינימום {min}",
+    highs: "מקסימום {max}",
+    rainDays: {
+      one: "יום אחד עם גשם",
+      two: "יומיים עם גשם",
+      other: "{count} ימים עם גשם",
+    },
+    dry: "יבש לאורך כל הדרך",
+    rain: "גשם",
+    wind: "רוח",
+  },
 };
 
 export default weather;

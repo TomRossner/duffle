@@ -23,6 +23,21 @@ const weather: Translation<Messages["weather"]> = {
     tooEarly: "Для прогноза ещё рано. Загляните примерно за две недели до поездки.",
     failed: "Не удалось загрузить прогноз. Попробуйте чуть позже.",
   },
+  page: {
+    title: "Погода",
+    intro: "Прогноз по дням для каждой остановки на время вашего пребывания.",
+    lows: "Минимум {min}",
+    highs: "максимум {max}",
+    rainDays: {
+      one: "{count} день с дождём",
+      few: "{count} дня с дождём",
+      many: "{count} дней с дождём",
+      other: "{count} дня с дождём",
+    },
+    dry: "Без дождя",
+    rain: "Дождь",
+    wind: "Ветер",
+  },
 };
 
 export default weather;

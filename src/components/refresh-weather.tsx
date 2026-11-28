@@ -24,7 +24,7 @@ export function RefreshWeather({ tripId }: { tripId: string }) {
 
   return (
     <form action={formAction} className="grid w-full gap-2 sm:w-auto sm:justify-items-end">
-      <Button type="submit" size="lg" disabled={pending} className="w-full gap-2 px-4 sm:w-auto">
+      <Button type="submit" variant="cta" disabled={pending} className="w-full sm:w-auto">
         <RefreshCw className={cn("size-4", pending && "animate-spin")} />
         {pending ? t("loading") : t("load")}
       </Button>

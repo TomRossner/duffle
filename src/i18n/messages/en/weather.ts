@@ -18,6 +18,19 @@ const weather = {
     tooEarly: "It's too early for a forecast. Check back about two weeks before your trip.",
     failed: "Couldn't load the forecast right now. Try again in a little while.",
   },
+  page: {
+    title: "Weather",
+    intro: "The daily forecast for each stop, on the days you're there.",
+    lows: "Lows {min}",
+    highs: "highs {max}",
+    rainDays: {
+      one: "{count} day with rain",
+      other: "{count} days with rain",
+    },
+    dry: "Dry all the way",
+    rain: "Rain",
+    wind: "Wind",
+  },
 };
 
 export default weather;
