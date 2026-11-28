@@ -7,6 +7,16 @@ const trips: Translation<Messages["trips"]> = {
     subtitle: "Les voyages que vous avez créés ou rejoints.",
     howItWorks: "Comment fonctionne Duffle",
     newTrip: "Nouveau voyage",
+    greeting: "Où allez-vous ensuite, {name} ?",
+    greetingAnon: "Où allez-vous ensuite ?",
+    intro: "Tous vos voyages au même endroit.",
+    now: "En cours",
+    upcoming: "À venir",
+    past: "Voyages passés",
+    travelersShort: {
+      one: "{count} voyageur",
+      other: "{count} voyageurs",
+    },
   },
   roles: {
     admin: "Admin",
@@ -180,6 +190,14 @@ const trips: Translation<Messages["trips"]> = {
       one: "Terminé hier",
       other: "Terminé il y a {count} jours",
     },
+  },
+  seasons: {
+    spring: "Voyage de printemps",
+    summer: "Voyage d'été",
+    autumn: "Voyage d'automne",
+    winter: "Voyage d'hiver",
+    untitled: "Votre prochaine aventure",
+    pickDates: "Choisissez des dates pour voir la saison",
   },
 };
 

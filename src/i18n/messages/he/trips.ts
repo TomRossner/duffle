@@ -7,6 +7,16 @@ const trips: Translation<Messages["trips"]> = {
     subtitle: "טיולים שיצרת או שהצטרפת אליהם.",
     howItWorks: "איך Duffle עובד",
     newTrip: "טיול חדש",
+    greeting: "לאן עכשיו, {name}?",
+    greetingAnon: "לאן עכשיו?",
+    intro: "כל הטיולים שלך במקום אחד.",
+    now: "קורה עכשיו",
+    upcoming: "בקרוב",
+    past: "טיולים קודמים",
+    travelersShort: {
+      one: "מטייל אחד",
+      other: "{count} מטיילים",
+    },
   },
   roles: {
     admin: "מנהל",
@@ -183,6 +193,14 @@ const trips: Translation<Messages["trips"]> = {
       two: "הסתיים לפני יומיים",
       other: "הסתיים לפני {count} ימים",
     },
+  },
+  seasons: {
+    spring: "טיול אביבי",
+    summer: "טיול קיצי",
+    autumn: "טיול סתווי",
+    winter: "טיול חורפי",
+    untitled: "ההרפתקה הבאה שלך",
+    pickDates: "בחרו תאריכים כדי לראות את העונה",
   },
 };
 

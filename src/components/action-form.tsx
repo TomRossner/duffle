@@ -14,6 +14,7 @@ export function ActionForm({
   children,
   submitLabel,
   submitIcon,
+  submitVariant = "default",
   className,
   onSaved,
   onSubmit,
@@ -23,6 +24,8 @@ export function ActionForm({
   children: React.ReactNode;
   submitLabel: string;
   submitIcon?: React.ReactNode;
+  /** "cta" for a page's main action, like creating a trip. */
+  submitVariant?: "default" | "cta";
   className?: string;
   onSaved?: () => void;
   /** Runs before the action; calling preventDefault() on the event keeps it from being sent. */
@@ -46,7 +49,11 @@ export function ActionForm({
   return (
     <form action={formAction} onSubmit={onSubmit} className={className ?? "grid gap-3"}>
       {children}
-      {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
+      {state?.error ? (
+        <p role="alert" className="animate-fade-in rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+          {state.error}
+        </p>
+      ) : null}
       {state?.message ? <p className="text-sm">{state.message}</p> : null}
       {state?.devLink ? (
         <p className="text-sm">
@@ -57,7 +64,7 @@ export function ActionForm({
         </p>
       ) : null}
       {state?.token ? <CopyInvite token={state.token} /> : null}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" variant={submitVariant} size="lg" disabled={pending} className="mt-1">
         {submitIcon}
         {pending ? tCommon("saving") : submitLabel}
       </Button>

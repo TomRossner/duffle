@@ -4,6 +4,16 @@ const trips = {
     subtitle: "Trips you created or joined.",
     howItWorks: "How Duffle works",
     newTrip: "New trip",
+    greeting: "Where to next, {name}?",
+    greetingAnon: "Where to next?",
+    intro: "Your trips, all in one place.",
+    now: "Happening now",
+    upcoming: "Coming up",
+    past: "Past trips",
+    travelersShort: {
+      one: "{count} traveler",
+      other: "{count} travelers",
+    },
   },
   roles: {
     admin: "Admin",
@@ -177,6 +187,14 @@ const trips = {
       one: "Ended yesterday",
       other: "Ended {count} days ago",
     },
+  },
+  seasons: {
+    spring: "Spring trip",
+    summer: "Summer trip",
+    autumn: "Autumn trip",
+    winter: "Winter trip",
+    untitled: "Your next adventure",
+    pickDates: "Pick dates to see the season",
   },
 };
 

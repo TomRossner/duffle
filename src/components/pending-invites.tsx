@@ -37,10 +37,10 @@ export async function PendingInvites({ userId }: { userId: string }) {
   const locale = t.locale;
 
   return (
-    <Card className="ring-primary/30">
+    <Card className="animate-fade-up ring-2 ring-cta/30">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span className="flex size-7 items-center justify-center rounded-full bg-cta/15 text-cta">
             <Mail className="size-4" />
           </span>
           {t("invites.title")}
@@ -57,7 +57,7 @@ export async function PendingInvites({ userId }: { userId: string }) {
             const days = eachDate(trip.startDate, trip.endDate).length;
             const travelers = trip._count.members;
             return (
-              <li key={invite.id} className="grid gap-3 rounded-lg bg-muted/60 p-3">
+              <li key={invite.id} className="grid gap-3 rounded-2xl bg-surface p-4">
                 <div className="grid min-w-0 gap-1">
                   <p className="text-base font-medium break-words">{trip.name}</p>
                   {trip.countries.length > 0 ? (
