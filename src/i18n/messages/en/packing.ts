@@ -92,6 +92,16 @@ const packing = {
     addBagFirst: "Add a bag before suggesting clothes.",
     notShared: "That item is not on the shared list.",
   },
+  head: {
+    title: "Packing",
+    intro: "Your bags, and the things everyone should bring.",
+    bagsHint: "Only you see your bags. Drag an item by its handle to move it to another bag.",
+    allPacked: "All packed",
+    overall: "{packed} of {total} items packed",
+    suggestTitle: "Not sure what to wear?",
+    suggestBody: "Duffle picks clothes from your closet for the forecast and your plans.",
+    sharedHint: "Anyone can add to this list. Checking an item puts your own copy in a bag; everyone else checks theirs.",
+  },
 };
 
 export default packing;

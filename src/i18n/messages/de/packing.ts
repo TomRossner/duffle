@@ -95,6 +95,16 @@ const packing: Translation<Messages["packing"]> = {
     addBagFirst: "Füge eine Tasche hinzu, bevor du Kleidung vorschlagen lässt.",
     notShared: "Dieser Gegenstand ist nicht auf der gemeinsamen Liste.",
   },
+  head: {
+    title: "Packen",
+    intro: "Deine Taschen und was alle mitbringen sollten.",
+    bagsHint: "Nur du siehst deine Taschen. Zieh einen Gegenstand am Griff in eine andere Tasche.",
+    allPacked: "Alles gepackt",
+    overall: "{packed} von {total} Sachen gepackt",
+    suggestTitle: "Unsicher, was du anziehen sollst?",
+    suggestBody: "Duffle wählt Kleidung aus deinem Schrank passend zur Vorhersage und deinen Plänen.",
+    sharedHint: "Alle können etwas hinzufügen. Ein Häkchen legt deine eigene Kopie in eine Tasche; die anderen haken ihre selbst ab.",
+  },
 };
 
 export default packing;

@@ -95,6 +95,16 @@ const packing: Translation<Messages["packing"]> = {
     addBagFirst: "הוסיפו תיק לפני הצעת בגדים.",
     notShared: "הפריט הזה לא ברשימה המשותפת.",
   },
+  head: {
+    title: "אריזה",
+    intro: "התיקים שלך, והדברים שכולם צריכים להביא.",
+    bagsHint: "התיקים שלך גלויים רק לך. אפשר לגרור פריט בידית כדי להעביר אותו לתיק אחר.",
+    allPacked: "הכול ארוז",
+    overall: "{packed} מתוך {total} פריטים ארוזים",
+    suggestTitle: "לא בטוחים מה ללבוש?",
+    suggestBody: "Duffle בוחר בגדים מהארון שלך לפי התחזית והתוכניות.",
+    sharedHint: "כל אחד יכול להוסיף לרשימה. סימון פריט מכניס עותק שלך לתיק; כל אחד מסמן את שלו.",
+  },
 };
 
 export default packing;

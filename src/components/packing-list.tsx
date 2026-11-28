@@ -11,7 +11,8 @@ import { CheckBox } from "@/components/checkbox";
 import { CheckList, Field, Select } from "@/components/fields";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader, SectionHeading } from "@/components/page-header";
+import { ProgressRing } from "@/components/progress-ring";
 import { Input } from "@/components/ui/input";
 import {
   addClosetItems,
@@ -43,7 +44,6 @@ import {
   categoryForSlot,
   isPackingCategory,
 } from "@/lib/packing-list";
-import { ClothingSlotIcon } from "@/lib/tag-meta";
 import {
   isSuggestClothesStep,
   type SuggestClothesStep,
@@ -155,35 +155,52 @@ export function PackingBoard({
 
   return (
     <div className="grid gap-6">
+      <PageHeader
+        as="h2"
+        title={t("head.title")}
+        description={t("head.intro")}
+        actions={
+          <div className="flex w-full items-center gap-3 sm:w-auto">
+            {total > 0 ? (
+              <ProgressRing
+                value={packed / total}
+                size={48}
+                label={t("head.overall", { packed, total })}
+                className="text-foreground"
+              >
+                {Math.round((packed / total) * 100)}%
+              </ProgressRing>
+            ) : null}
+            <AddBagButton tripId={tripId} />
+          </div>
+        }
+      />
+      <SuggestClothes tripId={tripId} bags={bags} />
+      <section className="grid gap-4">
+        <SectionHeading title={t("board.yourBags")} description={t("head.bagsHint")} />
+        {moveError ? <p className="text-sm text-destructive">{moveError}</p> : null}
+        {bags.length === 0 ? (
+          <EmptyState icon={Luggage} title={t("board.emptyTitle")}>
+            {t("board.emptyBody")}
+          </EmptyState>
+        ) : (
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+            {optimisticBags.map((bag, index) => (
+              <BagCard
+                key={bag.id}
+                index={index}
+                tripId={tripId}
+                bag={bag}
+                bags={optimisticBags}
+                closet={closet.filter((item) => !usedClosetIds.has(item.id))}
+                dev={dev}
+                onMove={onMove}
+              />
+            ))}
+          </div>
+        )}
+      </section>
       <SharedList tripId={tripId} items={sharedItems} bags={optimisticBags} travelers={travelers} />
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-medium">{t("board.yourBags")}</h2>
-          <p className="max-w-xl text-sm text-muted-foreground">{t("board.hint")}</p>
-          {total > 0 ? <p className="mt-1 text-sm text-muted-foreground">{t("board.packedOf", { packed, total })}</p> : null}
-          {moveError ? <p className="mt-1 text-sm text-destructive">{moveError}</p> : null}
-        </div>
-        <SuggestClothes tripId={tripId} bags={bags} />
-      </div>
-      {bags.length === 0 ? (
-        <EmptyState icon={Luggage} title={t("board.emptyTitle")}>
-          {t("board.emptyBody")}
-        </EmptyState>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-          {optimisticBags.map((bag) => (
-            <BagCard
-              key={bag.id}
-              tripId={tripId}
-              bag={bag}
-              bags={optimisticBags}
-              closet={closet.filter((item) => !usedClosetIds.has(item.id))}
-              dev={dev}
-              onMove={onMove}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -209,75 +226,71 @@ function SharedList({
   const selectedBagId = bags.some((bag) => bag.id === bagId) ? bagId : (bags[0]?.id ?? "");
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="grid min-w-0 gap-1">
-          <CardTitle className="flex items-center gap-2">
-            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Users className="size-4" />
-            </span>
-            {t("shared.title")}
-          </CardTitle>
-          <CardDescription className="max-w-2xl">
-            {bags.length > 0 ? t("shared.descBag") : t("shared.descNew")}
-          </CardDescription>
+    <section className="grid gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className="tone-sky grid size-10 shrink-0 place-items-center rounded-2xl">
+            <Users className="size-5 text-[var(--tone-icon)]" aria-hidden />
+          </span>
+          <div className="grid min-w-0 gap-0.5">
+            <h3 className="font-heading text-lg leading-tight font-semibold tracking-tight">{t("shared.title")}</h3>
+            <p className="max-w-2xl text-sm text-muted-foreground">{t("head.sharedHint")}</p>
+          </div>
         </div>
-        <Button type="button" className="w-full shrink-0 sm:w-auto" onClick={() => setAdding(true)}>
+        <Button type="button" variant="outline" className="w-full shrink-0 rounded-full sm:w-auto" onClick={() => setAdding(true)}>
           <Plus data-icon="inline-start" />
           {t("shared.addItem")}
         </Button>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        {(items.length > 0 && travelers.length > 0) || bags.length > 1 ? (
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            {items.length > 0 && travelers.length > 0 ? (
-              <ul className="flex flex-wrap gap-2" aria-label={t("shared.progress")}>
-                {travelers.map((traveler) => {
-                  const done = traveler.packed >= items.length;
-                  return (
-                    <li key={traveler.id} className="grid min-w-32 flex-1 gap-1.5 rounded-lg bg-muted/50 px-3 py-2 sm:flex-none">
-                      <span className="flex items-center justify-between gap-3 text-xs">
-                        <span className="truncate font-medium">{firstName(traveler.name)}</span>
-                        <span className={cn("shrink-0 text-muted-foreground tabular-nums", done && "text-primary")}>
-                          {traveler.packed}/{items.length}
-                        </span>
+      </div>
+      {items.length > 0 && (travelers.length > 0 || bags.length > 1) ? (
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          {items.length > 0 && travelers.length > 0 ? (
+            <ul className="flex flex-wrap gap-2" aria-label={t("shared.progress")}>
+              {travelers.map((traveler) => {
+                const done = traveler.packed >= items.length;
+                return (
+                  <li key={traveler.id} className="grid min-w-32 flex-1 gap-1.5 rounded-2xl bg-surface px-3 py-2 sm:flex-none">
+                    <span className="flex items-center justify-between gap-3 text-xs">
+                      <span className="truncate font-medium">{firstName(traveler.name)}</span>
+                      <span className={cn("shrink-0 text-muted-foreground tabular-nums", done && "font-semibold text-primary")}>
+                        {done ? <Check className="inline size-3.5" aria-hidden /> : null} {traveler.packed}/{items.length}
                       </span>
-                      <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <span
-                          className="block h-full rounded-full bg-primary transition-[width]"
-                          style={{ width: `${Math.min(100, (traveler.packed / items.length) * 100)}%` }}
-                        />
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
-            {bags.length > 1 ? (
-              <Field label={t("shared.addCheckedTo")} className="w-full lg:ms-auto lg:w-56 lg:shrink-0">
-                <Select value={selectedBagId} onChange={(event) => setBagId(event.target.value)}>
-                  {bags.map((bag) => (
-                    <option key={bag.id} value={bag.id}>
-                      {bag.name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            ) : null}
-          </div>
-        ) : null}
-        {items.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-            {t("shared.empty")}
-          </p>
-        ) : (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
-            {items.map((item) => (
-              <SharedRow key={item.id} tripId={tripId} item={item} bagId={selectedBagId} travelerCount={travelers.length} />
-            ))}
-          </ul>
-        )}
-      </CardContent>
+                    </span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
+                      <span
+                        className="block h-full rounded-full bg-primary transition-[width] duration-500"
+                        style={{ width: `${Math.min(100, (traveler.packed / items.length) * 100)}%` }}
+                      />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          {bags.length > 1 ? (
+            <Field label={t("shared.addCheckedTo")} className="w-full lg:ms-auto lg:w-56 lg:shrink-0">
+              <Select value={selectedBagId} onChange={(event) => setBagId(event.target.value)}>
+                {bags.map((bag) => (
+                  <option key={bag.id} value={bag.id}>
+                    {bag.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : null}
+        </div>
+      ) : null}
+      {items.length === 0 ? (
+        <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          {t("shared.empty")}
+        </p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+          {items.map((item) => (
+            <SharedRow key={item.id} tripId={tripId} item={item} bagId={selectedBagId} travelerCount={travelers.length} />
+          ))}
+        </ul>
+      )}
       <EditorDialog
         open={adding}
         onOpenChange={setAdding}
@@ -288,7 +301,7 @@ function SharedList({
           <ItemFields category="OTHER" quantity={1} />
         </ActionForm>
       </EditorDialog>
-    </Card>
+    </section>
   );
 }
 
@@ -314,8 +327,8 @@ function SharedRow({
   return (
     <li
       className={cn(
-        "grid gap-1 rounded-lg border bg-card py-1.5 pe-1 ps-2.5 transition-colors hover:bg-muted/40",
-        optimistic && "bg-muted/30",
+        "grid gap-1 rounded-2xl bg-surface py-1.5 ps-3 pe-1 transition-colors hover:bg-secondary",
+        optimistic && "opacity-75",
       )}
     >
       <div className="flex items-center gap-2">
@@ -441,38 +454,53 @@ function SuggestClothes({ tripId, bags }: { tripId: string; bags: PackingBag[] }
   }
 
   return (
-    <div className="grid w-full gap-2 sm:w-auto sm:justify-items-start">
-      <div className="grid gap-2 sm:flex sm:items-end">
-        {bags.length > 0 ? (
-          <Field label={t("suggest.into")} className="sm:w-40">
-            <Select form={formId} name="luggageId" defaultValue={bags[0].id} disabled={pending}>
+    <section className="tone-violet grid gap-3 rounded-3xl p-4 sm:p-5">
+      <div className="grid gap-3 sm:flex sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-card/70 shadow-sm">
+            <Sparkles className={cn("size-5 text-[var(--tone-icon)]", pending && "animate-pulse")} aria-hidden />
+          </span>
+          <div className="grid min-w-0 gap-0.5">
+            <h3 className="font-heading text-base font-semibold">{t("head.suggestTitle")}</h3>
+            <p className="text-sm opacity-85">{t("head.suggestBody")}</p>
+          </div>
+        </div>
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:items-center">
+          {bags.length > 1 ? (
+            <Select
+              form={formId}
+              name="luggageId"
+              defaultValue={bags[0].id}
+              disabled={pending}
+              aria-label={t("suggest.into")}
+              className="bg-card sm:w-40"
+            >
               {bags.map((bag) => (
                 <option key={bag.id} value={bag.id}>
                   {bag.name}
                 </option>
               ))}
             </Select>
-          </Field>
-        ) : null}
-        <div className="grid grid-cols-2 gap-2 sm:flex">
-          <form id={formId} onSubmit={onSubmit} className="flex">
-            <Button type="submit" disabled={pending} className="w-full">
+          ) : bags.length === 1 ? (
+            <input type="hidden" form={formId} name="luggageId" value={bags[0].id} />
+          ) : null}
+          <form id={formId} onSubmit={onSubmit} className={cn("flex", bags.length <= 1 && "col-span-2")}>
+            <Button type="submit" variant="outline" disabled={pending} className="w-full rounded-full bg-card">
               <Sparkles data-icon="inline-start" />
               {t("suggest.button")}
             </Button>
           </form>
-          <AddBagButton tripId={tripId} />
         </div>
       </div>
       {pending && steps.length > 0 ? (
-        <ol className="grid justify-items-start gap-1 text-start text-sm" aria-live="polite">
+        <ol className="grid justify-items-start gap-1 text-start text-sm sm:ms-[3.25rem]" aria-live="polite">
           {steps.map((step, index) => {
             const current = index === steps.length - 1;
             const Icon = SUGGEST_CLOTHES_STEP_ICONS[step];
             return (
               <li
                 key={step}
-                className={cn("flex items-center gap-2", current ? "text-foreground" : "text-muted-foreground")}
+                className={cn("flex animate-fade-up items-center gap-2", current ? "font-medium" : "opacity-70")}
               >
                 <span className="flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
                   {current ? null : <Check className="size-3.5" />}
@@ -487,11 +515,11 @@ function SuggestClothes({ tripId, bags }: { tripId: string; bags: PackingBag[] }
           })}
         </ol>
       ) : null}
-      {error ? <p className="max-w-sm text-start text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-start text-sm text-destructive sm:ms-[3.25rem]">{error}</p> : null}
       {count != null && !pending ? (
-        <p className="max-w-sm text-start text-sm text-muted-foreground">{t("suggest.added", { count })}</p>
+        <p className="text-start text-sm font-medium sm:ms-[3.25rem]">{t("suggest.added", { count })}</p>
       ) : null}
-    </div>
+    </section>
   );
 }
 
@@ -531,8 +559,8 @@ function AddBagButton({ tripId }: { tripId: string }) {
   const t = useT("packing");
   const [open, setOpen] = useState(false);
   return (
-    <span className="flex">
-      <Button type="button" className="w-full" onClick={() => setOpen(true)}>
+    <span className="flex flex-1 sm:flex-none">
+      <Button type="button" variant="cta" className="w-full" onClick={() => setOpen(true)}>
         <Plus data-icon="inline-start" />
         {t("bag.add")}
       </Button>
@@ -546,6 +574,7 @@ function AddBagButton({ tripId }: { tripId: string }) {
 }
 
 function BagCard({
+  index,
   tripId,
   bag,
   bags,
@@ -553,6 +582,7 @@ function BagCard({
   dev,
   onMove,
 }: {
+  index: number;
   tripId: string;
   bag: PackingBag;
   bags: PackingBag[];
@@ -571,6 +601,7 @@ function BagCard({
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [over, setOver] = useState(false);
   const packed = bag.items.filter((item) => item.packed).length;
+  const allPacked = bag.items.length > 0 && packed === bag.items.length;
 
   useEffect(() => {
     function clear() {
@@ -587,8 +618,12 @@ function BagCard({
   }
 
   return (
-    <Card
-      className={cn(over && "ring-2 ring-primary")}
+    <article
+      style={{ "--i": index } as React.CSSProperties}
+      className={cn(
+        "grid animate-fade-up content-start gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] transition-shadow sm:p-5",
+        over && "ring-2 ring-primary",
+      )}
       onDragEnter={(event) => {
         if (!dragFromAnotherBag(event)) return;
         setOver(true);
@@ -617,41 +652,56 @@ function BagCard({
         onMove(itemId, bag.id);
       }}
     >
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <LuggageKindIcon kind={bag.kind} className="size-5 shrink-0" />
-          <span>{bag.name}</span>
-        </CardTitle>
-        <CardDescription className="flex flex-wrap items-center gap-2">
-          <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-sm font-medium", kindColor(bag.kind))}>
+      <header className="flex items-center gap-3">
+        <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", kindColor(bag.kind))}>
+          <LuggageKindIcon kind={bag.kind} className="size-5" />
+        </span>
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <h3 className="font-heading text-lg leading-tight font-semibold tracking-tight break-words">{bag.name}</h3>
+          <p className="text-xs text-muted-foreground">
             {labels.luggage(bag.kind)}
-          </span>
-          <span>{t("board.packedOf", { packed, total: bag.items.length })}</span>
-        </CardDescription>
-        <CardAction>
-          <ItemMenu label={tCommon("actionsFor", { name: bag.name })}>
-            <Menu.Item className={menuItemClass} onClick={() => setEditing(true)}>
-              <Pencil className="size-3.5" />
-              {tCommon("edit")}
-            </Menu.Item>
-            {dev ? (
-              <Menu.Item className={menuItemClass} onClick={() => setConfirmingClear(true)}>
-                {t("bag.clearItems")}
-              </Menu.Item>
+            {bag.items.length > 0 ? " · " : ""}
+            {allPacked ? (
+              <span className="font-semibold text-primary">{t("head.allPacked")}</span>
+            ) : bag.items.length > 0 ? (
+              t("board.packedOf", { packed, total: bag.items.length })
             ) : null}
-            <Menu.Item
-              className={cn(menuItemClass, "text-destructive")}
-              onClick={() => setConfirmingDelete(true)}
-            >
-              <Trash2 className="size-3.5" />
-              {tCommon("delete")}
+          </p>
+        </div>
+        {bag.items.length > 0 ? (
+          <ProgressRing
+            value={packed / bag.items.length}
+            size={40}
+            stroke={4}
+            className={cn(allPacked && "animate-pop")}
+          >
+            {allPacked ? <Check className="size-4 text-success" aria-hidden /> : <span className="tabular-nums">{packed}</span>}
+          </ProgressRing>
+        ) : null}
+        <ItemMenu label={tCommon("actionsFor", { name: bag.name })}>
+          <Menu.Item className={menuItemClass} onClick={() => setEditing(true)}>
+            <Pencil className="size-3.5" />
+            {tCommon("edit")}
+          </Menu.Item>
+          {dev ? (
+            <Menu.Item className={menuItemClass} onClick={() => setConfirmingClear(true)}>
+              {t("bag.clearItems")}
             </Menu.Item>
-          </ItemMenu>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="grid gap-3">
+          ) : null}
+          <Menu.Item className={cn(menuItemClass, "text-destructive")} onClick={() => setConfirmingDelete(true)}>
+            <Trash2 className="size-3.5" />
+            {tCommon("delete")}
+          </Menu.Item>
+        </ItemMenu>
+      </header>
+      <div className="grid gap-4">
         {bag.items.length === 0 ? (
-          <p className={cn("text-sm text-muted-foreground", over && "text-foreground")}>
+          <p
+            className={cn(
+              "rounded-2xl border border-dashed px-4 py-5 text-center text-sm text-muted-foreground transition-colors",
+              over && "border-primary bg-primary/5 text-foreground",
+            )}
+          >
             {over ? t("bag.dropHere") : t("bag.empty")}
           </p>
         ) : null}
@@ -662,18 +712,16 @@ function BagCard({
           if (items.length === 0) return null;
           return (
             <section key={category} className="grid gap-1">
-              <h3 className="flex items-center gap-2 text-sm font-medium">
-                <span
-                  className={cn(
-                    "inline-flex size-7 items-center justify-center rounded-full",
-                    CATEGORY_COLORS[category],
-                  )}
-                >
-                  <PackingCategoryIcon category={category} className="size-4" />
+              <h4 className="flex items-center gap-2 px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className={cn("inline-grid size-6 place-items-center rounded-lg", CATEGORY_COLORS[category])}>
+                  <PackingCategoryIcon category={category} className="size-3.5" />
                 </span>
                 {labels.category(category)}
-              </h3>
-              <ul className="grid grid-cols-1 gap-1 [&>*]:min-w-0">
+                <span className="font-medium tabular-nums normal-case">
+                  {items.filter((item) => item.packed).length}/{items.length}
+                </span>
+              </h4>
+              <ul className="grid grid-cols-1 [&>*]:min-w-0">
                 {items.map((item) => (
                   <PackingRow key={item.id} tripId={tripId} bagId={bag.id} item={item} bags={bags} />
                 ))}
@@ -682,15 +730,17 @@ function BagCard({
           );
         })}
         {deleteError ? <p className="text-sm text-destructive">{deleteError}</p> : null}
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)}>
+        <div className="flex flex-wrap gap-1 border-t border-foreground/[0.06] pt-3">
+          <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setAdding(true)}>
+            <Plus />
             {t("bag.addItem")}
           </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setFromCloset(true)}>
+          <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setFromCloset(true)}>
+            <Shirt />
             {t("bag.addFromCloset")}
           </Button>
         </div>
-      </CardContent>
+      </div>
       <EditorDialog
         open={editing}
         onOpenChange={setEditing}
@@ -760,7 +810,7 @@ function BagCard({
           });
         }}
       />
-    </Card>
+    </article>
   );
 }
 
@@ -784,13 +834,16 @@ function PackingRow({
   const rowRef = useRef<HTMLLIElement>(null);
 
   return (
-    <li ref={rowRef} className={cn("flex items-start gap-2 rounded-lg px-1 py-1", dragging && "opacity-40")}>
+    <li
+      ref={rowRef}
+      className={cn("group/row flex items-center gap-2 rounded-xl px-1 py-1 transition-colors hover:bg-surface", dragging && "opacity-40")}
+    >
       <span
         draggable
         role="button"
         aria-label={t("item.drag", { name: item.name })}
         title={t("item.dragTitle")}
-        className="inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-muted active:cursor-grabbing"
+        className="inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground transition-opacity hover:bg-muted focus-visible:opacity-100 active:cursor-grabbing group-hover/row:opacity-100 [@media(pointer:fine)]:opacity-0"
         onDragStart={(event) => {
           activeDrag = { itemId: item.id, fromBagId: bagId };
           event.dataTransfer.setData(PACKING_DRAG, item.id);
@@ -862,7 +915,7 @@ function PackedCheck({ tripId, item }: { tripId: string; item: PackingListItem }
   const [, startTransition] = useTransition();
 
   return (
-    <label className="flex min-w-0 flex-1 items-start gap-2">
+    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1">
       <CheckBox
         checked={optimistic}
         onChange={() => {
@@ -873,18 +926,16 @@ function PackedCheck({ tripId, item }: { tripId: string; item: PackingListItem }
           });
         }}
       />
-      {isPackingCategory(item.category) ? (
-        <span className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-full", CATEGORY_COLORS[item.category])}>
-          {item.slot ? (
-            <ClothingSlotIcon slot={item.slot} className="size-4" />
-          ) : (
-            <PackingCategoryIcon category={item.category} className="size-4" />
-          )}
-        </span>
-      ) : null}
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className={cn("min-w-0 break-words", optimistic && "text-muted-foreground line-through")}>{item.name}</span>
+          <span
+            className={cn(
+              "min-w-0 break-words decoration-foreground/40 transition-colors duration-300",
+              optimistic && "text-muted-foreground line-through",
+            )}
+          >
+            {item.name}
+          </span>
           {item.quantity > 1 ? <span className="shrink-0 text-sm text-muted-foreground">× {item.quantity}</span> : null}
         </span>
         {item.note ? (
