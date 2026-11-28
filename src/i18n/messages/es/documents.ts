@@ -109,6 +109,11 @@ const documents: Translation<Messages["documents"]> = {
     expiryDateInvalid: "La fecha de caducidad debe ser una fecha real.",
     expiryBeforeIssue: "La fecha de caducidad debe ser igual o posterior a la de expedición.",
   },
+  head: {
+    title: "Documentos",
+    intro: "Billetes, reservas y documentos de identidad del viaje, en un solo lugar para todos.",
+    dismiss: "Ocultar este consejo",
+  },
 };
 
 export default documents;

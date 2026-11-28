@@ -126,17 +126,21 @@ export function DocumentCard({
     <Card className="pt-0">
       <button
         type="button"
-        className="block w-full cursor-pointer overflow-hidden rounded-t-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="group/thumb block w-full cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
         aria-label={t("card.view", { title: document.title })}
         onClick={view}
       >
         {isPdf(document.mimeType) ? (
-          <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-            <FileText className="size-10" />
+          <span className="tone-sky flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
+            <FileText className="size-10 text-[var(--tone-icon)]" />
             <span className="text-xs font-medium tracking-wide">{t("card.pdfOpen")}</span>
           </span>
         ) : (
-          <StoredImage src={src} alt={document.title} className="aspect-[4/3] w-full object-cover" />
+          <StoredImage
+            src={src}
+            alt={document.title}
+            className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover/thumb:scale-[1.03]"
+          />
         )}
       </button>
       <CardHeader>

@@ -4,22 +4,23 @@ import { EmptyState } from "@/components/empty-state";
 import { useState, type ComponentProps } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { EllipsisVertical, FileText, Pencil, Plus, Shield, Trash2, X } from "lucide-react";
+import { CircleAlert, CircleCheck, EllipsisVertical, FileText, Hash, Pencil, Plus, Receipt, Shield, StickyNote, Trash2, X } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField, type FileReader } from "@/components/document-file-field";
 import { CostFields, Field, Select } from "@/components/fields";
+import { CopyButton } from "@/components/copy-button";
 import { MemberTag } from "@/components/member-tag";
+import { PageHeader } from "@/components/page-header";
 import { StoredImage } from "@/components/stored-image";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createPolicy, deletePolicy, scanPolicy, updatePolicy } from "@/lib/actions/insurance";
 import { INSURANCE_TYPES } from "@/lib/constants";
 import { useLocale, useT } from "@/i18n/client";
 import type { Translator } from "@/i18n/translate";
-import { formatMoney } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
 
 const menuItemClass =
   "menu-item";
@@ -83,9 +84,9 @@ function PolicyPdfLink({ imageKey }: { imageKey: string }) {
       href={`/api/files/${imageKey}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex w-fit items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-medium hover:bg-muted/70"
+      className="tone-sky flex w-fit items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-opacity hover:opacity-85"
     >
-      <FileText className="size-5 text-muted-foreground" />
+      <FileText className="size-4 text-[var(--tone-icon)]" />
       {t("openPdf")}
     </a>
   );
@@ -267,14 +268,17 @@ export function InsuranceBoard({
   defaultTravelerId,
   defaultStart,
   defaultEnd,
+  today,
   members,
   policies,
 }: {
   tripId: string;
   currency: string;
   defaultTravelerId: string;
+  /** The trip's first and last days, which also start out as a new policy's dates. */
   defaultStart: string;
   defaultEnd: string;
+  today: string;
   members: Member[];
   policies: InsurancePolicyItem[];
 }) {
@@ -282,11 +286,18 @@ export function InsuranceBoard({
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="grid gap-4">
-      <Button type="button" className="w-full sm:w-fit" onClick={() => setAdding(true)}>
-        <Plus />
-        {t("addPolicy")}
-      </Button>
+    <div className="grid gap-6">
+      <PageHeader
+        as="h2"
+        title={t("head.title")}
+        description={t("head.intro")}
+        actions={
+          <Button type="button" variant="cta" className="w-full sm:w-fit" onClick={() => setAdding(true)}>
+            <Plus />
+            {t("addPolicy")}
+          </Button>
+        }
+      />
       <PolicyDialog
         tripId={tripId}
         open={adding}
@@ -304,9 +315,18 @@ export function InsuranceBoard({
           {t("emptyBody")}
         </EmptyState>
       ) : (
-        <div className="grid gap-4">
-          {policies.map((policy) => (
-            <PolicyCard key={policy.id} tripId={tripId} policy={policy} members={members} currency={currency} />
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          {policies.map((policy, index) => (
+            <PolicyCard
+              key={policy.id}
+              index={index}
+              tripId={tripId}
+              policy={policy}
+              members={members}
+              currency={currency}
+              trip={{ start: defaultStart, end: defaultEnd }}
+              today={today}
+            />
           ))}
         </div>
       )}
@@ -315,15 +335,21 @@ export function InsuranceBoard({
 }
 
 function PolicyCard({
+  index,
   tripId,
   policy,
   members,
   currency,
+  trip,
+  today,
 }: {
+  index: number;
   tripId: string;
   policy: InsurancePolicyItem;
   members: Member[];
   currency: string;
+  trip: { start: string; end: string };
+  today: string;
 }) {
   const t = useT("insurance");
   const tCommon = useT("common");
@@ -332,64 +358,146 @@ function PolicyCard({
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const label = `${policy.provider} · ${typeLabel(policy.type)}`;
+  // Dates are "YYYY-MM-DD", so they compare as strings.
+  const coversTrip = policy.startDate <= trip.start && policy.endDate >= trip.end;
+  const active = policy.startDate <= today && today <= policy.endDate;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{label}</CardTitle>
-        <CardDescription className="flex flex-wrap items-center gap-x-1">
-          <MemberTag userId={policy.userId} name={policy.userName} imageKey={policy.userImageKey} />
-          <span>
-            · {policy.startLabel} – {policy.endLabel}
-            {policy.policyNumber ? ` · ${policy.policyNumber}` : ""}
-          </span>
-        </CardDescription>
-        {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        <CardAction>
-          <Menu.Root>
-            <Menu.Trigger
-              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-              aria-label={tCommon("actionsFor", { name: policy.provider })}
-            >
-              <EllipsisVertical />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-                <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
-                  <Menu.Item className={menuItemClass} onClick={() => setEditing(true)}>
-                    <Pencil className="size-3.5" />
-                    {tCommon("edit")}
-                  </Menu.Item>
-                  <Menu.Item className={`${menuItemClass} text-destructive`} onClick={() => setConfirming(true)}>
-                    <Trash2 className="size-3.5" />
-                    {tCommon("delete")}
-                  </Menu.Item>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
-        </CardAction>
-      </CardHeader>
-      {policy.notes || policy.amount || policy.imageKey ? (
-        <CardContent className="grid gap-3">
-          {policy.notes ? <p className="text-sm">{policy.notes}</p> : null}
-          {policy.amount && policy.currency ? (
-            <p className="text-sm">
-              {t("plannedCost", { amount: formatMoney(Number(policy.amount), policy.currency, locale) })}
-            </p>
-          ) : null}
-          {policy.imageKey && isPdf(policy.imageMimeType) ? (
-            <PolicyPdfLink imageKey={policy.imageKey} />
-          ) : policy.imageKey ? (
+    <article
+      style={{ "--i": index } as React.CSSProperties}
+      className="grid animate-fade-up overflow-hidden rounded-3xl bg-card shadow-soft ring-1 ring-foreground/[0.05]"
+    >
+      <header className="tone-rose flex items-start gap-3 p-4 sm:p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card/70 shadow-sm">
+          <Shield className="size-5 text-[var(--tone-icon)]" aria-hidden />
+        </span>
+        <div className="grid min-w-0 flex-1 gap-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="min-w-0 font-heading text-lg leading-tight font-semibold tracking-tight break-words">
+              {policy.provider}
+            </h3>
+            {active ? (
+              <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                {t("coverage.active")}
+              </span>
+            ) : null}
+          </div>
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+            <span className="font-medium">{typeLabel(policy.type)}</span>
+            <span aria-hidden className="opacity-60">
+              ·
+            </span>
+            <MemberTag userId={policy.userId} name={policy.userName} imageKey={policy.userImageKey} />
+          </p>
+        </div>
+        <Menu.Root>
+          <Menu.Trigger
+            className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "-me-1 shrink-0" })}
+            aria-label={tCommon("actionsFor", { name: policy.provider })}
+          >
+            <EllipsisVertical />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
+              <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
+                <Menu.Item className={menuItemClass} onClick={() => setEditing(true)}>
+                  <Pencil className="size-3.5" />
+                  {tCommon("edit")}
+                </Menu.Item>
+                <Menu.Item className={`${menuItemClass} text-destructive`} onClick={() => setConfirming(true)}>
+                  <Trash2 className="size-3.5" />
+                  {tCommon("delete")}
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </header>
+
+      <div className="grid gap-4 p-4 sm:p-5">
+        {/* Coverage from start to end, and whether it spans the whole trip. */}
+        <div className="grid gap-3 rounded-2xl bg-surface p-3.5">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+            <div className="grid gap-0.5">
+              <span className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("starts")}</span>
+              <span className="font-heading text-sm font-semibold">{policy.startLabel}</span>
+            </div>
+            <div className="flex w-10 items-center gap-1 text-muted-foreground sm:w-16" aria-hidden>
+              <span className="h-px flex-1 border-t border-dashed border-current" />
+              <Shield className="size-3.5 shrink-0 text-rose-500 dark:text-rose-300" />
+              <span className="h-px flex-1 border-t border-dashed border-current" />
+            </div>
+            <div className="grid gap-0.5 text-end">
+              <span className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("ends")}</span>
+              <span className="font-heading text-sm font-semibold">{policy.endLabel}</span>
+            </div>
+          </div>
+          <p
+            className={cn(
+              "flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+              coversTrip ? "tone-green" : "tone-amber",
+            )}
+          >
+            {coversTrip ? (
+              <CircleCheck className="size-3.5 text-[var(--tone-icon)]" aria-hidden />
+            ) : (
+              <CircleAlert className="size-3.5 text-[var(--tone-icon)]" aria-hidden />
+            )}
+            {coversTrip ? t("coverage.whole") : t("coverage.partial")}
+          </p>
+        </div>
+
+        {policy.policyNumber || (policy.amount && policy.currency) ? (
+          <dl className="flex flex-wrap gap-2 text-sm">
+            {policy.policyNumber ? (
+              <div className="flex items-center gap-2 rounded-full bg-secondary py-1 ps-3 pe-1 text-secondary-foreground">
+                <Hash className="size-3.5 shrink-0" aria-hidden />
+                <dt className="sr-only">{t("coverage.number")}</dt>
+                <dd className="flex items-center gap-0.5">
+                  <span className="font-mono font-medium tracking-wider">{policy.policyNumber}</span>
+                  <CopyButton value={policy.policyNumber} label={t("coverage.copyNumber")} />
+                </dd>
+              </div>
+            ) : null}
+            {policy.amount && policy.currency ? (
+              <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground">
+                <Receipt className="size-3.5 shrink-0" aria-hidden />
+                <dt className="sr-only">{t("coverage.cost")}</dt>
+                <dd className="font-medium">
+                  {t("plannedCost", { amount: formatMoney(Number(policy.amount), policy.currency, locale) })}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
+
+        {policy.notes ? (
+          <p className="flex items-start gap-2 rounded-2xl border border-dashed px-3.5 py-2.5 text-sm text-muted-foreground">
+            <StickyNote className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span className="whitespace-pre-wrap">{policy.notes}</span>
+          </p>
+        ) : null}
+
+        {policy.imageKey && isPdf(policy.imageMimeType) ? (
+          <PolicyPdfLink imageKey={policy.imageKey} />
+        ) : policy.imageKey ? (
+          <a
+            href={`/api/files/${policy.imageKey}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("coverage.file")}
+            className="group/thumb block w-fit overflow-hidden rounded-2xl ring-1 ring-foreground/10"
+          >
             <StoredImage
               src={`/api/files/${policy.imageKey}`}
               alt={t("imageAlt", { provider: policy.provider })}
-              className="max-h-64 rounded-lg object-contain"
+              className="max-h-48 object-contain transition-transform duration-500 group-hover/thumb:scale-[1.03]"
             />
-          ) : null}
-        </CardContent>
-      ) : null}
+          </a>
+        ) : null}
+
+        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      </div>
       <PolicyDialog
         tripId={tripId}
         open={editing}
@@ -426,6 +534,6 @@ function PolicyCard({
           });
         }}
       />
-    </Card>
+    </article>
   );
 }

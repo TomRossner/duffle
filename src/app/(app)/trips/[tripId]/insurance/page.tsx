@@ -1,6 +1,6 @@
 import { InsuranceBoard } from "@/components/insurance-board";
 import { getLocale } from "@/i18n/server";
-import { formatDate, formatDateLong } from "@/lib/dates";
+import { dateKey, formatDate, formatDateLong } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 
@@ -24,6 +24,7 @@ export default async function InsurancePage({ params }: { params: Promise<{ trip
       defaultTravelerId={user.id}
       defaultStart={formatDate(trip.startDate)}
       defaultEnd={formatDate(trip.endDate)}
+      today={dateKey(new Date())}
       members={members.map((member) => ({ id: member.userId, name: member.user.name }))}
       policies={policies.map((policy) => ({
         id: policy.id,

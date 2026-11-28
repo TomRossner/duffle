@@ -106,6 +106,11 @@ const documents = {
     expiryDateInvalid: "Expiry date must be a real date.",
     expiryBeforeIssue: "Expiry date must be on or after the issue date.",
   },
+  head: {
+    title: "Documents",
+    intro: "Tickets, bookings and IDs for the trip, in one place for everyone.",
+    dismiss: "Hide this tip",
+  },
 };
 
 export default documents;

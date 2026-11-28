@@ -109,6 +109,11 @@ const documents: Translation<Messages["documents"]> = {
     expiryDateInvalid: "תאריך התפוגה חייב להיות תאריך אמיתי.",
     expiryBeforeIssue: "תאריך התפוגה חייב להיות ביום ההנפקה או אחריו.",
   },
+  head: {
+    title: "מסמכים",
+    intro: "כרטיסים, הזמנות ותעודות לטיול, במקום אחד לכולם.",
+    dismiss: "הסתרת הטיפ",
+  },
 };
 
 export default documents;

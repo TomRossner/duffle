@@ -1,6 +1,6 @@
 "use client";
 
-import { FileImage, Upload } from "lucide-react";
+import { FileImage, Plus, Upload } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { Field, Select } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
@@ -25,6 +25,8 @@ export function DocumentFormToggle({
       title={t("form.addTitle")}
       description={t("form.addDescription")}
       icon={<FileImage />}
+      triggerIcon={<Plus />}
+      triggerVariant="cta"
       triggerClassName="w-full sm:w-fit"
     >
         <ActionForm action={createDocument.bind(null, tripId)} submitLabel={t("form.upload")} submitIcon={<Upload />}>

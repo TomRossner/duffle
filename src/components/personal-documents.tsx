@@ -2,9 +2,9 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Check, Copy, Download, EllipsisVertical, FileText, Link2, Pencil, Plus, Printer, Trash2, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, EllipsisVertical, FileText, IdCard, Link2, Pencil, Plus, Printer, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField } from "@/components/document-file-field";
@@ -12,7 +12,7 @@ import { Field, Select } from "@/components/fields";
 import { MemberTag } from "@/components/member-tag";
 import { StoredImage } from "@/components/stored-image";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   attachPersonalDocument,
@@ -78,13 +78,19 @@ function DocumentThumb({ src, mimeType, title }: { src: string; mimeType: string
   const t = useT("documents");
   if (isPdf(mimeType)) {
     return (
-      <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-        <FileText className="size-10" />
+      <span className="tone-sky flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
+        <FileText className="size-10 text-[var(--tone-icon)]" />
         <span className="text-xs font-medium tracking-wide">{t("card.pdfOpen")}</span>
       </span>
     );
   }
-  return <StoredImage src={src} alt={title} className="aspect-[4/3] w-full object-cover" />;
+  return (
+    <StoredImage
+      src={src}
+      alt={title}
+      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover/thumb:scale-[1.03]"
+    />
+  );
 }
 
 function printDocument(src: string, title: string, mimeType: string) {
@@ -317,7 +323,7 @@ export function PersonalDocumentCard({ document }: { document: PersonalDocumentI
     <Card className="pt-0">
       <button
         type="button"
-        className="block w-full cursor-pointer overflow-hidden rounded-t-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="group/thumb block w-full cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
         aria-label={t("card.view", { title: document.title })}
         onClick={view}
       >
@@ -466,7 +472,7 @@ export function AttachedPersonalDocumentCard({
     <Card className="pt-0">
       <button
         type="button"
-        className="block w-full cursor-pointer overflow-hidden rounded-t-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="group/thumb block w-full cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
         aria-label={t("card.view", { title: document.title })}
         onClick={view}
       >
@@ -558,6 +564,8 @@ function AttachButton({ tripId, documentId }: { tripId: string; documentId: stri
       <Button
         type="button"
         size="sm"
+        variant="outline"
+        className="rounded-full"
         disabled={pending}
         onClick={() => {
           setPending(true);
@@ -578,6 +586,30 @@ function AttachButton({ tripId, documentId }: { tripId: string; documentId: stri
   );
 }
 
+// Hiding the tip is remembered per trip in this browser; it's only a nudge, so nothing is lost if storage is unavailable.
+const hiddenKey = (tripId: string) => `duffle:bring-documents-hidden:${tripId}`;
+const hiddenListeners = new Set<() => void>();
+function readHidden(tripId: string) {
+  try {
+    return window.localStorage.getItem(hiddenKey(tripId)) === "1";
+  } catch {
+    return false;
+  }
+}
+function hideTip(tripId: string) {
+  try {
+    window.localStorage.setItem(hiddenKey(tripId), "1");
+  } catch {
+    // Storage blocked: the tip just comes back next time.
+  }
+  hiddenListeners.forEach((listener) => listener());
+}
+function subscribeHidden(listener: () => void) {
+  hiddenListeners.add(listener);
+  return () => hiddenListeners.delete(listener);
+}
+
+/** A light banner nudging travelers to attach their passport or ID to this trip. */
 export function BringDocuments({
   tripId,
   copy,
@@ -588,45 +620,59 @@ export function BringDocuments({
   documents: { id: string; title: string; kind: string; suggested: boolean }[];
 }) {
   const t = useT("documents");
+  const hidden = useSyncExternalStore(
+    subscribeHidden,
+    () => readHidden(tripId),
+    () => false,
+  );
   const suggested = documents.filter((document) => document.suggested);
   const optional = documents.filter((document) => !document.suggested);
-
-  if (documents.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("bring.title")}</CardTitle>
-          <CardDescription>{copy}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="mb-3 text-sm text-muted-foreground">{t("bring.addOnce")}</p>
-          <Button nativeButton={false} render={<Link href="/documents" />}>
-            <Plus />
-            {t("bring.goTo")}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
+  if (hidden) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("bring.title")}</CardTitle>
-        <CardDescription>
-          {copy} {t("bring.sharing")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        {suggested.length > 0 ? <DocumentRows tripId={tripId} documents={suggested} /> : null}
-        {optional.length > 0 ? (
-          <div className="grid gap-2">
-            <p className="text-sm font-medium">{t("bring.notSuggested")}</p>
-            <DocumentRows tripId={tripId} documents={optional} />
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
+    <section className="tone-sky relative grid animate-fade-up gap-3 rounded-3xl p-4 sm:p-5">
+      <div className="flex items-start gap-3 pe-8">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-card/70 shadow-sm">
+          <IdCard className="size-5 text-[var(--tone-icon)]" aria-hidden />
+        </span>
+        <div className="grid gap-0.5">
+          <h3 className="font-heading text-base font-semibold">{t("bring.title")}</h3>
+          <p className="text-sm opacity-85">
+            {copy} {documents.length === 0 ? t("bring.addOnce") : t("bring.sharing")}
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => hideTip(tripId)}
+        aria-label={t("head.dismiss")}
+        className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "absolute end-3 top-3" })}
+      >
+        <X />
+      </button>
+      {documents.length === 0 ? (
+        <Button
+          nativeButton={false}
+          render={<Link href="/documents" />}
+          variant="outline"
+          size="sm"
+          className="w-fit rounded-full bg-card"
+        >
+          {t("bring.goTo")}
+          <ArrowRight className="rtl:rotate-180" />
+        </Button>
+      ) : (
+        <div className="grid gap-3 sm:ms-[3.25rem]">
+          {suggested.length > 0 ? <DocumentRows tripId={tripId} documents={suggested} /> : null}
+          {optional.length > 0 ? (
+            <div className="grid gap-2">
+              <p className="text-xs font-semibold opacity-80">{t("bring.notSuggested")}</p>
+              <DocumentRows tripId={tripId} documents={optional} />
+            </div>
+          ) : null}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -641,7 +687,7 @@ function DocumentRows({
   return (
     <ul className="grid gap-2">
       {documents.map((document) => (
-        <li key={document.id} className="flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2">
+        <li key={document.id} className="flex items-center justify-between gap-3 rounded-2xl bg-card/80 px-3.5 py-2.5 text-foreground">
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium">{document.title}</span>
             <span className="text-xs text-muted-foreground">{kindLabel(document.kind)}</span>

@@ -50,6 +50,19 @@ const insurance: Translation<Messages["insurance"]> = {
     chooseTraveler: "בחרו נוסע בטיול הזה.",
     notFound: "הפוליסה לא נמצאה.",
   },
+  head: {
+    title: "ביטוח",
+    intro: "הכיסוי של כל נוסע, עם התאריכים ומספר הפוליסה זמינים כשצריך.",
+  },
+  coverage: {
+    whole: "מכסה את כל הטיול",
+    partial: "מכסה חלק מהטיול",
+    active: "פעיל עכשיו",
+    number: "מספר פוליסה",
+    copyNumber: "העתקת מספר הפוליסה",
+    cost: "עלות",
+    file: "קובץ הפוליסה",
+  },
 };
 
 export default insurance;

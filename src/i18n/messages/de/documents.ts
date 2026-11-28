@@ -109,6 +109,11 @@ const documents: Translation<Messages["documents"]> = {
     expiryDateInvalid: "Das Ablaufdatum muss ein gültiges Datum sein.",
     expiryBeforeIssue: "Das Ablaufdatum muss am oder nach dem Ausstellungsdatum liegen.",
   },
+  head: {
+    title: "Dokumente",
+    intro: "Tickets, Buchungen und Ausweise für die Reise, an einem Ort für alle.",
+    dismiss: "Hinweis ausblenden",
+  },
 };
 
 export default documents;

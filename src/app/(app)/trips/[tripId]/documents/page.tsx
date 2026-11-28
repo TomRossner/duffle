@@ -3,12 +3,13 @@ import { Check, ChevronDown, FileImage, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { DocumentFormToggle } from "@/components/document-form";
 import { AttachedPersonalDocumentCard, BringDocuments } from "@/components/personal-documents";
-import { buttonVariants } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
 import { documentKindLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { bringDocumentsCopy, suggestedPersonalKinds, tripCountryScope } from "@/lib/personal-documents";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
@@ -113,10 +114,19 @@ export default async function DocumentsPage({
       activeTypes.has(kind) ? [...activeTypes].filter((entry) => entry !== kind) : [...activeTypes, kind],
     );
   const chipClass = (active: boolean) =>
-    buttonVariants({ variant: active ? "default" : "outline", size: "sm", className: "rounded-full" });
+    cn(
+      "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors [&_svg]:size-3.5",
+      active ? "bg-primary text-primary-foreground shadow-sm" : "bg-card text-foreground ring-1 ring-foreground/10 hover:bg-secondary",
+    );
 
   return (
     <div className="grid gap-6">
+      <PageHeader
+        as="h2"
+        title={t("head.title")}
+        description={t("head.intro")}
+        actions={<DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} />}
+      />
       {showPrompt ? (
         <BringDocuments
           tripId={tripId}
@@ -129,10 +139,8 @@ export default async function DocumentsPage({
           }))}
         />
       ) : null}
-      <DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} />
       {types.length > 0 ? (
         <nav aria-label={t("page.filterLabel")} className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">{t("page.filterBy")}</span>
           {types.map((entry) => (
             <Link
               key={entry.kind}
@@ -142,7 +150,8 @@ export default async function DocumentsPage({
               className={chipClass(activeTypes.has(entry.kind))}
             >
               {activeTypes.has(entry.kind) ? <Check /> : null}
-              {entry.label} · {entry.count}
+              {entry.label}
+              <span className={activeTypes.has(entry.kind) ? "opacity-80" : "text-muted-foreground"}>{entry.count}</span>
             </Link>
           ))}
           {filtering ? (
@@ -150,7 +159,7 @@ export default async function DocumentsPage({
               <Link
                 href={filterHref([])}
                 scroll={false}
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
+                className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&_svg]:size-3.5"
               >
                 <X />
                 {t("page.showAll")}
@@ -168,16 +177,17 @@ export default async function DocumentsPage({
         </EmptyState>
       ) : null}
       {groups.map((group) => (
-        <details key={group.id} open className="group rounded-xl border bg-muted/40">
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl p-3 text-sm font-medium select-none sm:p-4 [&::-webkit-details-marker]:hidden">
+        <details key={group.id} open className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-2xl py-1 font-heading text-base font-semibold select-none [&::-webkit-details-marker]:hidden">
             <Avatar name={group.name} userId={group.id} imageKey={group.imageKey} size="md" />
             {group.id === user.id ? t("page.you", { name: group.name }) : group.name}
-            <span className="font-normal text-muted-foreground">
-              · {group.attachments.length + group.documents.length}
+            <span className="rounded-full bg-secondary px-2 py-0.5 font-sans text-xs font-semibold text-secondary-foreground">
+              {group.attachments.length + group.documents.length}
             </span>
-            <ChevronDown className="ms-auto size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+            <span className="h-px flex-1 bg-foreground/10" aria-hidden />
+            <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <div className="grid auto-rows-fr gap-4 px-3 pb-3 sm:grid-cols-2 sm:px-4 sm:pb-4 lg:grid-cols-3">
+          <div className="stagger mt-3 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {group.attachments.map((attachment) => (
               <AttachedPersonalDocumentCard
                 key={attachment.id}

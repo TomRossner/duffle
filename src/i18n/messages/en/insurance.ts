@@ -47,6 +47,19 @@ const insurance = {
     chooseTraveler: "Choose a traveler on this trip.",
     notFound: "Policy not found.",
   },
+  head: {
+    title: "Insurance",
+    intro: "Each traveler's cover, with the dates and the policy number ready when you need them.",
+  },
+  coverage: {
+    whole: "Covers the whole trip",
+    partial: "Covers part of the trip",
+    active: "Active now",
+    number: "Policy number",
+    copyNumber: "Copy policy number",
+    cost: "Cost",
+    file: "Policy file",
+  },
 };
 
 export default insurance;

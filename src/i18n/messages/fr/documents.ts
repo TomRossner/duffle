@@ -109,6 +109,11 @@ const documents: Translation<Messages["documents"]> = {
     expiryDateInvalid: "La date d'expiration doit être une vraie date.",
     expiryBeforeIssue: "La date d'expiration doit être le jour de la délivrance ou après.",
   },
+  head: {
+    title: "Documents",
+    intro: "Billets, réservations et pièces d’identité du voyage, au même endroit pour tout le monde.",
+    dismiss: "Masquer ce conseil",
+  },
 };
 
 export default documents;

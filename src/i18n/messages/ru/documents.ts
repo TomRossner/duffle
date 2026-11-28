@@ -109,6 +109,11 @@ const documents: Translation<Messages["documents"]> = {
     expiryDateInvalid: "Срок действия должен быть настоящей датой.",
     expiryBeforeIssue: "Срок действия должен быть не раньше даты выдачи.",
   },
+  head: {
+    title: "Документы",
+    intro: "Билеты, брони и удостоверения для поездки — в одном месте для всех.",
+    dismiss: "Скрыть подсказку",
+  },
 };
 
 export default documents;
