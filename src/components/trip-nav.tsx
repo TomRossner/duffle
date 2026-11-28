@@ -69,7 +69,7 @@ export function TripSidebar({ tripId }: { tripId: string }) {
   const isActive = useActive(tripId);
   return (
     <nav aria-label={t("tripSections")} className="sticky top-24 hidden self-start lg:block">
-      <div className="grid gap-5 rounded-3xl bg-card/70 p-3 shadow-soft ring-1 ring-foreground/[0.05]">
+      <div className="grid gap-5 rounded-3xl bg-card p-3 shadow-soft ring-1 ring-foreground/[0.05]">
         {groups.map((group) => (
           <div key={group.label} className="grid gap-0.5">
             <p className="px-3 pb-1 text-[0.7rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -125,7 +125,7 @@ export function TripTabs({ tripId }: { tripId: string }) {
   }, [pathname]);
 
   return (
-    <nav aria-label={t("tripSections")} className="glass sticky top-16 z-30 -mx-4 hidden border-b border-foreground/[0.05] px-4 py-2 sm:block lg:hidden">
+    <nav aria-label={t("tripSections")} className="sticky top-16 z-30 bg-card -mx-4 hidden border-b border-foreground/[0.05] px-4 py-2 sm:block lg:hidden">
       {/* Faded edges show the row scrolls; the padding keeps the first and last pills clear of the fade. */}
       <div
         ref={scrollerRef}
@@ -141,7 +141,7 @@ export function TripTabs({ tripId }: { tripId: string }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
-                active ? "bg-card text-foreground shadow-soft ring-1 ring-foreground/[0.06]" : "text-foreground/65 hover:bg-card/60 hover:text-foreground",
+                active ? "bg-secondary text-foreground" : "text-foreground/65 hover:bg-secondary/60 hover:text-foreground",
               )}
             >
               <Icon className={cn("size-4", active ? "text-primary" : "")} aria-hidden />
@@ -184,7 +184,7 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
     <>
       <nav
         aria-label={t("tripSections")}
-        className="glass fixed inset-x-0 bottom-0 z-40 border-t border-foreground/[0.06] pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="fixed inset-x-0 bottom-0 bg-card z-40 border-t border-foreground/[0.06] pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         <div className="grid grid-cols-5">
           {shown.map((section) => {

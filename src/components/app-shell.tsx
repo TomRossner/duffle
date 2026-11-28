@@ -24,7 +24,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div data-season={seasonToday(user.country)} className="atmo-wash flex min-h-full flex-1 flex-col">
-      <header className="glass sticky top-0 z-40 border-b border-foreground/[0.06]">
+      <header className="sticky top-0 z-40 bg-card border-b border-foreground/[0.06]">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-5">
           <Link href="/trips" aria-label="Duffle" className="rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ring/30">
             <Wordmark />
