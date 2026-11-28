@@ -75,6 +75,7 @@ const weather = {
     loading: "Getting the hourly details…",
     failed: "Couldn't load the hourly details right now. Try again in a little while.",
     source: "From Open-Meteo. Forecasts change, so check again closer to the day.",
+    hourlyKey: "% is the chance of rain or snow, mm the amount expected.",
   },
 };
 

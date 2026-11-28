@@ -78,6 +78,7 @@ const weather: Translation<Messages["weather"]> = {
     loading: "Stündliche Details werden geladen…",
     failed: "Die stündlichen Details konnten gerade nicht geladen werden. Versuch es gleich noch einmal.",
     source: "Von Open-Meteo. Vorhersagen ändern sich, schau näher am Tag noch einmal nach.",
+    hourlyKey: "% ist die Wahrscheinlichkeit für Regen oder Schnee, mm die erwartete Menge.",
   },
 };
 

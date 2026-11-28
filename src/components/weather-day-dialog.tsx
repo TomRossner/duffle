@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowUp, CloudRain, Moon, Sun, Sunrise, Sunset, Wind, X } from "lucide-react";
+import { ArrowUp, CloudRain, Droplet, Moon, Sun, Sunrise, Sunset, Wind, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { weatherLook } from "@/components/weather-mark";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,6 +46,11 @@ function startInMorning(strip: HTMLOListElement | null) {
   const offset = Math.abs(first.offsetLeft - start.offsetLeft);
   strip.scrollLeft = getComputedStyle(strip).direction === "rtl" ? -offset : offset;
 }
+
+/** Below this chance of rain or snow, an hour doesn't mention it. */
+const SHOWN_CHANCE_PERCENT = 10;
+/** Below this many millimetres, an hour doesn't mention the amount. */
+const SHOWN_AMOUNT_MM = 0.1;
 
 /** How far the mouse moves before a press counts as a drag. */
 const DRAG_THRESHOLD_PX = 4;
@@ -149,6 +154,10 @@ export function WeatherDayDialog({
   const direction =
     detail?.windDirection != null ? COMPASS[Math.round(detail.windDirection / 45) % 8] : null;
   const uv = detail?.uv != null ? uvLevel(detail.uv) : null;
+  // Whether any hour mentions rain or snow; on a dry day the strip leaves those lines out entirely.
+  const wet = !!detail?.hours.some(
+    (hour) => (hour.rainChance ?? 0) >= SHOWN_CHANCE_PERCENT || hour.precipitation >= SHOWN_AMOUNT_MM,
+  );
 
   return (
     <>
@@ -236,7 +245,10 @@ export function WeatherDayDialog({
                 ) : (
                   <div className="grid animate-fade-in grid-cols-[minmax(0,1fr)] gap-5">
                     <section className="grid min-w-0 gap-2">
-                      <h3 className="text-sm font-semibold">{t("detail.hourly")}</h3>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <h3 className="text-sm font-semibold">{t("detail.hourly")}</h3>
+                        {wet ? <p className="text-xs text-muted-foreground">{t("detail.hourlyKey")}</p> : null}
+                      </div>
                       <ol
                         ref={startInMorning}
                         {...drag}
@@ -257,16 +269,25 @@ export function WeatherDayDialog({
                               <span className="text-xs text-muted-foreground">{time(hour.time)}</span>
                               <HourIcon className="size-5" aria-hidden />
                               <span className="font-heading text-sm font-semibold tabular-nums">{degrees(hour.temp)}</span>
-                              {/* Rain only when it's worth a mention, so the strip stays readable. */}
-                              <span className="h-4 text-[0.6875rem] font-medium text-sky-700 tabular-nums dark:text-sky-300">
-                                {hour.rainChance != null
-                                  ? hour.rainChance >= 10
-                                    ? `${hour.rainChance}%`
-                                    : null
-                                  : hour.precipitation > 0
-                                    ? `${number.format(hour.precipitation)}`
+                              {/* Chance and amount each on their own line, kept even when empty so the tiles line up.
+                                  The chance runs out near the end of the forecast range; the amount carries on. */}
+                              {wet ? (
+                              <span className="grid h-8 content-start text-[0.6875rem] leading-4 font-medium text-sky-700 tabular-nums dark:text-sky-300">
+                                <span className="inline-flex items-center justify-center gap-0.5">
+                                  {hour.rainChance != null && hour.rainChance >= SHOWN_CHANCE_PERCENT ? (
+                                    <>
+                                      <Droplet className="size-3" aria-hidden />
+                                      {`${hour.rainChance}%`}
+                                    </>
+                                  ) : null}
+                                </span>
+                                <span className="opacity-80">
+                                  {hour.precipitation >= SHOWN_AMOUNT_MM
+                                    ? t("mm", { value: number.format(hour.precipitation) })
                                     : null}
+                                </span>
                               </span>
+                              ) : null}
                             </li>
                           );
                         })}

@@ -78,6 +78,7 @@ const weather: Translation<Messages["weather"]> = {
     loading: "Cargando los detalles por hora…",
     failed: "No se pudieron cargar los detalles por hora. Inténtalo de nuevo en un rato.",
     source: "De Open-Meteo. Los pronósticos cambian, vuelve a mirar cuando se acerque el día.",
+    hourlyKey: "% es la probabilidad de lluvia o nieve; mm, la cantidad prevista.",
   },
 };
 
