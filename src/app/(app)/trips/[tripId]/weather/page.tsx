@@ -22,6 +22,12 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
     include: { weatherDays: { orderBy: { date: "asc" } } },
     orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }],
   });
+  // Only the days each destination covers, in case some were saved before its dates changed.
+  for (const destination of destinations) {
+    destination.weatherDays = destination.weatherDays.filter(
+      (day) => day.date >= destination.startDate && day.date <= destination.endDate,
+    );
+  }
 
   return (
     <div className="grid gap-6">

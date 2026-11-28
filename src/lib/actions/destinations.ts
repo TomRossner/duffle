@@ -11,6 +11,7 @@ import { searchPlaces } from "@/lib/places";
 import { prisma } from "@/lib/prisma";
 import { planSeries, readScheduleWhen, repeatTimes } from "@/lib/schedule-when";
 import { acceptedMembers, currentUser, requireTrip } from "@/lib/trip-access";
+import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 export async function searchPlacesAction(query: string) {
   const t = await getT("map");
@@ -75,10 +76,12 @@ export async function updateDestination(tripId: string, destinationId: string, _
   const parsed = readDestination(trip, formData, t);
   if (parsed.error !== undefined) return { error: parsed.error };
 
-  await prisma.destination.update({
-    where: { id: destinationId },
-    data: parsed.data,
-  });
+  const moved = existing.lat !== parsed.data.lat || existing.lng !== parsed.data.lng;
+  await prisma.$transaction([
+    prisma.destination.update({ where: { id: destinationId }, data: parsed.data }),
+    // A new place makes its whole forecast wrong; new dates only the days it no longer covers.
+    moved ? prisma.weatherDay.deleteMany({ where: { destinationId } }) : deleteStaleWeather(tripId),
+  ]);
 
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/map`);

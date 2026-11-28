@@ -6,6 +6,7 @@ import { parseDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 import { fetchDailyForecast } from "@/lib/weather";
+import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 /** How far ahead the forecast service has days. */
 const FORECAST_DAYS_AHEAD = 15;
@@ -15,6 +16,8 @@ export async function refreshWeather(tripId: string): Promise<{ error?: string; 
   const t = await getT("weather");
   const destinations = await prisma.destination.findMany({ where: { tripId } });
   if (destinations.length === 0) return { error: t("errors.noDestinations") };
+  // Forecasts left over from dates the destinations no longer cover.
+  await deleteStaleWeather(tripId);
 
   let saved = 0;
   for (const destination of destinations) {

@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip } from "@/lib/notify";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
+import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -89,6 +90,8 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
             WHERE "tripId" = ${tripId}`,
         ]
       : []),
+    // Forecasts saved for days the destinations no longer cover.
+    deleteStaleWeather(tripId),
   ]);
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
