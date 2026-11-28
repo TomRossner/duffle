@@ -60,7 +60,7 @@ export function CurrencyPicker({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner className="z-50 outline-none" sideOffset={6} alignItemWithTrigger={false}>
-          <Select.Popup className="max-h-80 w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+          <Select.Popup className="menu-popup max-h-80 w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto">
             <Select.List>
               {CURRENCIES.map((code) => (
                 <Select.Item

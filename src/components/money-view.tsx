@@ -165,7 +165,7 @@ export function ConvertCurrencyButton() {
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-            <Menu.Popup className="max-h-80 w-64 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+            <Menu.Popup className="menu-popup max-h-80 w-64 max-w-[calc(100vw-1.5rem)] overflow-y-auto">
               <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("view.showIn")}</p>
               {CURRENCIES.map((code) => (
                 <Menu.Item

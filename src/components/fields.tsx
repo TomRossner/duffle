@@ -15,7 +15,7 @@ export function Field({
 }) {
   return (
     <label className={cn("grid gap-1.5", className)}>
-      <span className="text-sm leading-none font-medium">{label}</span>
+      <span className="text-sm leading-none font-medium text-foreground/85">{label}</span>
       {children}
     </label>
   );
@@ -32,7 +32,7 @@ export function FieldGroup({
 }) {
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <span className="text-sm leading-none font-medium">{label}</span>
+      <span className="text-sm leading-none font-medium text-foreground/85">{label}</span>
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ export function Select({ className, children, ...props }: React.ComponentProps<"
   return (
     <select
       className={cn(
-        "h-11 w-full rounded-lg border border-input bg-transparent px-3 text-base outline-none sm:h-8 sm:px-2.5 sm:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        "h-11 w-full rounded-xl border border-input bg-card px-3.5 text-base shadow-[inset_0_1px_2px_var(--shadow-color-1)] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_oklch,var(--primary),var(--input)_75%)] sm:h-10 sm:px-3 sm:text-sm focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 dark:bg-input/40",
         className,
       )}
       {...props}
@@ -114,8 +114,8 @@ export function CheckList({
         <label
           key={option.id}
           className={cn(
-            "flex items-center gap-2 rounded-full px-2.5 py-1 text-sm",
-            option.color ?? "bg-muted",
+            "flex items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3 text-sm transition-[box-shadow,transform] has-checked:ring-2 has-checked:ring-current/25 active:scale-[0.97]",
+            option.color ?? "tone-muted",
           )}
         >
           <CheckBox

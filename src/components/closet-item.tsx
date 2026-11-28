@@ -150,7 +150,7 @@ export function ClosetFields({
             options={[
               {
                 id: "yes",
-                color: "bg-cyan-100 text-cyan-950 [&_svg]:text-cyan-600",
+                color: "tone-cyan",
                 label: (
                   <span className="inline-flex items-center gap-1.5">
                     <Droplets className="size-4 text-cyan-600" aria-hidden />
@@ -167,7 +167,7 @@ export function ClosetFields({
             options={[
               {
                 id: "yes",
-                color: "bg-sky-100 text-sky-950 [&_svg]:text-sky-600",
+                color: "tone-sky",
                 label: (
                   <span className="inline-flex items-center gap-1.5">
                     <Shirt className="size-4 text-sky-600" aria-hidden />
@@ -228,7 +228,7 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-                <Menu.Popup className="min-w-48 sm:min-w-36 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+                <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
                   <Menu.Item
                     className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base outline-none data-highlighted:bg-accent sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5"
                     onClick={() => setEditing(true)}
@@ -302,9 +302,9 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
       </CardContent>
       <Dialog.Root open={editing} onOpenChange={setEditing}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-50 bg-black/40" />
-          <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-            <Dialog.Popup className="dialog-popup relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none">
+          <Dialog.Backdrop className="dialog-backdrop" />
+          <Dialog.Viewport className="dialog-viewport">
+            <Dialog.Popup className="dialog-popup max-w-lg">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <Dialog.Title className="text-lg font-medium">{t("card.editTitle", { name: item.name })}</Dialog.Title>
@@ -375,9 +375,9 @@ export function ClosetAddButton() {
       </Button>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-50 bg-black/40" />
-          <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-            <Dialog.Popup className="dialog-popup relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none">
+          <Dialog.Backdrop className="dialog-backdrop" />
+          <Dialog.Viewport className="dialog-viewport">
+            <Dialog.Popup className="dialog-popup max-w-2xl">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <Dialog.Title className="text-lg font-medium">{t("add.button")}</Dialog.Title>

@@ -136,7 +136,7 @@ export function ExpenseSearch({ entries }: { entries: ExpenseSearchEntry[] }) {
         <Combobox.Positioner className="z-50 outline-none" sideOffset={6}>
           <Combobox.Popup
             className={cn(
-              "max-h-[min(var(--available-height),24rem)] w-(--anchor-width) max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none",
+              "menu-popup max-h-[min(var(--available-height),24rem)] w-(--anchor-width) max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain",
               !query.trim() && "hidden",
             )}
           >

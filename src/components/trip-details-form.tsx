@@ -77,9 +77,9 @@ export function TripDetailsForm({
       </ActionForm>
       <Dialog.Root open={asking} onOpenChange={setAsking}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[80] bg-black/40" />
-          <Dialog.Viewport className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-            <Dialog.Popup className="dialog-popup w-full max-w-sm rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none">
+          <Dialog.Backdrop className="dialog-backdrop z-[80]" />
+          <Dialog.Viewport className="dialog-viewport z-[80]">
+            <Dialog.Popup className="dialog-popup max-w-sm">
               <Dialog.Title className="text-lg font-medium">{t("overview.shiftTitle")}</Dialog.Title>
               <Dialog.Description className="mt-1 grid gap-2 text-sm text-muted-foreground">
                 <span>{offset > 0 ? t("overview.shiftLater", { days }) : t("overview.shiftEarlier", { days })}</span>

@@ -56,7 +56,7 @@ const scheduleKinds = PLAN_KINDS.filter((kind) =>
 );
 
 const menuItemClass =
-  "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5 outline-none data-highlighted:bg-accent";
+  "menu-item";
 
 export function DaySection({
   dateLabel,
@@ -140,7 +140,7 @@ export function ScheduleItemMenu({
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-            <Menu.Popup className="min-w-48 sm:min-w-36 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+            <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
               <Menu.Item className={menuItemClass} onClick={() => setEditing(true)}>
                 <Pencil className="size-3.5" />
                 {tCommon("edit")}
@@ -156,9 +156,9 @@ export function ScheduleItemMenu({
       {error ? <p className="mt-1 text-xs text-destructive">{error}</p> : null}
       <Dialog.Root open={editing} onOpenChange={setEditing}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-50 bg-black/40" />
-          <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-            <Dialog.Popup className="dialog-popup relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none">
+          <Dialog.Backdrop className="dialog-backdrop" />
+          <Dialog.Viewport className="dialog-viewport">
+            <Dialog.Popup className="dialog-popup max-w-lg">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <Dialog.Title className="text-lg font-medium">{t("board.editTitle", { name: label })}</Dialog.Title>
                 <Dialog.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={tCommon("close")}>

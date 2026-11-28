@@ -13,7 +13,7 @@ import { useT } from "@/i18n/client";
 import { deleteAccount, updatePassword } from "@/lib/actions/profile";
 
 const menuItemClass =
-  "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5 outline-none data-highlighted:bg-accent";
+  "menu-item";
 
 export function AccountMenu({ hasPassword }: { hasPassword: boolean }) {
   const t = useT("account");
@@ -34,7 +34,7 @@ export function AccountMenu({ hasPassword }: { hasPassword: boolean }) {
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-            <Menu.Popup className="min-w-56 sm:min-w-44 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+            <Menu.Popup className="menu-popup min-w-56 sm:min-w-44">
               {hasPassword ? (
                 <Menu.Item className={menuItemClass} onClick={() => setChangingPassword(true)}>
                   <KeyRound className="size-3.5" />
@@ -52,9 +52,9 @@ export function AccountMenu({ hasPassword }: { hasPassword: boolean }) {
       {deleteError ? <p className="mt-1 text-xs text-destructive">{deleteError}</p> : null}
       <Dialog.Root open={changingPassword} onOpenChange={setChangingPassword}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-50 bg-black/40" />
-          <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-            <Dialog.Popup className="dialog-popup relative my-auto w-full max-w-md rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none">
+          <Dialog.Backdrop className="dialog-backdrop" />
+          <Dialog.Viewport className="dialog-viewport">
+            <Dialog.Popup className="dialog-popup max-w-md">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <Dialog.Title className="text-lg font-medium">{t("changePassword")}</Dialog.Title>

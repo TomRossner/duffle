@@ -7,14 +7,14 @@ export function CheckBox({ className, ...props }: React.ComponentProps<"input">)
       <input
         type="checkbox"
         className={cn(
-          "peer size-5 cursor-pointer appearance-none rounded-full border border-input bg-background shadow-sm",
+          "peer size-5 cursor-pointer appearance-none rounded-full border-[1.5px] border-[color-mix(in_oklch,var(--foreground),transparent_70%)] bg-card transition-[background-color,border-color,transform] duration-200 active:scale-90",
           "checked:border-primary checked:bg-primary",
-          "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20",
           className,
         )}
         {...props}
       />
-      <Check className="pointer-events-none absolute inset-0 m-auto size-3 text-primary-foreground! opacity-0 peer-checked:opacity-100" />
+      <Check className="pointer-events-none absolute inset-0 m-auto size-3 scale-50 text-primary-foreground! opacity-0 transition-[opacity,transform] duration-300 ease-[var(--ease-spring)] peer-checked:scale-100 peer-checked:opacity-100" />
     </span>
   );
 }

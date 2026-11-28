@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Heebo } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
 import { dirOf } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
@@ -28,6 +28,20 @@ const heebo = Heebo({
   fallback: [],
 });
 
+// Rounded, friendly headings that echo the logo's lettering. Covers Latin, Cyrillic and Hebrew.
+const rubik = Rubik({
+  variable: "--font-rubik",
+  subsets: ["latin", "latin-ext", "cyrillic", "hebrew"],
+});
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5faf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1c19" },
+  ],
+  viewportFit: "cover",
+};
+
 const description = "Plan a shared trip: map, weather, schedule, money, documents, and packing.";
 
 export const metadata: Metadata = {
@@ -48,7 +62,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       dir={dirOf(locale)}
-      className={`${geistSans.variable} ${geistMono.variable} ${heebo.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${heebo.variable} ${rubik.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <I18nProvider locale={locale}>

@@ -87,7 +87,7 @@ export function CountriesPicker({ name = "countries", defaultValue = [] }: { nam
 
       <Combobox.Portal>
         <Combobox.Positioner className="z-50 outline-none" sideOffset={6}>
-          <Combobox.Popup className="max-h-[min(var(--available-height),18rem)] w-[max(var(--anchor-width),16rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+          <Combobox.Popup className="menu-popup max-h-[min(var(--available-height),18rem)] w-[max(var(--anchor-width),16rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain">
             <Combobox.Empty>
               <p className="px-2 py-1.5 text-muted-foreground">{t("countries.noMatches")}</p>
             </Combobox.Empty>

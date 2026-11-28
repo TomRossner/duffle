@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
 const menuItemClass =
-  "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5 outline-none data-highlighted:bg-accent data-disabled:cursor-default data-disabled:opacity-50";
+  "menu-item data-disabled:cursor-default data-disabled:opacity-50";
 
 type Result = { error?: string } | void;
 
@@ -50,7 +50,7 @@ export function MemberMenu({
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-            <Menu.Popup className="min-w-52 sm:min-w-40 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+            <Menu.Popup className="menu-popup min-w-52 sm:min-w-40">
               <Menu.Item className={menuItemClass} disabled={pending !== null} onClick={() => run("admin", makeAdmin)}>
                 <ShieldCheck className="size-3.5" />
                 {pending === "admin" ? tCommon("saving") : t("member.makeAdmin")}

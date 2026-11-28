@@ -238,12 +238,12 @@ export const PLAN_KINDS = [
 ] as const;
 
 export const PLAN_COLORS: Record<(typeof PLAN_KINDS)[number]["id"], string> = {
-  FLIGHT: "bg-sky-100 text-sky-950 [&_svg]:text-sky-600",
-  TRANSFER: "bg-amber-100 text-amber-950 [&_svg]:text-amber-600",
-  STAY: "bg-violet-100 text-violet-950 [&_svg]:text-violet-600",
-  DINNER: "bg-rose-100 text-rose-950 [&_svg]:text-rose-600",
-  MEETUP: "bg-emerald-100 text-emerald-950 [&_svg]:text-emerald-600",
-  OTHER: "bg-slate-200 text-slate-900 [&_svg]:text-slate-500",
+  FLIGHT: "tone-sky",
+  TRANSFER: "tone-amber",
+  STAY: "tone-violet",
+  DINNER: "tone-rose",
+  MEETUP: "tone-emerald",
+  OTHER: "tone-slate",
 };
 
 /** A stronger shade of each plan colour, for the plan's icon on its tinted background. */

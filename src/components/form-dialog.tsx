@@ -86,25 +86,31 @@ export function FormDialog({
       )}
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-50 bg-black/40" />
-          <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
+          <Dialog.Backdrop className="dialog-backdrop" />
+          <Dialog.Viewport className="dialog-viewport">
             <Dialog.Popup
               className={cn(
-                "dialog-popup relative my-auto max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none",
+                "dialog-popup",
                 wide ? "max-w-2xl" : "max-w-lg",
               )}
             >
-              <div className="mb-4 flex items-start justify-between gap-3">
-                <div className="grid gap-1">
-                  <Dialog.Title className="flex items-center gap-2 text-lg font-medium [&_svg]:size-5 [&_svg]:shrink-0">
-                    {icon}
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  {icon ? (
+                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-primary [&_svg]:size-5">
+                      {icon}
+                    </span>
+                  ) : null}
+                  <div className="grid min-w-0 gap-0.5">
+                  <Dialog.Title className="font-heading text-xl font-semibold tracking-tight text-balance">
                     {title}
                   </Dialog.Title>
                   {description ? (
                     <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>
                   ) : null}
+                  </div>
                 </div>
-                <Dialog.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={tCommon("close")}>
+                <Dialog.Close className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "-me-2 -mt-1 shrink-0 rounded-full")} aria-label={tCommon("close")}>
                   <X />
                 </Dialog.Close>
               </div>

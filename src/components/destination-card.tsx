@@ -17,7 +17,7 @@ import { useT } from "@/i18n/client";
 import type { PlaceResult } from "@/lib/places";
 
 const menuItemClass =
-  "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5 outline-none data-highlighted:bg-accent";
+  "menu-item";
 
 type DestinationDetails = {
   id: string;
@@ -167,7 +167,7 @@ function DestinationMenu({
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-            <Menu.Popup className="min-w-48 sm:min-w-36 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+            <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
               <Menu.Item className={menuItemClass} onClick={onEdit}>
                 <Pencil className="size-3.5" />
                 {tCommon("edit")}

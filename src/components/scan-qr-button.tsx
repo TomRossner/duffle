@@ -35,9 +35,9 @@ export function ScanQrButton({ className }: { className?: string }) {
       </Button>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-50 bg-black/60" />
-          <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <Dialog.Popup className="dialog-popup relative w-full max-w-sm rounded-xl bg-popover p-4 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none">
+          <Dialog.Backdrop className="dialog-backdrop" />
+          <Dialog.Viewport className="dialog-viewport">
+            <Dialog.Popup className="dialog-popup max-w-sm p-4">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <Dialog.Title className="text-lg font-medium">{t("scan.title")}</Dialog.Title>
