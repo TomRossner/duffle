@@ -36,6 +36,10 @@ const weather: Translation<Messages["weather"]> = {
     title: "התחזית תגיע בהמשך",
     body: "תחזיות מגיעות עד כשבועיים קדימה. טענו את התחזית שוב כשהתאריכים האלה יתקרבו.",
   },
+  extremes: {
+    warmest: "הכי חם",
+    coldest: "הכי קר",
+  },
 };
 
 export default weather;

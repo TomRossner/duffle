@@ -32,6 +32,10 @@ const weather = {
     title: "Forecast coming later",
     body: "Forecasts reach about two weeks ahead. Load the forecast again closer to these dates.",
   },
+  extremes: {
+    warmest: "Warmest",
+    coldest: "Coldest",
+  },
 };
 
 export default weather;

@@ -35,6 +35,10 @@ const weather: Translation<Messages["weather"]> = {
     title: "Pronóstico más adelante",
     body: "Los pronósticos llegan a unas dos semanas vista. Vuelve a cargar el pronóstico cuando se acerquen estas fechas.",
   },
+  extremes: {
+    warmest: "El más cálido",
+    coldest: "El más frío",
+  },
 };
 
 export default weather;

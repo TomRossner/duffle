@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, Wind } from "lucide-react";
+import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, ThermometerSnowflake, ThermometerSun, Wind } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RefreshWeather } from "@/components/refresh-weather";
@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils";
 
 /** Rain below this many millimetres doesn't count as a wet day. */
 const WET_DAY_MM = 1;
+
+/** Warmest and coldest day tags only say something on stops at least this long. */
+const EXTREMES_FROM_DAYS = 3;
 
 /** A temperature kept left-to-right, so a minus sign stays in front of the number in Hebrew too. */
 const degrees = (value: number) => `⁦${Math.round(value)}°⁩`;
@@ -76,7 +79,10 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
         const days = destination.weatherDays;
         const low = Math.min(...days.map((day) => day.tempMin));
         const high = Math.max(...days.map((day) => day.tempMax));
-        const span = Math.max(high - low, 1);
+        // Judged by the numbers on the tiles: the highest high and the lowest low (the first, on a tie).
+        const tagged = days.length >= EXTREMES_FROM_DAYS;
+        const warmestId = tagged ? days.find((day) => day.tempMax === high)?.id : undefined;
+        const coldestId = tagged ? days.find((day) => day.tempMin === low && day.id !== warmestId)?.id : undefined;
         const wetDays = days.filter((day) => day.precipitation >= WET_DAY_MM).length;
         const look = weatherLook(mostCommon(days.map((day) => day.condition)));
         const StopIcon = look.icon;
@@ -134,16 +140,14 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                       <Icon className="size-6 shrink-0" aria-hidden />
                     </div>
                     <span className="sr-only">{condition}</span>
-                    {/* Where the day's low-to-high sits within the stay; meaningless for a single day. */}
-                    {days.length > 1 ? (
-                      <span className="relative h-1 rounded-full bg-current/15" aria-hidden>
-                        <span
-                          className="absolute inset-y-0 rounded-full bg-current/60"
-                          style={{
-                            insetInlineStart: `${((day.tempMin - low) / span) * 100}%`,
-                            width: `${Math.max(((day.tempMax - day.tempMin) / span) * 100, 6)}%`,
-                          }}
-                        />
+                    {day.id === warmestId || day.id === coldestId ? (
+                      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-card/70 px-2 py-0.5 text-[0.6875rem] font-semibold text-foreground">
+                        {day.id === warmestId ? (
+                          <ThermometerSun className="size-3.5 text-cta" aria-hidden />
+                        ) : (
+                          <ThermometerSnowflake className="size-3.5 text-sky-600 dark:text-sky-400" aria-hidden />
+                        )}
+                        {day.id === warmestId ? t("extremes.warmest") : t("extremes.coldest")}
                       </span>
                     ) : null}
                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs opacity-80">

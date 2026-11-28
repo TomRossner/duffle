@@ -35,6 +35,10 @@ const weather: Translation<Messages["weather"]> = {
     title: "Vorhersage folgt später",
     body: "Vorhersagen reichen etwa zwei Wochen voraus. Lade die Vorhersage näher an diesen Terminen erneut.",
   },
+  extremes: {
+    warmest: "Wärmster Tag",
+    coldest: "Kältester Tag",
+  },
 };
 
 export default weather;
