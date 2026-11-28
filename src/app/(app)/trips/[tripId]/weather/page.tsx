@@ -3,10 +3,11 @@ import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, Ther
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RefreshWeather } from "@/components/refresh-weather";
+import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
-import { dayOfWeek, formatDateLong, formatDateRange, weekdayNames } from "@/lib/dates";
+import { dayOfWeek, formatDate, formatDateLong, formatDateRange, weekdayNames } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
@@ -123,11 +124,21 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                 const Icon = dayLook.icon;
                 const condition = tLabels.dynamic(`weather.${day.condition}`, undefined, day.condition);
                 return (
-                  <li
-                    key={day.id}
-                    title={`${formatDateLong(day.date, locale)} · ${condition}`}
-                    className={cn("grid w-32 shrink-0 snap-start content-start gap-2 rounded-2xl p-3 sm:w-auto", dayLook.panel)}
-                  >
+                  <li key={day.id} className="flex w-32 shrink-0 snap-start sm:w-auto">
+                    <WeatherDayDialog
+                      destinationId={destination.id}
+                      place={destination.name}
+                      dateKey={formatDate(day.date)}
+                      dateLabel={formatDateLong(day.date, locale)}
+                      summary={{
+                        tempMax: day.tempMax,
+                        tempMin: day.tempMin,
+                        precipitation: day.precipitation,
+                        windSpeed: day.windSpeed,
+                        condition: day.condition,
+                      }}
+                      className={cn("grid content-start gap-2 rounded-2xl p-3", dayLook.panel)}
+                    >
                     <div className="flex items-baseline justify-between gap-1">
                       <span className="text-sm font-semibold">{weekdays[dayOfWeek(day.date, locale)]}</span>
                       <span className="text-xs whitespace-nowrap opacity-70">{dayMonth.format(day.date)}</span>
@@ -160,6 +171,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                         {t("kmh", { value: Math.round(day.windSpeed) })}
                       </span>
                     </div>
+                    </WeatherDayDialog>
                   </li>
                 );
               })}

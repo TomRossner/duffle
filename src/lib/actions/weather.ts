@@ -5,7 +5,7 @@ import { getT } from "@/i18n/server";
 import { parseDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-import { fetchDailyForecast } from "@/lib/weather";
+import { fetchDailyForecast, fetchDayDetail, type DayDetail } from "@/lib/weather";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 /** How far ahead the forecast service has days. */
@@ -67,4 +67,13 @@ export async function refreshWeather(tripId: string): Promise<{ error?: string; 
     return { error: t("errors.failed") };
   }
   return { ok: true, saved };
+}
+
+/** Hour-by-hour detail for one day at one stop, fetched when someone opens that day. */
+export async function getWeatherDayDetail(destinationId: string, date: string): Promise<{ detail: DayDetail | null }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { detail: null };
+  const destination = await prisma.destination.findUnique({ where: { id: destinationId } });
+  if (!destination) return { detail: null };
+  await requireTrip(destination.tripId);
+  return { detail: await fetchDayDetail(destination.lat, destination.lng, date) };
 }
