@@ -15,7 +15,6 @@ import { getT } from "@/i18n/server";
 import { countryList, countryName, formatPhone } from "@/lib/account-details";
 import { formatDate, formatDateRange, formatDateText, formatMonthYear } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
-import { seasonToday } from "@/lib/season";
 import { requireUser } from "@/lib/trip-access";
 import { notFound } from "next/navigation";
 
@@ -96,8 +95,8 @@ export default async function ProfilePage() {
       <PageHeader title={t("title")} description={t("intro")} />
 
       <Card className="pt-0">
-        {/* A banner in today's season where the person lives. */}
-        <div data-season={seasonToday(user.country)} className="atmo-hero h-20 sm:h-24" aria-hidden />
+        {/* A banner in the app's own pine-to-sky colours; seasons belong to trips, not the account. */}
+        <div className="h-20 bg-linear-to-br from-primary/30 via-emerald-200/50 to-sky-300/50 sm:h-24 dark:from-primary/40 dark:via-teal-900/60 dark:to-sky-900/60" aria-hidden />
         <CardContent className="grid gap-5">
           {/* On phones the avatar and buttons share the top row, and the name and email get the full width below. */}
           <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
