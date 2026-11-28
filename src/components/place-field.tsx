@@ -62,7 +62,7 @@ export function PlaceField({
   }
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label htmlFor={id} className="text-sm leading-none font-medium">
         {label}
       </label>
@@ -154,7 +154,8 @@ export function PlanPlaceFields({
   const transfer = kind === "TRANSFER";
   // The first field stays mounted when the kind changes, so what was typed there is kept.
   return (
-    <div className={transfer ? "grid gap-3 sm:grid-cols-2" : "grid"}>
+    // Stacked at every width: side by side, each half of the dialog is too narrow for the input and its button.
+    <div className="grid gap-3">
       <PlaceField
         label={transfer ? t("form.from") : t("form.where")}
         prefix="place"
