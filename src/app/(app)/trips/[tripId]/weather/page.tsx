@@ -118,12 +118,12 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
             </header>
 
             {/* Phones swipe through the days with faded edges; wider screens wrap them, each tile keeping its size. */}
-            <ol className="scrollbar-none relative -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] sm:overflow-visible sm:px-0 sm:[mask-image:none]">
+            <ol className="scrollbar-none relative -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] sm:overflow-visible sm:px-0 sm:[mask-image:none]">
               {days.map((day) => {
                 const dayLook = weatherLook(day.condition);
                 const condition = tLabels.dynamic(`weather.${day.condition}`, undefined, day.condition);
                 return (
-                  <li key={day.id} className="flex w-32 shrink-0 snap-start sm:w-auto">
+                  <li key={day.id} className="flex w-36 shrink-0 snap-start sm:w-auto">
                     <WeatherDayDialog
                       destinationId={destination.id}
                       place={destination.name}
@@ -143,12 +143,12 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                       <span className="text-xs whitespace-nowrap opacity-70">{dayMonth.format(day.date)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="flex items-baseline gap-1.5 tabular-nums">
+                      <p className="flex min-w-0 items-baseline gap-1 tabular-nums">
                         <span dir="ltr" className="font-heading text-xl font-semibold">{Math.round(day.tempMax)}°</span>
                         <span dir="ltr" className="text-sm opacity-70">{Math.round(day.tempMin)}°</span>
                       </p>
                       {/* Still until the day is hovered or focused, so a long stay doesn't move all at once. */}
-                      <WeatherArt condition={day.condition} animate="hover" className="-my-1 size-9" />
+                      <WeatherArt condition={day.condition} animate="hover" className="-my-1 size-8 shrink-0" />
                     </div>
                     <span className="sr-only">{condition}</span>
                     {day.id === warmestId || day.id === coldestId ? (
