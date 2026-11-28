@@ -30,7 +30,7 @@ const money: Translation<Messages["money"]> = {
   },
   settle: {
     title: "סגירת חשבון",
-    description: "מספר התשלומים הקטן ביותר שמאזן את כולם. כשתשלום מתבצע, השתמשו ב„רישום תשלום”.",
+    description: "מספר התשלומים הקטן ביותר שמאזן את כולם. כשתשלום מתבצע, השתמשו ב\"רישום תשלום\".",
   },
   list: {
     heading: "הוצאות ותשלומים",
@@ -86,7 +86,7 @@ const money: Translation<Messages["money"]> = {
     title: "כותרת",
     amount: "סכום",
     date: "תאריך",
-    paidBy: "שולם על ידי",
+    paidBy: "שולם ע\"י",
     split: "חלוקה",
     travelers: "נוסעים",
     notes: "הערות",
@@ -106,7 +106,7 @@ const money: Translation<Messages["money"]> = {
     label: "חיפוש הוצאות",
     placeholder: "חיפוש הוצאות לפי שם, קטגוריה, אדם או סכום",
     clear: "ניקוי החיפוש",
-    noMatch: "אין הוצאות שתואמות ל„{query}”.",
+    noMatch: "אין הוצאות שתואמות ל\"{query}\".",
   },
   sheets: {
     reading: "קורא את הקובץ...",
