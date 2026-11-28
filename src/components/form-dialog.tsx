@@ -14,6 +14,14 @@ export function useCloseFormDialog() {
   return useContext(CloseFormDialog);
 }
 
+/**
+ * Lets forms inside a hand-built dialog close it after saving, the way they close a FormDialog.
+ * Works for any children, including editors rendered on the server and passed in.
+ */
+export function CloseFormDialogProvider({ close, children }: { close: () => void; children: React.ReactNode }) {
+  return <CloseFormDialog.Provider value={close}>{children}</CloseFormDialog.Provider>;
+}
+
 type TriggerProps = {
   /** Text on the button that opens the dialog. Defaults to the title. */
   triggerLabel?: React.ReactNode;

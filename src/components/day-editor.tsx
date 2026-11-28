@@ -3,11 +3,12 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { CalendarCheck, EllipsisVertical, Pencil, Trash2, X } from "lucide-react";
-import { cloneElement, isValidElement, useState } from "react";
+import { useCallback, useState } from "react";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
+import { CloseFormDialogProvider } from "@/components/form-dialog";
 import { CheckList, Field, FieldGroup } from "@/components/fields";
 import { PlanPlaceFields, type PlaceValue } from "@/components/place-field";
 import { KindTags } from "@/components/plan-form";
@@ -115,14 +116,15 @@ export function ScheduleItemMenu({
   label: string;
   confirmMessage: string;
   remove: () => Promise<{ error?: string } | void>;
-  children: React.ReactElement<{ onSaved?: () => void }>;
+  /** The editor form. Saving it closes the dialog. */
+  children: React.ReactNode;
 }) {
   const t = useT("schedule");
   const tCommon = useT("common");
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const editor = isValidElement(children) ? cloneElement(children, { onSaved: () => setEditing(false) }) : children;
+  const closeEditor = useCallback(() => setEditing(false), []);
 
   return (
     <div
@@ -163,7 +165,9 @@ export function ScheduleItemMenu({
                   <X />
                 </Dialog.Close>
               </div>
-              {editor}
+              {/* Through context rather than an onSaved prop: the editor is rendered on the server and
+                  passed in, and such an element can't be reliably cloned to add props. */}
+              <CloseFormDialogProvider close={closeEditor}>{children}</CloseFormDialogProvider>
             </Dialog.Popup>
           </Dialog.Viewport>
         </Dialog.Portal>
