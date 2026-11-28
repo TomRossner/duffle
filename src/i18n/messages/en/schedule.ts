@@ -218,6 +218,14 @@ const schedule = {
     emptyTitle: "No stays yet",
     emptyBody: "Add each hotel or rental with check-in and check-out times, the address and the confirmation number. Stays show up on the schedule on the days you arrive and leave.",
   },
+  head: {
+    title: "Schedule",
+    intro: "Every day of the trip, with flights, stays and plans in order.",
+    plans: {
+      one: "{count} plan",
+      other: "{count} plans",
+    },
+  },
 };
 
 export default schedule;

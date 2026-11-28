@@ -54,9 +54,9 @@ export function PlanTag({ kind }: { kind: string }) {
   const tLabels = useT("labels");
   const color = kind in PLAN_COLORS ? PLAN_COLORS[kind as PlanKindId] : "bg-muted text-foreground";
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:px-1 in-data-[layout=calendar]:py-0.5 in-data-[layout=calendar]:text-xs", color)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm max-sm:px-1.5 in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:px-1 in-data-[layout=calendar]:py-0.5 in-data-[layout=calendar]:text-xs", color)}>
       <KindIcon kind={kind} className={cn("size-4 in-data-[layout=calendar]:size-3.5", planIconColor(kind))} />
-      <span className="in-data-[layout=calendar]:sr-only">{tLabels.dynamic(`planKinds.${kind}`, undefined, kind)}</span>
+      <span className="max-sm:sr-only in-data-[layout=calendar]:sr-only">{tLabels.dynamic(`planKinds.${kind}`, undefined, kind)}</span>
     </span>
   );
 }
@@ -208,7 +208,7 @@ export function PlanForm({
     <FormDialog
       title={t("form.addPlan")}
       triggerIcon={<Plus />}
-      triggerVariant={compact ? "outline" : "default"}
+      triggerVariant={compact ? "outline" : "cta"}
       triggerSize={compact ? "sm" : "default"}
       triggerClassName={compact ? "w-full" : "w-full sm:w-fit"}
       open={open}

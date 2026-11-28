@@ -227,6 +227,15 @@ const schedule: Translation<Messages["schedule"]> = {
     emptyTitle: "אין עדיין לינות",
     emptyBody: "הוסיפו כל מלון או דירה עם שעות צ'ק-אין וצ'ק-אאוט, הכתובת ומספר האישור. הלינות מופיעות בלוח הזמנים בימי ההגעה והעזיבה.",
   },
+  head: {
+    title: "לוח זמנים",
+    intro: "כל יום בטיול, עם טיסות, לינות ותוכניות לפי הסדר.",
+    plans: {
+      one: "תוכנית אחת",
+      two: "{count} תוכניות",
+      other: "{count} תוכניות",
+    },
+  },
 };
 
 export default schedule;

@@ -237,6 +237,16 @@ const schedule: Translation<Messages["schedule"]> = {
     emptyTitle: "Жилья пока нет",
     emptyBody: "Добавьте каждый отель или квартиру с временем заезда и выезда, адресом и номером брони. Жильё появится в расписании в дни заезда и выезда.",
   },
+  head: {
+    title: "Расписание",
+    intro: "Каждый день поездки: рейсы, жильё и планы по порядку.",
+    plans: {
+      one: "{count} план",
+      few: "{count} плана",
+      many: "{count} планов",
+      other: "{count} плана",
+    },
+  },
 };
 
 export default schedule;

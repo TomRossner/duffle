@@ -209,12 +209,12 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
             </Button>
           </div>
         ) : (
-          <ol className="grid gap-2">
+          <ol className="grid grid-cols-[minmax(0,1fr)] gap-2">
             {nextUp.map((item, index) => (
               <li
                 key={item.id}
                 style={{ "--i": index } as React.CSSProperties}
-                className="stagger flex animate-fade-up items-center gap-3 rounded-2xl bg-surface p-3"
+                className="stagger flex min-w-0 animate-fade-up items-center gap-3 rounded-2xl bg-surface p-3"
               >
                 <IconTile tone={item.tone}>
                   <KindIcon kind={item.kind} />
@@ -291,7 +291,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
             })}
           </p>
         ) : (
-          <ol className="scrollbar-none -mx-5 flex snap-x gap-2 overflow-x-auto px-5 sm:grid sm:grid-cols-7 sm:overflow-visible">
+          <ol className="scrollbar-none -mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0 sm:[mask-image:none]">
             {forecast.map((day) => {
               const look = weatherLook(day.condition);
               const Icon = look.icon;

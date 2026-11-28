@@ -26,7 +26,7 @@ type TriggerProps = {
   /** Text on the button that opens the dialog. Defaults to the title. */
   triggerLabel?: React.ReactNode;
   triggerIcon?: React.ReactNode;
-  triggerVariant?: "default" | "outline" | "secondary" | "ghost";
+  triggerVariant?: "default" | "cta" | "outline" | "secondary" | "ghost";
   triggerSize?: "default" | "sm" | "lg";
   triggerClassName?: string;
 };

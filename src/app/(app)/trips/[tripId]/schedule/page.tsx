@@ -3,6 +3,7 @@ import { CalendarDays } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
 import { AirlineLogo } from "@/components/airline-logo";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { FlightDetails } from "@/components/flight-details";
 import {
   PlanDetails,
@@ -166,9 +167,9 @@ export default async function SchedulePage({
       : [];
   const itemClass =
     // Wraps so the place buttons (basis-full, after the menu) get their own full-width row under the text and menu.
-    "schedule-item flex flex-wrap items-start justify-between gap-x-3 in-data-[layout=calendar]:flex-nowrap rounded-lg border border-border bg-muted px-3 py-2.5 text-sm in-data-[layout=calendar]:items-center in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:rounded-md in-data-[layout=calendar]:relative in-data-[layout=calendar]:w-full in-data-[layout=calendar]:min-w-0 in-data-[layout=calendar]:overflow-hidden in-data-[layout=calendar]:cursor-pointer in-data-[layout=calendar]:py-1 in-data-[layout=calendar]:pe-6 in-data-[layout=calendar]:ps-1.5 in-data-[layout=calendar]:text-xs in-data-[layout=calendar]:transition-colors in-data-[layout=calendar]:hover:border-foreground/30 in-data-[layout=calendar]:hover:bg-background in-data-[layout=calendar]:hover:shadow-sm";
+    "schedule-item flex flex-wrap items-start justify-between gap-x-3 in-data-[layout=calendar]:flex-nowrap rounded-2xl bg-card px-4 py-3 text-sm shadow-soft ring-1 ring-foreground/[0.05] in-data-[layout=calendar]:bg-surface in-data-[layout=calendar]:shadow-none in-data-[layout=calendar]:ring-0 in-data-[layout=calendar]:items-center in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:rounded-md in-data-[layout=calendar]:relative in-data-[layout=calendar]:w-full in-data-[layout=calendar]:min-w-0 in-data-[layout=calendar]:overflow-hidden in-data-[layout=calendar]:cursor-pointer in-data-[layout=calendar]:py-1 in-data-[layout=calendar]:pe-6 in-data-[layout=calendar]:ps-1.5 in-data-[layout=calendar]:text-xs in-data-[layout=calendar]:transition-colors in-data-[layout=calendar]:hover:bg-secondary";
   // Every card opens its details dialog, so it reads as clickable in the list too.
-  const cardClass = `${itemClass} cursor-pointer transition-colors hover:border-foreground/30 hover:shadow-sm`;
+  const cardClass = `${itemClass} cursor-pointer transition-[box-shadow,transform] duration-200 hover:-translate-y-px hover:shadow-lift in-data-[layout=calendar]:hover:translate-y-0 in-data-[layout=calendar]:hover:shadow-none`;
   const costOf = (expense: { amount: unknown; currency: string } | null) =>
     expense ? formatMoney(Number(expense.amount), expense.currency, locale) : null;
   const destinationName = (id: string | null) =>
@@ -243,13 +244,20 @@ export default async function SchedulePage({
 
   return (
     <div className="grid gap-6">
-      <PlanForm
-        tripId={tripId}
-        currency={trip.baseCurrency}
-        people={people}
-        destinations={destinationOptions}
-        tripDays={tripDays}
-        flightLookup={flightLookup}
+      <PageHeader
+        as="h2"
+        title={t("head.title")}
+        description={t("head.intro")}
+        actions={
+          <PlanForm
+            tripId={tripId}
+            currency={trip.baseCurrency}
+            people={people}
+            destinations={destinationOptions}
+            tripDays={tripDays}
+            flightLookup={flightLookup}
+          />
+        }
       />
 
       {flights.length +
@@ -328,6 +336,8 @@ export default async function SchedulePage({
                 dayActivities.length ===
               0;
 
+            const count =
+              dayFlights.length + dayStays.length + dayItems.length + dayActivities.length;
             const content = (
               <>
                 {empty ? (
@@ -886,7 +896,7 @@ export default async function SchedulePage({
                   .sort((a, b) => a.at - b.at)
                   .map((entry) => entry.node)}
                 <div className={`grid ${detailClass}`}>
-                  <AddPlanButton date={key} className="w-full" />
+                  <AddPlanButton date={key} className="w-full border-dashed bg-transparent text-muted-foreground shadow-none hover:text-foreground" />
                 </div>
               </>
             );
@@ -894,6 +904,8 @@ export default async function SchedulePage({
               key,
               date: key,
               dateLabel: formatDateLong(day, locale),
+              count,
+              countLabel: t("head.plans", { count }),
               condition: weather?.condition ?? null,
               forecast: weather
                 ? `${tLabels.dynamic(`weather.${weather.condition}`, undefined, weather.condition)} · ${Math.round(weather.tempMin)}–${Math.round(weather.tempMax)}°C`

@@ -221,6 +221,14 @@ const schedule: Translation<Messages["schedule"]> = {
     emptyTitle: "Noch keine Unterkünfte",
     emptyBody: "Füge jedes Hotel oder jede Ferienwohnung mit Check-in- und Check-out-Zeit, Adresse und Buchungscode hinzu. Unterkünfte erscheinen im Zeitplan an den Tagen der Ankunft und Abreise.",
   },
+  head: {
+    title: "Plan",
+    intro: "Jeder Reisetag mit Flügen, Unterkünften und Plänen in der richtigen Reihenfolge.",
+    plans: {
+      one: "{count} Plan",
+      other: "{count} Pläne",
+    },
+  },
 };
 
 export default schedule;

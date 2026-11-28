@@ -221,6 +221,14 @@ const schedule: Translation<Messages["schedule"]> = {
     emptyTitle: "Aucun hébergement pour l'instant",
     emptyBody: "Ajoutez chaque hôtel ou location avec les heures d'arrivée et de départ, l'adresse et le numéro de confirmation. Les hébergements apparaissent dans le programme les jours d'arrivée et de départ.",
   },
+  head: {
+    title: "Programme",
+    intro: "Chaque jour du voyage, avec les vols, les hébergements et les activités dans l'ordre.",
+    plans: {
+      one: "{count} activité",
+      other: "{count} activités",
+    },
+  },
 };
 
 export default schedule;

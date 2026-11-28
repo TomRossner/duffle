@@ -22,6 +22,9 @@ export type ScheduleDay = {
   key: string;
   date: string;
   dateLabel: string;
+  /** How many plans the day has, for the dots in the phone calendar. */
+  count: number;
+  countLabel: string;
   condition: string | null;
   forecast: string | null;
   /** The day's plans. The same nodes fill a calendar cell and the list, which style them by layout. */
@@ -249,13 +252,13 @@ function CalendarMonth({
 
   return (
     <section className="grid gap-3" aria-label={monthHeading(days, locale)}>
-      <h2 className="sticky top-0 z-10 -mx-1 bg-background/95 px-1 py-1 text-base font-semibold backdrop-blur-sm">
+      <h2 className="font-heading text-lg font-semibold tracking-tight">
         {monthHeading(days, locale)}
       </h2>
-      <div className="overflow-x-auto p-1">
-        <div className="grid min-w-[52rem] grid-cols-7 gap-2">
+      <div className="rounded-3xl bg-card p-2 shadow-soft ring-1 ring-foreground/[0.05] sm:p-3 lg:overflow-x-auto">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2 lg:min-w-[52rem]">
           {weekdayNames(locale).map((label) => (
-            <div key={label} className="px-1 text-xs font-medium text-muted-foreground">
+            <div key={label} className="px-1 py-1 text-center text-xs font-medium text-muted-foreground lg:text-start">
               {label}
             </div>
           ))}
@@ -274,33 +277,38 @@ function CalendarMonth({
                   onOpenDay(day);
                 }}
                 className={cn(
-                  "flex min-h-40 min-w-0 scroll-mt-12 cursor-pointer flex-col gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:border-foreground/25 hover:bg-muted/70",
-                  day.key === today &&
-                    "border-2 border-primary bg-primary/5 shadow-md shadow-primary/10 hover:border-primary hover:bg-primary/10",
-                  selectedKey === day.key && "border-primary bg-muted/60 hover:border-primary",
+                  "flex min-h-14 min-w-0 scroll-mt-24 cursor-pointer flex-col items-center gap-1 rounded-2xl p-1.5 transition-colors hover:bg-secondary lg:min-h-40 lg:items-stretch lg:gap-2 lg:bg-surface lg:p-2",
+                  day.key === today && "bg-secondary ring-2 ring-primary lg:bg-secondary",
+                  selectedKey === day.key && "bg-secondary ring-2 ring-primary/40",
                 )}
               >
-                <header className="flex items-center justify-between gap-1">
+                <header className="flex items-center justify-center gap-1 lg:justify-between">
                   {day.key === today ? (
                     <p className="flex items-center gap-1.5 text-sm font-medium">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
                         {Number(day.date.slice(8, 10))}
                       </span>
-                      <span className="text-xs text-primary">{t("board.today")}</span>
+                      <span className="hidden text-xs text-primary lg:inline">{t("board.today")}</span>
                     </p>
                   ) : (
-                    <p className="text-sm font-medium">{Number(day.date.slice(8, 10))}</p>
+                    <p className="flex size-7 items-center justify-center text-sm font-medium">{Number(day.date.slice(8, 10))}</p>
                   )}
                   {day.condition && day.forecast ? (
-                    <span title={day.forecast}>
+                    <span title={day.forecast} className="hidden lg:inline">
                       <WeatherMark condition={day.condition} className="size-6" />
                     </span>
                   ) : null}
                 </header>
-                <div className="grid min-w-0 gap-1">{day.content}</div>
+                {/* Phones show dots for the day's plans; tapping the day opens them below the month. */}
+                <span className="flex h-1.5 items-center gap-0.5 lg:hidden" aria-label={day.count ? day.countLabel : undefined}>
+                  {Array.from({ length: Math.min(day.count, 3) }, (_, dot) => (
+                    <span key={dot} className="size-1.5 rounded-full bg-primary/70" />
+                  ))}
+                </span>
+                <div className="hidden min-w-0 gap-1 lg:grid">{day.content}</div>
               </section>
             ) : (
-              <div key={`empty-${index}`} className="min-h-40 rounded-xl border border-border bg-muted/40" />
+              <div key={`empty-${index}`} className="min-h-14 lg:min-h-40" aria-hidden />
             ),
           )}
         </div>
@@ -363,7 +371,7 @@ function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: La
   return (
     <div className="grid gap-4">
       <div className="flex justify-end">
-        <div className="inline-flex rounded-lg bg-muted p-[3px]" role="group" aria-label={t("board.layout")}>
+        <div className="inline-flex rounded-full bg-secondary p-1" role="group" aria-label={t("board.layout")}>
           {(
             [
               ["list", List, t("board.list")],
@@ -379,8 +387,8 @@ function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: La
                 setLayout(value);
               }}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm font-medium",
-                layout === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors",
+                layout === value ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="size-3.5" />
@@ -390,10 +398,11 @@ function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: La
         </div>
       </div>
       {layout === "list" ? (
-        <div className="grid gap-4">
+        <div className="grid gap-6">
           {days.map((day) => (
             <DaySection
               key={day.key}
+              date={day.date}
               dateLabel={day.dateLabel}
               condition={day.condition}
               forecast={day.forecast}
@@ -412,6 +421,7 @@ function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: La
             selected && selected.date.startsWith(monthKey) ? (
               <div ref={panelRef} className="scroll-mt-12">
                 <DaySection
+                  date={selected.date}
                   dateLabel={selected.dateLabel}
                   condition={selected.condition}
                   forecast={selected.forecast}

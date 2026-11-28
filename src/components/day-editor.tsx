@@ -4,7 +4,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { CalendarCheck, EllipsisVertical, Pencil, Trash2, X } from "lucide-react";
 import { useCallback, useState } from "react";
-import { useT } from "@/i18n/client";
+import { useLocale, useT } from "@/i18n/client";
+import { dayOfWeek, weekdayNames } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -59,12 +60,15 @@ const menuItemClass =
   "menu-item";
 
 export function DaySection({
+  date,
   dateLabel,
   condition,
   forecast,
   today = false,
   children,
 }: {
+  /** The day as YYYY-MM-DD. */
+  date: string;
   dateLabel: string;
   condition: string | null;
   forecast: string | null;
@@ -72,37 +76,50 @@ export function DaySection({
   children: React.ReactNode;
 }) {
   const t = useT("schedule");
+  const locale = useLocale();
+  const day = new Date(`${date}T00:00:00Z`);
+  const weekday = weekdayNames(locale)[dayOfWeek(day, locale)];
+  const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(day);
   return (
     <section
       data-today={today || undefined}
       aria-current={today ? "date" : undefined}
-      className={cn(
-        "scroll-mt-4 rounded-xl ring-1 ring-foreground/10",
-        today && "bg-primary/[0.03] shadow-md shadow-primary/10 ring-2 ring-primary",
-      )}
+      aria-label={dateLabel}
+      className="grid scroll-mt-28 grid-cols-[3.25rem_minmax(0,1fr)] gap-3 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-4"
     >
-      <header
+      {/* The date tile stays in view while the day's plans scroll past. */}
+      <div
+        aria-hidden
         className={cn(
-          "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3",
-          today && "rounded-t-xl border-primary/20 bg-primary/10",
+          "sticky top-20 grid justify-items-center self-start rounded-2xl py-2 leading-none sm:top-36 lg:top-20",
+          today ? "bg-primary text-primary-foreground shadow-lift" : "bg-card shadow-soft ring-1 ring-foreground/[0.05]",
         )}
       >
-        <h2 className={cn("flex items-center gap-2 font-medium", today && "font-semibold text-primary")}>
-          {today ? <CalendarCheck className="size-4 shrink-0" aria-hidden /> : null}
-          {dateLabel}
-          {today ? (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">{t("board.today")}</span>
+        <span className={cn("text-[0.6875rem] font-medium uppercase", today ? "opacity-85" : "text-muted-foreground")}>{weekday}</span>
+        <span className="py-1 font-heading text-2xl font-semibold tabular-nums sm:text-[1.75rem]">{Number(date.slice(8, 10))}</span>
+        <span className={cn("text-[0.6875rem] font-medium", today ? "opacity-85" : "text-muted-foreground")}>{month}</span>
+      </div>
+      <div className="grid min-w-0 content-start gap-2.5">
+        <header className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <h2 className={cn("flex items-center gap-2 font-heading font-semibold", today && "text-primary")}>
+            {dateLabel}
+            {today ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                <CalendarCheck className="size-3" aria-hidden />
+                {t("board.today")}
+              </span>
+            ) : null}
+          </h2>
+          {condition && forecast ? (
+            <p className="flex items-center gap-1.5 rounded-full bg-card py-0.5 ps-0.5 pe-3 text-xs text-muted-foreground shadow-soft ring-1 ring-foreground/[0.05]">
+              <WeatherMark condition={condition} className="size-6" />
+              {forecast}
+            </p>
           ) : null}
-        </h2>
-        {condition && forecast ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <WeatherMark condition={condition} />
-            {forecast}
-          </p>
-        ) : null}
-      </header>
-      {/* Extra top room on today, for the "Now" and "Up next" labels that sit on a card's top edge. */}
-      <div className={cn("grid gap-2 px-4 py-3", today && "pt-4")}>{children}</div>
+        </header>
+        {/* Extra top room on today, for the "Now" and "Up next" labels that sit on a card's top edge. */}
+        <div className={cn("grid gap-2", today && "pt-1.5")}>{children}</div>
+      </div>
     </section>
   );
 }
