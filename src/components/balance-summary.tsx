@@ -75,6 +75,9 @@ export async function BalanceSummary({
             const who = person(row.userId);
             const owed = row.net > 0.009;
             const owes = row.net < -0.009;
+            // "You get back", "Sam gets back": the viewer's own row takes the second-person verb.
+            const self = row.userId === viewerId;
+            const verb = owed ? (self ? "balance.youGetBack" : "balance.getsBack") : self ? "balance.youOwe" : "balance.owes";
             return (
               <li
                 key={row.userId}
@@ -89,7 +92,7 @@ export async function BalanceSummary({
                       owed ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400",
                     )}
                   >
-                    {t.rich(owed ? "balance.getsBack" : "balance.owes", {
+                    {t.rich(verb, {
                       amount: <Money amount={Math.abs(row.net)} currency={currency} />,
                     })}
                   </span>

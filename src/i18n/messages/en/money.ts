@@ -60,6 +60,9 @@ const money = {
     standings: "Where everyone stands",
     getsBack: "gets back {amount}",
     owes: "owes {amount}",
+    /** The same, for the person viewing ("You get back"). */
+    youGetBack: "get back {amount}",
+    youOwe: "owe {amount}",
     settled: "settled",
     you: "you",
   },

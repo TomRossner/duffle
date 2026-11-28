@@ -64,6 +64,9 @@ const money: Translation<Messages["money"]> = {
     standings: "איפה כל אחד עומד",
     getsBack: "מקבל/ת {amount}",
     owes: "חייב/ת {amount}",
+    /** The same, for the person viewing ("You get back"). */
+    youGetBack: "מקבל/ת {amount}",
+    youOwe: "חייב/ת {amount}",
     settled: "מאוזן/ת",
     you: "אליך",
   },
