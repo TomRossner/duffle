@@ -97,7 +97,7 @@ export function DestinationCard({
       onClick={show}
       style={{ "--i": index } as React.CSSProperties}
       className={cn(
-        "stagger grid animate-fade-up scroll-mt-24 gap-4 rounded-3xl bg-card p-4 shadow-soft sm:p-5 ring-1 ring-foreground/[0.05] transition-shadow duration-300",
+        "stagger grid min-w-0 grid-cols-[minmax(0,1fr)] animate-fade-up scroll-mt-24 gap-4 rounded-3xl bg-card p-4 shadow-soft sm:p-5 ring-1 ring-foreground/[0.05] transition-shadow duration-300",
         active && "ring-2 ring-cta shadow-lift",
       )}
     >

@@ -90,7 +90,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
       : [];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         as="h2"
         title={t("head.title")}
@@ -113,7 +113,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
         }
       />
       {/* Wide screens: the stops on the left, the map held in view beside them. */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-start">
         <div className="xl:sticky xl:top-24 xl:order-2">
           <MapView
             apiKey={process.env.GOOGLE_MAPS_API_KEY ?? ""}
@@ -122,7 +122,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
             className="h-72 sm:h-96 xl:h-[calc(100dvh-8rem)]"
           />
         </div>
-      <section className="grid gap-4 xl:order-1">
+      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:order-1">
         <SectionHeading title={t("page.heading")} description={t("page.sub")} />
         {destinations.length === 0 ? (
           <EmptyState icon={MapPin} title={t("page.emptyTitle")}>
