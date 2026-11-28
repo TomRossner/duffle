@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
+import { SheetDrag } from "@/components/sheet-drag";
 import { dirOf } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider locale={locale}>
           {children}
           <CookieNotice />
+          <SheetDrag />
         </I18nProvider>
       </body>
     </html>
