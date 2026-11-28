@@ -62,7 +62,7 @@ export function WeatherDayDialog({
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<DayDetail | null | undefined>(undefined);
-  const [loading, startLoading] = useTransition();
+  const [, startLoading] = useTransition();
   const hoursRef = useRef<HTMLOListElement>(null);
 
   const look = weatherLook(summary.condition);
@@ -84,8 +84,13 @@ export function WeatherDayDialog({
   // Start the hour strip in the morning.
   useEffect(() => {
     if (!detail || !hoursRef.current) return;
-    const first = hoursRef.current.children[FIRST_SHOWN_HOUR] as HTMLElement | undefined;
-    if (first) hoursRef.current.scrollLeft = first.offsetLeft - hoursRef.current.offsetLeft - 4;
+    const strip = hoursRef.current;
+    const first = strip.children[FIRST_SHOWN_HOUR] as HTMLElement | undefined;
+    if (!first) return;
+    // Measured within the strip, so the dialog's opening animation doesn't skew it.
+    const start = strip.children[0] as HTMLElement;
+    const offset = Math.abs(first.offsetLeft - start.offsetLeft);
+    strip.scrollLeft = getComputedStyle(strip).direction === "rtl" ? -offset : offset;
   }, [detail]);
 
   const direction =
@@ -128,7 +133,8 @@ export function WeatherDayDialog({
                 </Dialog.Close>
               </div>
 
-              <div className="grid gap-5">
+              {/* One shrinkable column, so the hour strip scrolls inside the dialog instead of stretching it. */}
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
                 {/* The day at a glance, from the saved forecast, so it shows straight away. */}
                 <section className={cn("flex items-center gap-4 rounded-3xl p-4", look.panel)}>
                   <Icon className="size-12 shrink-0" aria-hidden />
@@ -146,7 +152,7 @@ export function WeatherDayDialog({
                   </div>
                 </section>
 
-                {detail === undefined || loading ? (
+                {detail === undefined ? (
                   <div className="grid gap-3" aria-busy>
                     <p className="text-sm text-muted-foreground">{t("detail.loading")}</p>
                     <div className="h-24 animate-pulse rounded-2xl bg-muted" />
@@ -159,11 +165,11 @@ export function WeatherDayDialog({
                   <p className="rounded-2xl bg-surface px-4 py-3 text-sm text-muted-foreground">{t("detail.failed")}</p>
                 ) : (
                   <>
-                    <section className="grid gap-2">
+                    <section className="grid min-w-0 gap-2">
                       <h3 className="text-sm font-semibold">{t("detail.hourly")}</h3>
                       <ol
                         ref={hoursRef}
-                        className="scrollbar-none relative -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1"
+                        className="hour-strip relative -mx-1 flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain px-1 pb-2"
                       >
                         {detail.hours.map((hour) => {
                           const hourLook = weatherLook(hour.condition);
@@ -203,7 +209,7 @@ export function WeatherDayDialog({
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {[
-                            detail.rainChance != null ? t("detail.rainChance", { chance: detail.rainChance }) : null,
+                            detail.rainChance ? t("detail.rainChance", { chance: detail.rainChance }) : null,
                             detail.rainHours ? t("detail.rainHours", { count: Math.round(detail.rainHours) }) : null,
                           ]
                             .filter(Boolean)

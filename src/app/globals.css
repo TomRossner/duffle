@@ -924,3 +924,16 @@
     transition: none;
   }
 }
+
+/* The weather day's hour strip: swipe on touch screens, a thin scrollbar where there's a mouse. */
+.hour-strip {
+  scrollbar-width: none;
+  /* Faded edges hint that more hours sit either side. */
+  mask-image: linear-gradient(to right, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent);
+}
+@media (pointer: fine) {
+  .hour-strip {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent) transparent;
+  }
+}
