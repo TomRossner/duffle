@@ -894,16 +894,20 @@
   box-shadow: 0 0 0 3px var(--card), 0 6px 16px -4px var(--shadow-color-2, rgb(0 0 0 / 0.3));
   cursor: pointer;
   transition: transform 200ms ease, background-color 200ms ease;
-  transform-origin: 50% 100%;
+  /* The map anchors the circle's bottom on the place; lift it so the tail's tip lands there instead. */
+  translate: 0 -9px;
+  transform-origin: 50% calc(100% + 9px);
 }
+/* The tail: a triangle hanging below the white ring, in the ring's colour so they read as one shape. */
 .map-pin::after {
   content: "";
   position: absolute;
-  bottom: -7px;
+  top: calc(100% + 1px);
   left: 50%;
   translate: -50% 0;
-  border: 5px solid transparent;
-  border-top: 6px solid var(--card);
+  border-inline: 6px solid transparent;
+  border-top: 8px solid var(--card);
+  border-bottom: 0;
 }
 .map-pin:hover,
 .map-pin[data-active] {
