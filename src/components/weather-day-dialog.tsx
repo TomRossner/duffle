@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowUp, CloudRain, Droplet, Moon, Sun, Sunrise, Sunset, Wind, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
+import { WeatherArt } from "@/components/weather-art";
 import { weatherLook } from "@/components/weather-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
@@ -133,7 +134,6 @@ export function WeatherDayDialog({
   const [drag] = useState(dragToScroll);
 
   const look = weatherLook(summary.condition);
-  const Icon = look.icon;
   const condition = tLabels.dynamic(`weather.${summary.condition}`, undefined, summary.condition);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   // Open-Meteo gives local times at the place ("2026-11-28T07:00"); show them as they are.
@@ -164,7 +164,7 @@ export function WeatherDayDialog({
       <button
         type="button"
         className={cn(
-          "w-full cursor-pointer text-start transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-soft focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          "group w-full cursor-pointer text-start transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-soft focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
           className,
         )}
         aria-label={t("detail.open", { date: dateLabel })}
@@ -201,7 +201,7 @@ export function WeatherDayDialog({
               <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
                 {/* The day at a glance, from the saved forecast, so it shows straight away. */}
                 <section className={cn("flex items-center gap-4 rounded-3xl p-4", look.panel)}>
-                  <Icon className="size-12 shrink-0" aria-hidden />
+                  <WeatherArt condition={summary.condition} className="size-16" />
                   <div className="min-w-0">
                     <p className="flex items-baseline gap-2 tabular-nums">
                       <span className="font-heading text-4xl font-semibold">{degrees(summary.tempMax)}</span>

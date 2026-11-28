@@ -947,3 +947,176 @@
     user-select: none;
   }
 }
+
+/* Animated weather scenes (weather-art.tsx). */
+.wx-art {
+  --wx-sun: var(--color-amber-400);
+  --wx-glow: var(--color-amber-300);
+  --wx-cloud-fill: white;
+  --wx-cloud-edge: color-mix(in oklch, var(--color-slate-500) 60%, transparent);
+  --wx-cloud-back: var(--color-slate-300);
+  --wx-cloud-storm: var(--color-slate-400);
+  --wx-rain: var(--color-sky-500);
+  --wx-snow: white;
+  --wx-snow-edge: var(--color-cyan-400);
+  --wx-bolt: var(--color-yellow-400);
+  --wx-fog: var(--color-slate-400);
+  overflow: visible;
+}
+@media (prefers-color-scheme: dark) {
+  .wx-art {
+    --wx-glow: var(--color-amber-500);
+    --wx-cloud-fill: var(--color-slate-200);
+    --wx-cloud-edge: transparent;
+    --wx-cloud-back: var(--color-slate-500);
+    --wx-cloud-storm: var(--color-slate-500);
+    --wx-rain: var(--color-sky-300);
+    --wx-snow-edge: var(--color-cyan-300);
+    --wx-fog: var(--color-slate-400);
+  }
+}
+.wx-art * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wx-sun {
+  fill: var(--wx-sun);
+}
+.wx-glow {
+  fill: var(--wx-glow);
+  opacity: 0.3;
+}
+.wx-rays {
+  stroke: var(--wx-sun);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.wx-cloud {
+  fill: var(--wx-cloud-fill);
+  stroke: var(--wx-cloud-edge);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.wx-cloud-back {
+  fill: var(--wx-cloud-back);
+  stroke: none;
+}
+.wx-cloud-storm {
+  fill: var(--wx-cloud-storm);
+  stroke: none;
+}
+.wx-drop {
+  stroke: var(--wx-rain);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.wx-flake {
+  fill: var(--wx-snow);
+  stroke: var(--wx-snow-edge);
+  stroke-width: 1;
+}
+.wx-bolt {
+  fill: var(--wx-bolt);
+}
+.wx-fog line {
+  stroke: var(--wx-fog);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+@keyframes wx-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes wx-glow {
+  50% {
+    opacity: 0.5;
+    scale: 1.08;
+  }
+}
+@keyframes wx-drift {
+  50% {
+    translate: 2.5px 0;
+  }
+}
+@keyframes wx-fall {
+  0% {
+    translate: 0 -5px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    translate: -1.5px 7px;
+    opacity: 0;
+  }
+}
+@keyframes wx-flake {
+  0% {
+    translate: 0 -5px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    translate: 1.8px 1px;
+  }
+  100% {
+    translate: -1px 8px;
+    opacity: 0;
+  }
+}
+@keyframes wx-flash {
+  0%,
+  70%,
+  100% {
+    opacity: 0.35;
+  }
+  74%,
+  82% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.55;
+  }
+}
+@keyframes wx-fog {
+  50% {
+    translate: 3px 0;
+  }
+}
+/* Scenes move when always animated, or while their tile is hovered or focused; otherwise they show in full, still. */
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-glow {
+  animation: wx-glow 4s ease-in-out infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-rays {
+  animation: wx-spin 24s linear infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-drift-a {
+  animation: wx-drift 7s ease-in-out infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-drift-b {
+  animation: wx-drift 9s ease-in-out -3s infinite reverse;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-drop {
+  animation: wx-fall 1.35s linear infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-flake {
+  animation: wx-flake 2.4s linear infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-bolt {
+  animation: wx-flash 3.2s ease-in-out infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-fog-a {
+  animation: wx-fog 5s ease-in-out infinite;
+}
+:is(.wx-art[data-animate="always"], .group:hover .wx-art, .group:focus-visible .wx-art) .wx-fog-b {
+  animation: wx-fog 5s ease-in-out -2.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-art * {
+    animation: none !important;
+  }
+}

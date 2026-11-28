@@ -3,6 +3,7 @@ import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, Ther
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RefreshWeather } from "@/components/refresh-weather";
+import { WeatherArt } from "@/components/weather-art";
 import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Button } from "@/components/ui/button";
@@ -85,8 +86,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
         const warmestId = tagged ? days.find((day) => day.tempMax === high)?.id : undefined;
         const coldestId = tagged ? days.find((day) => day.tempMin === low && day.id !== warmestId)?.id : undefined;
         const wetDays = days.filter((day) => day.precipitation >= WET_DAY_MM).length;
-        const look = weatherLook(mostCommon(days.map((day) => day.condition)));
-        const StopIcon = look.icon;
+        const usual = mostCommon(days.map((day) => day.condition));
         return (
           <section
             key={destination.id}
@@ -95,8 +95,8 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
           >
             <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", look.panel)}>
-                  <StopIcon className="size-5" aria-hidden />
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", weatherLook(usual).panel)}>
+                  <WeatherArt condition={usual} animate="hover" className="size-8" />
                 </span>
                 <div className="min-w-0">
                   <h3 className="font-heading text-lg font-semibold tracking-tight break-words">{destination.name}</h3>
@@ -121,7 +121,6 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
             <ol className="scrollbar-none relative -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] sm:overflow-visible sm:px-0 sm:[mask-image:none]">
               {days.map((day) => {
                 const dayLook = weatherLook(day.condition);
-                const Icon = dayLook.icon;
                 const condition = tLabels.dynamic(`weather.${day.condition}`, undefined, day.condition);
                 return (
                   <li key={day.id} className="flex w-32 shrink-0 snap-start sm:w-auto">
@@ -148,7 +147,8 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                         <span dir="ltr" className="font-heading text-xl font-semibold">{Math.round(day.tempMax)}°</span>
                         <span dir="ltr" className="text-sm opacity-70">{Math.round(day.tempMin)}°</span>
                       </p>
-                      <Icon className="size-6 shrink-0" aria-hidden />
+                      {/* Still until the day is hovered or focused, so a long stay doesn't move all at once. */}
+                      <WeatherArt condition={day.condition} animate="hover" className="-my-1 size-9" />
                     </div>
                     <span className="sr-only">{condition}</span>
                     {day.id === warmestId || day.id === coldestId ? (
