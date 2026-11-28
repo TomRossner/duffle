@@ -97,7 +97,7 @@ export function DestinationCard({
       onClick={show}
       style={{ "--i": index } as React.CSSProperties}
       className={cn(
-        "stagger grid animate-fade-up scroll-mt-24 gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] transition-shadow duration-300",
+        "stagger grid animate-fade-up scroll-mt-24 gap-4 rounded-3xl bg-card p-4 shadow-soft sm:p-5 ring-1 ring-foreground/[0.05] transition-shadow duration-300",
         active && "ring-2 ring-cta shadow-lift",
       )}
     >
@@ -116,16 +116,17 @@ export function DestinationCard({
           {destination.address && destination.address !== destination.name ? (
             <p className="truncate text-sm text-muted-foreground">{destination.address}</p>
           ) : null}
-          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
-            <CalendarDays className="size-3.5" aria-hidden />
-            {dates}
-          </p>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <DirectionsButton places={[{ place: destinationPlace(destination) }]} />
           <DestinationMenu name={destination.name} onEdit={() => setEditing(true)} remove={remove} onError={setError} />
         </div>
       </header>
+      {/* Below the header row, so it has the card's full width and stays on one line. */}
+      <p className="-mt-2 ms-12 inline-flex w-fit items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground">
+        <CalendarDays className="size-3.5" aria-hidden />
+        {dates}
+      </p>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {note ? <p className="text-sm text-pretty text-muted-foreground">{note}</p> : null}
       {children}

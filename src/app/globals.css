@@ -883,8 +883,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 2rem;
+  min-width: 2rem;
   height: 2rem;
+  padding: 0 0.5rem;
+  white-space: nowrap;
   border-radius: 9999px;
   background: var(--primary);
   color: var(--primary-foreground);

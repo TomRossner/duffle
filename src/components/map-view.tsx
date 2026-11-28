@@ -127,7 +127,9 @@ export function MapView({
   const mapRef = useRef<InstanceType<MapsLibrary["Map"]> | null>(null);
   const [pins] = useState(() => new Map<string, { element: HTMLElement; position: { lat: number; lng: number } }>());
   const highlight = (id: string) => {
-    for (const [pinId, pin] of pins) pin.element.toggleAttribute("data-active", pinId === id);
+    // Stops at the same spot share one pin element, so pick it first, then light up only that one.
+    const active = pins.get(id)?.element;
+    for (const pin of pins.values()) pin.element.toggleAttribute("data-active", pin.element === active);
   };
 
   // A destination hovered in the list lights up its pin; tapping or focusing it also brings the pin into view.
@@ -180,29 +182,42 @@ export function MapView({
           // Light or dark tiles to match the device.
           colorScheme: "FOLLOW_SYSTEM",
           disableDefaultUI: true,
-          zoomControl: true,
+          // Phones zoom with a pinch, so the buttons would only cover the small map there.
+          zoomControl: !window.matchMedia("(max-width: 639px)").matches,
           fullscreenControl: true,
         });
       } catch {
         if (!cancelled) setFailed(true);
         return;
       }
-      // Numbered pins, matching the numbers on the destination cards.
+      // Numbered pins, matching the numbers on the destination cards. Stops at the same spot (like flying in
+      // and out of one airport) share a pin, "1 · 3", so neither hides the other.
       pins.clear();
+      const groups = new Map<string, { position: { lat: number; lng: number }; stops: { id: string; number: number; label: string }[] }>();
       markers.forEach((marker, index) => {
-        const position = { lat: marker.lat, lng: marker.lng };
+        const key = `${marker.lat.toFixed(3)},${marker.lng.toFixed(3)}`;
+        const group = groups.get(key) ?? { position: { lat: marker.lat, lng: marker.lng }, stops: [] };
+        group.stops.push({ id: marker.id, number: index + 1, label: marker.label });
+        groups.set(key, group);
+      });
+      for (const { position, stops } of groups.values()) {
         const pin = document.createElement("button");
         pin.type = "button";
         pin.className = "map-pin";
-        pin.textContent = String(index + 1);
-        pin.setAttribute("aria-label", t("head.pin", { number: index + 1, name: marker.label }));
+        pin.textContent = stops.map((stop) => stop.number).join(" · ");
+        pin.setAttribute(
+          "aria-label",
+          stops.map((stop) => t("head.pin", { number: stop.number, name: stop.label })).join(", "),
+        );
         pin.addEventListener("click", () => {
-          highlight(marker.id);
-          focusPin(marker.id, "map");
+          highlight(stops[0].id);
+          focusPin(stops[0].id, "map");
         });
-        pins.set(marker.id, { element: pin, position });
-        if (MarkerCtor) new MarkerCtor({ position, map, title: marker.label, content: pin, gmpClickable: true });
-      });
+        for (const stop of stops) pins.set(stop.id, { element: pin, position });
+        if (MarkerCtor) {
+          new MarkerCtor({ position, map, title: stops.map((stop) => stop.label).join(", "), content: pin, gmpClickable: true });
+        }
+      }
       mapRef.current = map;
       if (markers.length > 1 && BoundsCtor) {
         const bounds = new BoundsCtor();
