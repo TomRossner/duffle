@@ -223,6 +223,11 @@ const trips: Translation<Messages["trips"]> = {
     dangerZone: "Diese Reise löschen",
     dangerHint: "Damit wird die Reise mit allem Inhalt für alle Reisenden entfernt.",
   },
+  homeWeather: {
+    later: "Vorhersagen reichen etwa zwei Wochen voraus, das Wetter dieser Reise erscheint also näher am Termin.",
+    notLoaded: "Noch keine Vorhersage. <link>Auf der Wetterseite laden</link>.",
+    past: "Für diese Reise wurde keine Vorhersage gespeichert.",
+  },
 };
 
 export default trips;

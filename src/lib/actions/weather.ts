@@ -5,11 +5,10 @@ import { getT } from "@/i18n/server";
 import { parseDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-import { fetchDailyForecast, fetchDayDetail, type DayDetail } from "@/lib/weather";
+import { FORECAST_DAYS_AHEAD, fetchDailyForecast, fetchDayDetail, type DayDetail } from "@/lib/weather";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 /** How far ahead the forecast service has days. */
-const FORECAST_DAYS_AHEAD = 15;
 
 export async function refreshWeather(tripId: string): Promise<{ error?: string; notice?: string; ok?: boolean; saved?: number }> {
   await requireTrip(tripId);

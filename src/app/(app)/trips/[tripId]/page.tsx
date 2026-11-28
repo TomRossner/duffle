@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { PLAN_COLORS } from "@/lib/constants";
+import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
 import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDateRange, formatDateShort, formatTime } from "@/lib/dates";
 import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
@@ -180,6 +181,15 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
 
   // One forecast per day: the first destination listed for that date.
   const forecast = [...new Map(weather.map((day) => [dateKey(day.date), day])).values()].slice(0, 7);
+  // With stops but no forecast: too far ahead, already over, or simply not loaded yet.
+  const weatherGap =
+    destinations.length === 0
+      ? "none"
+      : destinations.every((destination) => destination.endDate < today)
+        ? "past"
+        : (destinations[0].startDate.getTime() - today.getTime()) / DAY_MS > FORECAST_DAYS_AHEAD
+          ? "later"
+          : "notLoaded";
 
   const items = bags.flatMap((bag) => bag.items);
   const packed = items.filter((item) => item.packed).length;
@@ -292,13 +302,23 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       >
         {forecast.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {t.rich("overview.noDestinations", {
-              link: (chunks) => (
-                <Link href={`${base}/map`} className="font-medium text-primary underline-offset-4 hover:underline">
-                  {chunks}
-                </Link>
-              ),
-            })}
+            {weatherGap === "none"
+              ? t.rich("overview.noDestinations", {
+                  link: (chunks) => (
+                    <Link href={`${base}/map`} className="font-medium text-primary underline-offset-4 hover:underline">
+                      {chunks}
+                    </Link>
+                  ),
+                })
+              : weatherGap === "notLoaded"
+                ? t.rich("homeWeather.notLoaded", {
+                    link: (chunks) => (
+                      <Link href={`${base}/weather`} className="font-medium text-primary underline-offset-4 hover:underline">
+                        {chunks}
+                      </Link>
+                    ),
+                  })
+                : t(`homeWeather.${weatherGap}`)}
           </p>
         ) : (
           <ol className="scrollbar-none relative -mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0 sm:[mask-image:none]">

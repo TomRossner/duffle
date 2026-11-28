@@ -226,6 +226,11 @@ const trips: Translation<Messages["trips"]> = {
     dangerZone: "מחיקת הטיול",
     dangerHint: "הטיול וכל התוכן שבו יימחקו עבור כל המטיילים.",
   },
+  homeWeather: {
+    later: "התחזית מגיעה עד כשבועיים קדימה, כך שמזג האוויר של הטיול יופיע קרוב יותר לתאריכים.",
+    notLoaded: "עדיין אין תחזית. <link>טענו אותה בעמוד מזג האוויר</link>.",
+    past: "לא נשמרה תחזית לטיול הזה.",
+  },
 };
 
 export default trips;

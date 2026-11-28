@@ -220,6 +220,11 @@ const trips = {
     dangerZone: "Delete this trip",
     dangerHint: "This removes the trip and everything in it for every traveler.",
   },
+  homeWeather: {
+    later: "Forecasts reach about two weeks ahead, so this trip's weather shows up closer to the dates.",
+    notLoaded: "No forecast yet. <link>Load it on the weather page</link>.",
+    past: "No forecast was saved for this trip.",
+  },
 };
 
 export default trips;

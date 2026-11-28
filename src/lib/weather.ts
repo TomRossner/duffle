@@ -1,5 +1,8 @@
 import { formatDate } from "@/lib/dates";
 
+/** Forecasts only reach about this many days ahead; a trip starting later has nothing to load yet. */
+export const FORECAST_DAYS_AHEAD = 15;
+
 export type DailyForecast = {
   date: string;
   tempMin: number;
