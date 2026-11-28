@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { CheckList, Field, FieldGroup } from "@/components/fields";
+import { PlanPlaceFields, type PlaceValue } from "@/components/place-field";
 import { KindTags } from "@/components/plan-form";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { WeatherMark } from "@/components/weather-mark";
@@ -29,7 +30,10 @@ export type DayPlan = {
   allDay: boolean;
   /** Other days of its series (YYYY-MM-DD). */
   seriesDays: string[];
-  placeName: string;
+  /** Where it happens, or where a transfer leaves from. */
+  from: PlaceValue;
+  /** Where a transfer goes. */
+  to: PlaceValue;
   notes: string;
 };
 
@@ -284,9 +288,7 @@ function PlanFields({
         required
         editing
       />
-      <Field label={t("form.place")}>
-        <Input name="placeName" defaultValue={defaults.placeName} />
-      </Field>
+      <PlanPlaceFields kind={kind} from={defaults.from} to={defaults.to} />
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={defaults.notes} />
       </Field>

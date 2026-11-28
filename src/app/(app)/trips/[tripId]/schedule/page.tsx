@@ -231,9 +231,10 @@ export default async function SchedulePage({
   const cardActions = (
     places: { label?: string; place: PlaceTarget }[],
     menu: React.ReactNode,
+    route?: { from: PlaceTarget; to: PlaceTarget } | null,
   ) => (
     <div className="flex shrink-0 items-center gap-0.5">
-      <DirectionsButton places={places} className={detailClass} />
+      <DirectionsButton places={places} route={route} className={detailClass} />
       {menu}
     </div>
   );
@@ -735,7 +736,7 @@ export default async function SchedulePage({
                                 ),
                                 cost: costOf(activity.expense),
                                 notes: activity.notes,
-                                place: activity.target,
+                                places: activity.target ? [{ place: activity.target }] : [],
                               }}
                             />
                           }
@@ -768,20 +769,50 @@ export default async function SchedulePage({
                               item.seriesId,
                               item.startAt,
                             ),
-                            placeName: item.placeName ?? "",
+                            from: {
+                              name: item.placeName ?? "",
+                              placeId: item.placeId ?? "",
+                              lat: item.lat,
+                              lng: item.lng,
+                            },
+                            to: {
+                              name: item.toPlaceName ?? "",
+                              placeId: item.toPlaceId ?? "",
+                              lat: item.toLat,
+                              lng: item.toLng,
+                            },
                             notes: item.notes ?? "",
                           }}
                         />
                       </ScheduleItemMenu>
                     );
-                    const itemPlace =
+                    const fromPlace =
                       item.placeName || (item.lat != null && item.lng != null)
                         ? {
                             name: item.placeName || item.title,
+                            placeId: item.placeId,
                             lat: item.lat,
                             lng: item.lng,
                           }
                         : null;
+                    const toPlace = item.toPlaceName
+                      ? {
+                          name: item.toPlaceName,
+                          placeId: item.toPlaceId,
+                          lat: item.toLat,
+                          lng: item.toLng,
+                        }
+                      : null;
+                    const itemPlaces = toPlace
+                      ? [
+                          ...(fromPlace ? [{ label: t("details.from"), place: fromPlace }] : []),
+                          { label: t("details.to"), place: toPlace },
+                        ]
+                      : fromPlace
+                        ? [{ place: fromPlace }]
+                        : [];
+                    const itemRoute = fromPlace && toPlace ? { from: fromPlace, to: toPlace } : null;
+                    const placeLine = [item.placeName, item.toPlaceName].filter(Boolean).join(" → ");
                     const card = (
                       <div className={cardClass}>
                         <div className="min-w-0 flex-1">
@@ -800,18 +831,15 @@ export default async function SchedulePage({
                               {item.title}
                             </span>
                           </p>
-                          {item.placeName ? (
+                          {placeLine ? (
                             <p
                               className={`text-muted-foreground ${detailClass}`}
                             >
-                              {item.placeName}
+                              {placeLine}
                             </p>
                           ) : null}
                         </div>
-                        {cardActions(
-                          itemPlace ? [{ place: itemPlace }] : [],
-                          menu,
-                        )}
+                        {cardActions(itemPlaces, menu, itemRoute)}
                       </div>
                     );
                     return {
@@ -833,6 +861,7 @@ export default async function SchedulePage({
                                 end: item.endAt,
                                 allDay: item.allDay,
                                 placeName: item.placeName,
+                                toPlaceName: item.toPlaceName,
                                 destination: null,
                                 tags: [],
                                 seriesDays: otherSeriesDays(
@@ -841,7 +870,8 @@ export default async function SchedulePage({
                                 ),
                                 cost: null,
                                 notes: item.notes,
-                                place: itemPlace,
+                                places: itemPlaces,
+                                route: itemRoute,
                               }}
                             />
                           }

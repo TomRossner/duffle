@@ -2,9 +2,15 @@
 
 import { useId } from "react";
 import { Menu } from "@base-ui/react/menu";
-import { ChevronDown, Navigation } from "lucide-react";
+import { ChevronDown, Navigation, Route } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { googleMapsDirectionsUrl, googleMapsPlaceUrl, wazeUrl, type PlaceTarget } from "@/lib/place-links";
+import {
+  googleMapsDirectionsUrl,
+  googleMapsPlaceUrl,
+  googleMapsRouteUrl,
+  wazeUrl,
+  type PlaceTarget,
+} from "@/lib/place-links";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +51,19 @@ const linkButtonClass = cn(
 
 const menuItemClass =
   "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm [&_svg]:size-4 sm:[&_svg]:size-3.5 outline-none data-highlighted:bg-accent";
+
+/** A button that opens Google Maps with the driving route between two places. */
+export function RouteLink({ from, to, className }: { from: PlaceTarget; to: PlaceTarget; className?: string }) {
+  const t = useT("schedule");
+  const url = googleMapsRouteUrl(from, to);
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className={cn(linkButtonClass, "w-full sm:w-fit", className)}>
+      <Route className="size-4" />
+      {t("places.routeGoogle")}
+    </a>
+  );
+}
 
 export function PlaceLinks({
   place,
@@ -127,12 +146,16 @@ export function PlaceLinks({
  */
 export function DirectionsButton({
   places,
+  route,
   className,
 }: {
   places: { label?: string; place: PlaceTarget }[];
+  /** A trip from one place to another (a transfer), offered first as a Google Maps route. */
+  route?: { from: PlaceTarget; to: PlaceTarget } | null;
   className?: string;
 }) {
   const t = useT("schedule");
+  const routeUrl = route ? googleMapsRouteUrl(route.from, route.to) : null;
   const options = places
     .map(({ label, place }) => ({
       label,
@@ -157,6 +180,14 @@ export function DirectionsButton({
       <Menu.Portal>
         <Menu.Positioner className="z-[90] outline-none" sideOffset={4} align="end">
           <Menu.Popup className="min-w-56 sm:min-w-48 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none">
+            {routeUrl ? (
+              <div className="mb-1 border-b pb-1">
+                <Menu.LinkItem href={routeUrl} target="_blank" rel="noreferrer" closeOnClick className={menuItemClass}>
+                  <Route className="text-primary" />
+                  {t("places.routeGoogle")}
+                </Menu.LinkItem>
+              </div>
+            ) : null}
             {options.map((option, index) => (
               <div key={index} className={cn(index > 0 && "mt-1 border-t pt-1")}>
                 <p className="truncate px-2 pt-1 pb-1.5 text-xs text-muted-foreground">{option.label ?? option.name}</p>

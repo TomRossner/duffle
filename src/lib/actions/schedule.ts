@@ -397,27 +397,54 @@ export async function deleteStay(tripId: string, stayId: string) {
   return { ok: true };
 }
 
+/**
+ * One place from the plan form: the point picked from place search, or the typed text looked up now.
+ * `{prefix}Name` empty means no place.
+ */
+async function readPlace(formData: FormData, prefix: "place" | "to") {
+  const text = (key: string) => String(formData.get(`${prefix}${key}`) ?? "").trim();
+  const name = text("Name").slice(0, 200) || null;
+  if (!name) return { name: null, placeId: null, lat: null, lng: null };
+  const lat = Number(text("Lat"));
+  const lng = Number(text("Lng"));
+  if (text("Lat") && text("Lng") && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+    return { name, placeId: text("PlaceId").slice(0, 300) || null, lat, lng };
+  }
+  const point = await geocodeAddress(name);
+  return { name, placeId: null, lat: point?.lat ?? null, lng: point?.lng ?? null };
+}
+
+/** The plan's place columns: From and To for a transfer, only the first place for any other kind. */
+async function readPlanPlaces(formData: FormData, kind: string) {
+  const [from, to] = await Promise.all([
+    readPlace(formData, "place"),
+    kind === "TRANSFER" ? readPlace(formData, "to") : null,
+  ]);
+  return {
+    placeName: from.name,
+    placeId: from.placeId,
+    lat: from.lat,
+    lng: from.lng,
+    toPlaceName: to?.name ?? null,
+    toPlaceId: to?.placeId ?? null,
+    toLat: to?.lat ?? null,
+    toLng: to?.lng ?? null,
+  };
+}
+
 export async function createScheduleItem(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("schedule");
   const { user, trip } = await requireTrip(tripId);
   const title = String(formData.get("title") ?? "").trim();
   const kind = String(formData.get("kind") ?? "OTHER");
   const notes = String(formData.get("notes") ?? "").trim() || null;
-  const placeName = String(formData.get("placeName") ?? "").trim() || null;
 
   if (!title) return { error: t("errors.planName") };
   if (!SCHEDULE_KINDS.includes(kind as (typeof SCHEDULE_KINDS)[number])) return { error: t("errors.chooseKind") };
   const when = readScheduleWhen(formData, trip);
   if ("error" in when) return { error: t(`errors.${when.error}`, { max: when.max ?? 0 }) };
   if ("empty" in when) return { error: t("errors.chooseStart") };
-
-  let lat: number | undefined;
-  let lng: number | undefined;
-  if (placeName) {
-    const point = await geocodeAddress(placeName);
-    lat = point?.lat;
-    lng = point?.lng;
-  }
+  const places = await readPlanPlaces(formData, kind);
 
   const times = [{ startAt: when.startAt, endAt: when.endAt }, ...repeatTimes(when)];
   // Copies share a series id so the edit form can show and manage all their days together.
@@ -432,9 +459,7 @@ export async function createScheduleItem(tripId: string, _: unknown, formData: F
       allDay: when.allDay,
       seriesId,
       notes,
-      placeName,
-      lat,
-      lng,
+      ...places,
     })),
   });
   revalidatePath(`/trips/${tripId}`);
@@ -456,7 +481,6 @@ export async function updateScheduleItem(tripId: string, itemId: string, _: unkn
   const title = String(formData.get("title") ?? "").trim();
   const kind = String(formData.get("kind") ?? "OTHER");
   const notes = String(formData.get("notes") ?? "").trim() || null;
-  const placeName = String(formData.get("placeName") ?? "").trim() || null;
 
   if (!title) return { error: t("errors.planName") };
   if (!SCHEDULE_KINDS.includes(kind as (typeof SCHEDULE_KINDS)[number])) return { error: t("errors.chooseKind") };
@@ -464,18 +488,8 @@ export async function updateScheduleItem(tripId: string, itemId: string, _: unkn
   if ("error" in when) return { error: t(`errors.${when.error}`, { max: when.max ?? 0 }) };
   if ("empty" in when) return { error: t("errors.chooseStart") };
   const { allDay } = when;
-
-  let lat: number | null = item.lat;
-  let lng: number | null = item.lng;
-  if (placeName && placeName !== item.placeName) {
-    const point = await geocodeAddress(placeName);
-    lat = point?.lat ?? null;
-    lng = point?.lng ?? null;
-  }
-  if (!placeName) {
-    lat = null;
-    lng = null;
-  }
+  // The form sends back each saved point with its place, so only new or retyped places are looked up.
+  const places = await readPlanPlaces(formData, kind);
 
   // The form's days describe the whole series, so edits apply to every day of it.
   const members = item.seriesId
@@ -483,7 +497,7 @@ export async function updateScheduleItem(tripId: string, itemId: string, _: unkn
     : [item];
   const plan = planSeries(when, item.id, members);
   const seriesId = item.seriesId ?? (plan.create.length > 0 ? randomUUID() : null);
-  const shared = { title, kind, allDay, notes, placeName, lat, lng, seriesId };
+  const shared = { title, kind, allDay, notes, ...places, seriesId };
 
   await prisma.$transaction([
     ...plan.update.map(({ id, startAt, endAt }) =>

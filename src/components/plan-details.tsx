@@ -3,6 +3,7 @@
 import {
   CalendarClock,
   Clock,
+  Flag,
   MapPin,
   Moon,
   Navigation,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { KindIcon } from "@/components/kind-icon";
-import { PlaceLinks } from "@/components/place-links";
+import { PlaceLinks, RouteLink } from "@/components/place-links";
 import { PLAN_COLORS, planIconColor, type PLAN_KINDS } from "@/lib/constants";
 import { dateKey, formatDateLong, formatDateShort, formatTime } from "@/lib/dates";
 import { formatMinutes } from "@/lib/flight-lookup";
@@ -91,13 +92,23 @@ export function NotesRow({ notes }: { notes: string | null }) {
   );
 }
 
-export function DirectionsSection({ title, places }: { title?: string; places: { label?: string; place: PlaceTarget }[] }) {
+export function DirectionsSection({
+  title,
+  places,
+  route,
+}: {
+  title?: string;
+  places: { label?: string; place: PlaceTarget }[];
+  /** A trip from one place to another, offered as a Google Maps route above the places. */
+  route?: { from: PlaceTarget; to: PlaceTarget } | null;
+}) {
   const t = useT("schedule");
   if (places.length === 0) return null;
   return (
     <section className="grid gap-3">
       <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{title ?? t("details.gettingThere")}</h3>
       <div className="grid gap-2">
+        {route ? <RouteLink from={route.from} to={route.to} /> : null}
         {places.map(({ label, place }, index) => (
           <PlaceLinks key={index} label={label} place={place} />
         ))}
@@ -252,8 +263,10 @@ export type PlanDetailsData = {
   start: Date;
   end: Date | null;
   allDay: boolean;
-  /** Where it happens, as typed in the plan. */
+  /** Where it happens, or where a transfer leaves from, as named in the plan. */
   placeName: string | null;
+  /** Where a transfer goes. When set, the first place reads as "From" and this one as "To". */
+  toPlaceName?: string | null;
   /** The trip destination it belongs to (activities). */
   destination: string | null;
   tags: string[];
@@ -261,7 +274,10 @@ export type PlanDetailsData = {
   seriesDays: string[];
   cost: string | null;
   notes: string | null;
-  place: PlaceTarget | null;
+  /** The places to offer maps and directions for. */
+  places: { label?: string; place: PlaceTarget }[];
+  /** A transfer's two ends, offered as a route. */
+  route?: { from: PlaceTarget; to: PlaceTarget } | null;
 };
 
 function seriesText(days: string[], locale: Locale, t: Translator<"schedule">) {
@@ -290,8 +306,13 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
       <WhenPanel start={plan.start} end={plan.end} allDay={plan.allDay} />
       <DetailList>
         {plan.placeName ? (
-          <DetailRow icon={MapPin} label={t("details.place")}>
+          <DetailRow icon={MapPin} label={plan.toPlaceName ? t("details.from") : t("details.place")}>
             {plan.placeName}
+          </DetailRow>
+        ) : null}
+        {plan.toPlaceName ? (
+          <DetailRow icon={Flag} label={t("details.to")}>
+            {plan.toPlaceName}
           </DetailRow>
         ) : null}
         {plan.destination ? (
@@ -310,13 +331,13 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
           </DetailRow>
         ) : null}
         <NotesRow notes={plan.notes} />
-        {!plan.placeName && !plan.destination && plan.seriesDays.length === 0 && !plan.cost && !plan.notes ? (
+        {!plan.placeName && !plan.toPlaceName && !plan.destination && plan.seriesDays.length === 0 && !plan.cost && !plan.notes ? (
           <DetailRow icon={Tag} label={t("details.details")}>
             <span className="text-muted-foreground">{t("details.nothingElse")}</span>
           </DetailRow>
         ) : null}
       </DetailList>
-      {plan.place ? <DirectionsSection places={[{ place: plan.place }]} /> : null}
+      <DirectionsSection places={plan.places} route={plan.route} />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CheckList, CostFields, Field, FieldGroup, Select } from "@/components/fields";
 import { AirlineInput, AirportInput, AirportLabel } from "@/components/flight-autocomplete";
 import { KindIcon } from "@/components/kind-icon";
+import { PlanPlaceFields } from "@/components/place-field";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -233,7 +234,7 @@ export function PlanForm({
         {kind === "STAY" ? (
           <StayFields destinations={destinations} currency={currency} checkIn={preset} checkOut={preset} showCost />
         ) : null}
-        {kind !== "FLIGHT" && kind !== "STAY" ? <ScheduleFields startAt={preset} tripDays={tripDays} /> : null}
+        {kind !== "FLIGHT" && kind !== "STAY" ? <ScheduleFields kind={kind} startAt={preset} tripDays={tripDays} /> : null}
       </ActionForm>
     </FormDialog>
   );
@@ -829,7 +830,7 @@ function StayFields({
   );
 }
 
-function ScheduleFields({ startAt = "", tripDays }: { startAt?: string; tripDays: string[] }) {
+function ScheduleFields({ kind, startAt = "", tripDays }: { kind: string; startAt?: string; tripDays: string[] }) {
   const t = useT("schedule");
   return (
     <>
@@ -837,9 +838,7 @@ function ScheduleFields({ startAt = "", tripDays }: { startAt?: string; tripDays
         <Input name="title" required />
       </Field>
       <ScheduleWhenFields tripDays={tripDays} defaultStart={startAt} required />
-      <Field label={t("form.place")}>
-        <Input name="placeName" />
-      </Field>
+      <PlanPlaceFields kind={kind} />
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} />
       </Field>
