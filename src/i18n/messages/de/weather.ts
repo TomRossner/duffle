@@ -7,7 +7,6 @@ const weather: Translation<Messages["weather"]> = {
   emptyTitle: "Noch keine Vorhersage",
   addDestination: "Reiseziel hinzufügen",
   emptyBody: "Die Vorhersage folgt deinen Reisezielen. Füge die Orte, an die ihr reist, mit ihren Daten auf der Karte hinzu, und ihr tägliches Wetter erscheint hier.",
-  noDays: "Noch keine Vorhersage. Nutze oben „Vorhersage laden“, sobald die Reise etwa zwei Wochen entfernt ist.",
   mm: "{value} mm",
   kmh: "{value} km/h",
   load: "Vorhersage laden",
@@ -24,8 +23,6 @@ const weather: Translation<Messages["weather"]> = {
   page: {
     title: "Wetter",
     intro: "Die tägliche Vorhersage für jede Station, an den Tagen, an denen du dort bist.",
-    lows: "Tiefstwerte {min}",
-    highs: "Höchstwerte {max}",
     rainDays: {
       one: "{count} Tag mit Regen",
       other: "{count} Tage mit Regen",
@@ -33,6 +30,10 @@ const weather: Translation<Messages["weather"]> = {
     dry: "Durchgehend trocken",
     rain: "Regen",
     wind: "Wind",
+  },
+  waiting: {
+    title: "Vorhersage folgt später",
+    body: "Vorhersagen reichen etwa zwei Wochen voraus. Lade die Vorhersage näher an diesen Terminen erneut.",
   },
 };
 

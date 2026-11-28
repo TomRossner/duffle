@@ -4,7 +4,6 @@ const weather = {
   emptyTitle: "No forecast yet",
   addDestination: "Add a destination",
   emptyBody: "The forecast follows your destinations. Add the places you're going on the map, with their dates, and their daily weather shows up here.",
-  noDays: "No forecast yet. Use Load forecast above once the trip is about two weeks away.",
   mm: "{value} mm",
   kmh: "{value} km/h",
   load: "Load forecast",
@@ -21,8 +20,6 @@ const weather = {
   page: {
     title: "Weather",
     intro: "The daily forecast for each stop, on the days you're there.",
-    lows: "Lows {min}",
-    highs: "highs {max}",
     rainDays: {
       one: "{count} day with rain",
       other: "{count} days with rain",
@@ -30,6 +27,10 @@ const weather = {
     dry: "Dry all the way",
     rain: "Rain",
     wind: "Wind",
+  },
+  waiting: {
+    title: "Forecast coming later",
+    body: "Forecasts reach about two weeks ahead. Load the forecast again closer to these dates.",
   },
 };
 

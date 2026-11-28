@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, CloudRain, CloudSun, Droplets, MapPin, Wind } from "lucide-react";
+import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, Wind } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RefreshWeather } from "@/components/refresh-weather";
@@ -15,7 +15,14 @@ import { cn } from "@/lib/utils";
 const WET_DAY_MM = 1;
 
 /** A temperature kept left-to-right, so a minus sign stays in front of the number in Hebrew too. */
-const degrees = (value: number) => `\u2066${Math.round(value)}°\u2069`;
+const degrees = (value: number) => `⁦${Math.round(value)}°⁩`;
+
+/** The condition seen on most days, for the stop's icon. */
+function mostCommon(conditions: string[]) {
+  const counts = new Map<string, number>();
+  for (const condition of conditions) counts.set(condition, (counts.get(condition) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Mixed";
+}
 
 export default async function WeatherPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
@@ -38,6 +45,9 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
       (day) => day.date >= destination.startDate && day.date <= destination.endDate,
     );
   }
+  const forecast = destinations.filter((destination) => destination.weatherDays.length > 0);
+  // Stops still too far ahead share one quiet card instead of an empty card each.
+  const waiting = destinations.filter((destination) => destination.weatherDays.length === 0);
 
   return (
     <div className="grid gap-6">
@@ -60,100 +70,124 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
         >
           {t("emptyBody")}
         </EmptyState>
-      ) : (
-        destinations.map((destination, index) => {
-          const days = destination.weatherDays;
-          const low = Math.min(...days.map((day) => day.tempMin));
-          const high = Math.max(...days.map((day) => day.tempMax));
-          const span = Math.max(high - low, 1);
-          const wetDays = days.filter((day) => day.precipitation >= WET_DAY_MM).length;
-          return (
-            <section
-              key={destination.id}
-              style={{ "--i": index } as React.CSSProperties}
-              className="stagger animate-fade-up overflow-hidden rounded-3xl bg-card shadow-soft ring-1 ring-foreground/[0.05]"
-            >
-              <header className="atmo-hero flex flex-wrap items-end justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-4">
+      ) : null}
+
+      {forecast.map((destination, index) => {
+        const days = destination.weatherDays;
+        const low = Math.min(...days.map((day) => day.tempMin));
+        const high = Math.max(...days.map((day) => day.tempMax));
+        const span = Math.max(high - low, 1);
+        const wetDays = days.filter((day) => day.precipitation >= WET_DAY_MM).length;
+        const look = weatherLook(mostCommon(days.map((day) => day.condition)));
+        const StopIcon = look.icon;
+        return (
+          <section
+            key={destination.id}
+            style={{ "--i": index } as React.CSSProperties}
+            className="stagger grid animate-fade-up gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5"
+          >
+            <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", look.panel)}>
+                  <StopIcon className="size-5" aria-hidden />
+                </span>
                 <div className="min-w-0">
-                  <h3 className="font-heading text-xl font-semibold tracking-tight break-words">{destination.name}</h3>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-foreground/70">
-                    <CalendarDays className="size-3.5" aria-hidden />
+                  <h3 className="font-heading text-lg font-semibold tracking-tight break-words">{destination.name}</h3>
+                  <p className="text-sm text-muted-foreground">
                     {formatDateRange(destination.startDate, destination.endDate, locale)}
                   </p>
                 </div>
-                {days.length > 0 ? (
-                  <p className="glass inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full px-3 py-1 text-xs font-medium">
-                    <span className="tabular-nums">
-                      {t("page.lows", { min: degrees(low) })}, {t("page.highs", { max: degrees(high) })}
-                    </span>
-                    <span aria-hidden className="text-foreground/40">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Droplets className="size-3.5" aria-hidden />
-                      {wetDays > 0 ? t("page.rainDays", { count: wetDays }) : t("page.dry")}
-                    </span>
-                  </p>
-                ) : null}
-              </header>
+              </div>
+              <ul className="flex w-full flex-wrap gap-1.5 ps-14 text-xs font-medium sm:w-auto sm:ps-0">
+                <li className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
+                  <Thermometer className="size-3.5" aria-hidden />
+                  {degrees(low)} – {degrees(high)}
+                </li>
+                <li className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
+                  <Droplets className="size-3.5" aria-hidden />
+                  {wetDays > 0 ? t("page.rainDays", { count: wetDays }) : t("page.dry")}
+                </li>
+              </ul>
+            </header>
 
-              {days.length === 0 ? (
-                <p className="flex items-start gap-2 px-5 py-5 text-sm text-muted-foreground">
-                  <CloudSun className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  {t("noDays")}
-                </p>
-              ) : (
-                // Phones scroll the days sideways, fading at the edges; wider screens wrap them in a grid.
-                <ol className="scrollbar-none flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pt-1 pb-5 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] sm:grid sm:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] sm:overflow-visible sm:[mask-image:none]">
-                  {days.map((day) => {
-                    const look = weatherLook(day.condition);
-                    const Icon = look.icon;
-                    const condition = tLabels.dynamic(`weather.${day.condition}`, undefined, day.condition);
-                    return (
-                      <li
-                        key={day.id}
-                        title={`${formatDateLong(day.date, locale)} · ${condition}`}
-                        className={cn("grid w-[7.5rem] shrink-0 snap-start gap-2 rounded-2xl p-3 sm:w-auto", look.panel)}
-                      >
-                        <div className="flex items-baseline justify-between gap-1">
-                          <span className="text-sm font-semibold">{weekdays[dayOfWeek(day.date, locale)]}</span>
-                          <span className="text-xs whitespace-nowrap opacity-70">{dayMonth.format(day.date)}</span>
-                        </div>
-                        <Icon className="size-7" aria-hidden />
-                        <span className="sr-only">{condition}</span>
-                        <div className="grid gap-1.5">
-                          <p className="flex items-baseline gap-1.5 tabular-nums">
-                            <span dir="ltr" className="font-heading text-xl font-semibold">{Math.round(day.tempMax)}°</span>
-                            <span dir="ltr" className="text-sm opacity-70">{Math.round(day.tempMin)}°</span>
-                          </p>
-                          {/* Where today's low-to-high sits within the whole stay. */}
-                          <span className="relative h-1 rounded-full bg-current/15" aria-hidden>
-                            <span
-                              className="absolute inset-y-0 rounded-full bg-current/70"
-                              style={{
-                                insetInlineStart: `${((day.tempMin - low) / span) * 100}%`,
-                                width: `${Math.max(((day.tempMax - day.tempMin) / span) * 100, 6)}%`,
-                              }}
-                            />
-                          </span>
-                        </div>
-                        <div className="grid gap-0.5 text-xs opacity-80">
-                          <span className="inline-flex items-center gap-1" title={t("page.rain")}>
-                            <CloudRain className="size-3.5" aria-hidden />
-                            {t("mm", { value: number.format(day.precipitation) })}
-                          </span>
-                          <span className="inline-flex items-center gap-1" title={t("page.wind")}>
-                            <Wind className="size-3.5" aria-hidden />
-                            {t("kmh", { value: Math.round(day.windSpeed) })}
-                          </span>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </section>
-          );
-        })
-      )}
+            {/* Phones swipe through the days with faded edges; wider screens wrap them, each tile keeping its size. */}
+            <ol className="scrollbar-none relative -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] sm:overflow-visible sm:px-0 sm:[mask-image:none]">
+              {days.map((day) => {
+                const dayLook = weatherLook(day.condition);
+                const Icon = dayLook.icon;
+                const condition = tLabels.dynamic(`weather.${day.condition}`, undefined, day.condition);
+                return (
+                  <li
+                    key={day.id}
+                    title={`${formatDateLong(day.date, locale)} · ${condition}`}
+                    className={cn("grid w-32 shrink-0 snap-start content-start gap-2 rounded-2xl p-3 sm:w-auto", dayLook.panel)}
+                  >
+                    <div className="flex items-baseline justify-between gap-1">
+                      <span className="text-sm font-semibold">{weekdays[dayOfWeek(day.date, locale)]}</span>
+                      <span className="text-xs whitespace-nowrap opacity-70">{dayMonth.format(day.date)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-baseline gap-1.5 tabular-nums">
+                        <span dir="ltr" className="font-heading text-xl font-semibold">{Math.round(day.tempMax)}°</span>
+                        <span dir="ltr" className="text-sm opacity-70">{Math.round(day.tempMin)}°</span>
+                      </p>
+                      <Icon className="size-6 shrink-0" aria-hidden />
+                    </div>
+                    <span className="sr-only">{condition}</span>
+                    {/* Where the day's low-to-high sits within the stay; meaningless for a single day. */}
+                    {days.length > 1 ? (
+                      <span className="relative h-1 rounded-full bg-current/15" aria-hidden>
+                        <span
+                          className="absolute inset-y-0 rounded-full bg-current/60"
+                          style={{
+                            insetInlineStart: `${((day.tempMin - low) / span) * 100}%`,
+                            width: `${Math.max(((day.tempMax - day.tempMin) / span) * 100, 6)}%`,
+                          }}
+                        />
+                      </span>
+                    ) : null}
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs opacity-80">
+                      <span className="inline-flex items-center gap-1" title={t("page.rain")}>
+                        <CloudRain className="size-3.5" aria-hidden />
+                        {t("mm", { value: number.format(day.precipitation) })}
+                      </span>
+                      <span className="inline-flex items-center gap-1" title={t("page.wind")}>
+                        <Wind className="size-3.5" aria-hidden />
+                        {t("kmh", { value: Math.round(day.windSpeed) })}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      })}
+
+      {waiting.length > 0 ? (
+        <section className="grid gap-3 rounded-3xl border border-dashed border-border p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
+              <CalendarClock className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h3 className="font-heading text-lg font-semibold tracking-tight">{t("waiting.title")}</h3>
+              <p className="text-sm text-muted-foreground">{t("waiting.body")}</p>
+            </div>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {waiting.map((destination) => (
+              <li key={destination.id} className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2.5 text-sm">
+                <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 flex-1 truncate font-medium">{destination.name}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {formatDateRange(destination.startDate, destination.endDate, locale)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

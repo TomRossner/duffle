@@ -7,7 +7,6 @@ const weather: Translation<Messages["weather"]> = {
   emptyTitle: "אין עדיין תחזית",
   addDestination: "הוספת יעד",
   emptyBody: "התחזית עוקבת אחרי היעדים שלכם. הוסיפו על המפה את המקומות שאליהם אתם נוסעים, עם התאריכים, ומזג האוויר היומי יופיע כאן.",
-  noDays: "אין עדיין תחזית. לחצו על „טעינת תחזית” למעלה כשנשארו כשבועיים לטיול.",
   mm: "{value} מ״מ",
   kmh: "{value} קמ״ש",
   load: "טעינת תחזית",
@@ -24,8 +23,6 @@ const weather: Translation<Messages["weather"]> = {
   page: {
     title: "מזג אוויר",
     intro: "התחזית היומית לכל תחנה, בימים שאתם שם.",
-    lows: "מינימום {min}",
-    highs: "מקסימום {max}",
     rainDays: {
       one: "יום אחד עם גשם",
       two: "יומיים עם גשם",
@@ -34,6 +31,10 @@ const weather: Translation<Messages["weather"]> = {
     dry: "יבש לאורך כל הדרך",
     rain: "גשם",
     wind: "רוח",
+  },
+  waiting: {
+    title: "התחזית תגיע בהמשך",
+    body: "תחזיות מגיעות עד כשבועיים קדימה. טענו את התחזית שוב כשהתאריכים האלה יתקרבו.",
   },
 };
 
