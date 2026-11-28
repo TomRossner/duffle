@@ -1,7 +1,7 @@
 const money = {
   tabs: {
-    planned: "Budget",
-    actual: "Spent",
+    planned: "Budget plan",
+    actual: "Expenses",
   },
   stats: {
     groupSpending: "Group spending",

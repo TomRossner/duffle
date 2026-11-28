@@ -4,7 +4,7 @@ import type { Translation } from "@/i18n/translate";
 const money: Translation<Messages["money"]> = {
   tabs: {
     planned: "Presupuesto",
-    actual: "Gastado",
+    actual: "Gastos",
   },
   stats: {
     groupSpending: "Gasto del grupo",

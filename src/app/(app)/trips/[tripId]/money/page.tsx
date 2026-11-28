@@ -1,4 +1,4 @@
-import { Check, ChevronDown, HandCoins, PieChart, Scale, Wallet } from "lucide-react";
+import { Calculator, Check, ChevronDown, HandCoins, PieChart, ReceiptText, Scale, Wallet } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { BalanceSummary } from "@/components/balance-summary";
 import { BudgetSheets } from "@/components/budget-sheets";
@@ -124,8 +124,14 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
         description={t("head.intro")}
         actions={
           <TabsList>
-            <TabsTrigger value="actual">{t("tabs.actual")}</TabsTrigger>
-            <TabsTrigger value="planned">{t("tabs.planned")}</TabsTrigger>
+            <TabsTrigger value="actual">
+              <ReceiptText aria-hidden />
+              {t("tabs.actual")}
+            </TabsTrigger>
+            <TabsTrigger value="planned">
+              <Calculator aria-hidden />
+              {t("tabs.planned")}
+            </TabsTrigger>
           </TabsList>
         }
       />
