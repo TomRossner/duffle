@@ -100,6 +100,13 @@ export function SheetDrag() {
           bd.style.transition = "opacity 200ms";
           bd.style.opacity = "0";
         }
+        // The dialog hands focus back to its trigger; after a simulated Escape the browser
+        // treats that as keyboard focus and shows a focus ring, which a touch user didn't ask for.
+        const dropReturnedFocus = (focus: FocusEvent) => {
+          if (!el.contains(focus.target as Node)) (focus.target as HTMLElement).blur?.();
+        };
+        document.addEventListener("focusin", dropReturnedFocus);
+        setTimeout(() => document.removeEventListener("focusin", dropReturnedFocus), 600);
         el.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
         // If the dialog refused to close (say, while saving), bring it back.
         setTimeout(() => {
