@@ -168,6 +168,22 @@ const trips: Translation<Messages["trips"]> = {
     adminRemove: "רק מנהל יכול להסיר מטיילים.",
     ownerStays: "המנהל שיצר את הטיול נשאר בו.",
   },
+  timing: {
+    tomorrow: "מתחיל מחר",
+    inDays: {
+      one: "בעוד יום",
+      two: "בעוד יומיים",
+      other: "בעוד {count} ימים",
+    },
+    dayOf: "יום {day} מתוך {total}",
+    lastDay: "היום האחרון",
+    ended: "הסתיים",
+    endedDays: {
+      one: "הסתיים אתמול",
+      two: "הסתיים לפני יומיים",
+      other: "הסתיים לפני {count} ימים",
+    },
+  },
 };
 
 export default trips;

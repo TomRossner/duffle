@@ -171,6 +171,24 @@ const trips: Translation<Messages["trips"]> = {
     adminRemove: "Удалять участников может только админ.",
     ownerStays: "Админ, создавший поездку, остаётся в ней.",
   },
+  timing: {
+    tomorrow: "Начинается завтра",
+    inDays: {
+      one: "Через {count} день",
+      few: "Через {count} дня",
+      many: "Через {count} дней",
+      other: "Через {count} дня",
+    },
+    dayOf: "День {day} из {total}",
+    lastDay: "Последний день",
+    ended: "Завершена",
+    endedDays: {
+      one: "Завершилась вчера",
+      few: "Завершилась {count} дня назад",
+      many: "Завершилась {count} дней назад",
+      other: "Завершилась {count} дня назад",
+    },
+  },
 };
 
 export default trips;

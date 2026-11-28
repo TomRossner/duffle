@@ -9,10 +9,15 @@ import { isLocale, LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { getLocale, getT, translatorFor } from "@/i18n/server";
 import { readAccountDetails } from "@/lib/account-details";
 import { consumeAuthToken, issueAuthToken } from "@/lib/auth-tokens";
-import { signIn } from "@/lib/auth";
+import { signIn, signOut } from "@/lib/auth";
 import { appOrigin, deliverAuthMail, mailConfigured } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 import { limitAuth } from "@/lib/request-address";
+
+/** Signs out and returns to the landing page. Used by the account menu. */
+export async function signOutAction() {
+  await signOut({ redirectTo: "/" });
+}
 
 function emailOf(formData: FormData) {
   return String(formData.get("email") ?? "")

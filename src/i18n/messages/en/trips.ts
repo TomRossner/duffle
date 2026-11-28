@@ -164,6 +164,20 @@ const trips = {
     adminRemove: "Only an admin can remove travelers.",
     ownerStays: "The admin who created the trip stays on it.",
   },
+  timing: {
+    tomorrow: "Starts tomorrow",
+    inDays: {
+      one: "In {count} day",
+      other: "In {count} days",
+    },
+    dayOf: "Day {day} of {total}",
+    lastDay: "Last day",
+    ended: "Ended",
+    endedDays: {
+      one: "Ended yesterday",
+      other: "Ended {count} days ago",
+    },
+  },
 };
 
 export default trips;

@@ -19,6 +19,14 @@ const nav: Translation<Messages["nav"]> = {
   packing: "Packen",
   scrollBack: "Vorherige Tabs zeigen",
   scrollForward: "Weitere Tabs zeigen",
+  main: "Hauptnavigation",
+  account: "Dein Konto",
+  more: "Mehr",
+  allTrips: "Alle Reisen",
+  groupPlan: "Planen",
+  groupEssentials: "Unterwegs",
+  groupMoney: "Geld",
+  groupPaperwork: "Unterlagen",
 };
 
 export default nav;

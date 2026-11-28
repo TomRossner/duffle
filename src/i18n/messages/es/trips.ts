@@ -167,6 +167,20 @@ const trips: Translation<Messages["trips"]> = {
     adminRemove: "Solo un admin puede quitar viajeros.",
     ownerStays: "El admin que creó el viaje sigue en él.",
   },
+  timing: {
+    tomorrow: "Empieza mañana",
+    inDays: {
+      one: "En {count} día",
+      other: "En {count} días",
+    },
+    dayOf: "Día {day} de {total}",
+    lastDay: "Último día",
+    ended: "Terminado",
+    endedDays: {
+      one: "Terminó ayer",
+      other: "Terminó hace {count} días",
+    },
+  },
 };
 
 export default trips;

@@ -8,7 +8,7 @@ const nav: Translation<Messages["nav"]> = {
   profile: "Профиль",
   howItWorks: "Как это работает",
   tripSections: "Разделы поездки",
-  overview: "Обзор",
+  overview: "Обзор поездки",
   map: "Карта",
   weather: "Погода",
   schedule: "Расписание",
@@ -19,6 +19,14 @@ const nav: Translation<Messages["nav"]> = {
   packing: "Сборы",
   scrollBack: "Предыдущие вкладки",
   scrollForward: "Ещё вкладки",
+  main: "Основная навигация",
+  account: "Ваш аккаунт",
+  more: "Ещё",
+  allTrips: "Все поездки",
+  groupPlan: "План",
+  groupEssentials: "Главное",
+  groupMoney: "Деньги",
+  groupPaperwork: "Документы",
 };
 
 export default nav;

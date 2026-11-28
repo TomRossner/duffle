@@ -17,7 +17,7 @@ export function ShareTrip({ tripId, name, url }: { tripId: string; name: string;
 
   return (
     <>
-      <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" className="glass shrink-0 border-transparent" onClick={() => setOpen(true)}>
         <Share2 />
         {t("header.share")}
       </Button>

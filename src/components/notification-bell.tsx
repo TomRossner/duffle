@@ -113,19 +113,19 @@ export function NotificationBell() {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <Popover.Trigger
-        className={cn(buttonVariants({ variant: "outline", size: "icon" }), "relative")}
+        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative size-10 sm:size-10 [&_svg]:size-5")}
         aria-label={unread > 0 ? t("bell.labelUnread", { count: unread }) : t("bell.label")}
       >
         <Bell />
         {unread > 0 ? (
-          <span className="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-[11px] leading-none font-semibold text-white ring-2 ring-card">
+          <span className="absolute -top-0.5 -end-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] leading-none font-semibold text-cta-foreground ring-2 ring-card animate-pop">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner className="z-50 outline-none" side="bottom" align="end" sideOffset={8} collisionPadding={16}>
-          <Popover.Popup className="flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] origin-[var(--transform-origin)] flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-xl ring-1 ring-foreground/10 outline-none transition-[opacity,transform] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+          <Popover.Popup className="flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] origin-[var(--transform-origin)] flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-lift ring-1 ring-foreground/[0.06] outline-none transition-[opacity,transform] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
             <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
               <Popover.Title className="flex items-center gap-2 text-base font-semibold">
                 {t("bell.label")}

@@ -8,7 +8,7 @@ const nav: Translation<Messages["nav"]> = {
   profile: "פרופיל",
   howItWorks: "איך זה עובד",
   tripSections: "חלקי הטיול",
-  overview: "סקירה",
+  overview: "דף הטיול",
   map: "מפה",
   weather: "מזג אוויר",
   schedule: "לוח זמנים",
@@ -19,6 +19,14 @@ const nav: Translation<Messages["nav"]> = {
   packing: "אריזה",
   scrollBack: "הצגת הלשוניות הקודמות",
   scrollForward: "הצגת לשוניות נוספות",
+  main: "ניווט ראשי",
+  account: "החשבון שלך",
+  more: "עוד",
+  allTrips: "כל הטיולים",
+  groupPlan: "תכנון",
+  groupEssentials: "הכרחי",
+  groupMoney: "כסף",
+  groupPaperwork: "מסמכים",
 };
 
 export default nav;

@@ -5,7 +5,7 @@ const nav = {
   profile: "Profile",
   howItWorks: "How it works",
   tripSections: "Trip sections",
-  overview: "Overview",
+  overview: "Trip home",
   map: "Map",
   weather: "Weather",
   schedule: "Schedule",
@@ -16,6 +16,14 @@ const nav = {
   packing: "Packing",
   scrollBack: "Show earlier tabs",
   scrollForward: "Show more tabs",
+  main: "Main",
+  account: "Your account",
+  more: "More",
+  allTrips: "All trips",
+  groupPlan: "Plan",
+  groupEssentials: "Essentials",
+  groupMoney: "Money",
+  groupPaperwork: "Paperwork",
 };
 
 export default nav;
