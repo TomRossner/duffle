@@ -54,6 +54,11 @@ const map = {
     noKey: "Add GOOGLE_MAPS_API_KEY to search places. You can still enter a name and coordinates.",
     searchFailed: "Place search failed. Check the Google Maps key and enabled APIs.",
   },
+  head: {
+    title: "Map",
+    intro: "Your stops pinned in order, with what you plan at each.",
+    pin: "Stop {number}: {name}",
+  },
 };
 
 export default map;

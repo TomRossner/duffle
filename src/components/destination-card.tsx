@@ -1,14 +1,15 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { EllipsisVertical, Pencil, Trash2 } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { CalendarDays, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { focusPin, PIN_EVENT, type PinEventDetail } from "@/components/map-view";
+import { cn } from "@/lib/utils";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { Field } from "@/components/fields";
 import { FormDialog, useCloseFormDialog } from "@/components/form-dialog";
 import { PlaceSearch } from "@/components/place-search";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DirectionsButton } from "@/components/place-links";
@@ -62,40 +63,80 @@ export function DestinationCard({
 }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [active, setActive] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  // A click on this stop's pin scrolls its card into view and lights it up for a moment.
+  useEffect(() => {
+    let timer = 0;
+    const onPin = (event: Event) => {
+      const { id, source } = (event as CustomEvent<PinEventDetail>).detail;
+      if (source !== "map") return;
+      window.clearTimeout(timer);
+      setActive(id === destination.id);
+      if (id !== destination.id) return;
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      timer = window.setTimeout(() => setActive(false), 2200);
+    };
+    window.addEventListener(PIN_EVENT, onPin);
+    return () => {
+      window.removeEventListener(PIN_EVENT, onPin);
+      window.clearTimeout(timer);
+    };
+  }, [destination.id]);
+
+  const point = () => focusPin(destination.id, "list");
+  const show = () => focusPin(destination.id, "list", true);
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start gap-3">
-          <span className="inline-grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-            {index + 1}
-          </span>
-          <div className="min-w-0">
-            <CardTitle>{destination.name}</CardTitle>
-            {destination.address && destination.address !== destination.name ? (
-              <CardDescription>{destination.address}</CardDescription>
-            ) : null}
-            <p className="mt-1 text-sm">{dates}</p>
-          </div>
+    <section
+      ref={ref}
+      data-destination={destination.id}
+      onMouseEnter={point}
+      onFocusCapture={show}
+      onClick={show}
+      style={{ "--i": index } as React.CSSProperties}
+      className={cn(
+        "stagger grid animate-fade-up scroll-mt-24 gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] transition-shadow duration-300",
+        active && "ring-2 ring-cta shadow-lift",
+      )}
+    >
+      <header className="flex items-start gap-3">
+        <span
+          className={cn(
+            "grid size-9 shrink-0 place-items-center rounded-full font-heading text-sm font-semibold shadow-soft transition-colors",
+            active ? "bg-cta text-cta-foreground" : "bg-primary text-primary-foreground",
+          )}
+          aria-hidden
+        >
+          {index + 1}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight break-words">{destination.name}</h3>
+          {destination.address && destination.address !== destination.name ? (
+            <p className="truncate text-sm text-muted-foreground">{destination.address}</p>
+          ) : null}
+          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
+            <CalendarDays className="size-3.5" aria-hidden />
+            {dates}
+          </p>
         </div>
-        <CardAction className="flex items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5">
           <DirectionsButton places={[{ place: destinationPlace(destination) }]} />
           <DestinationMenu name={destination.name} onEdit={() => setEditing(true)} remove={remove} onError={setError} />
-        </CardAction>
-        {error ? <p className="col-span-full text-sm text-destructive">{error}</p> : null}
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
-        {children}
-        <EditDestination
-          tripId={tripId}
-          destination={destination}
-          dateHint={dateHint}
-          open={editing}
-          onOpenChange={setEditing}
-        />
-      </CardContent>
-    </Card>
+        </div>
+      </header>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {note ? <p className="text-sm text-pretty text-muted-foreground">{note}</p> : null}
+      {children}
+      <EditDestination
+        tripId={tripId}
+        destination={destination}
+        dateHint={dateHint}
+        open={editing}
+        onOpenChange={setEditing}
+      />
+    </section>
   );
 }
 

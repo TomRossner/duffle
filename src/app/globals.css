@@ -877,3 +877,44 @@
     animation: none !important;
   }
 }
+
+/* Numbered destination pins on the Google map (drawn outside React, so styled here). */
+.map-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 600 0.8125rem/1 var(--font-heading), system-ui, sans-serif;
+  box-shadow: 0 0 0 3px var(--card), 0 6px 16px -4px var(--shadow-color-2, rgb(0 0 0 / 0.3));
+  cursor: pointer;
+  transition: transform 200ms ease, background-color 200ms ease;
+  transform-origin: 50% 100%;
+}
+.map-pin::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  translate: -50% 0;
+  border: 5px solid transparent;
+  border-top: 6px solid var(--card);
+}
+.map-pin:hover,
+.map-pin[data-active] {
+  transform: scale(1.2);
+  background: var(--cta);
+  color: var(--cta-foreground);
+}
+.map-pin:focus-visible {
+  outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-pin {
+    transition: none;
+  }
+}

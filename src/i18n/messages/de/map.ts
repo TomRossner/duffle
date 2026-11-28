@@ -57,6 +57,11 @@ const map: Translation<Messages["map"]> = {
     noKey: "Füge GOOGLE_MAPS_API_KEY hinzu, um Orte zu suchen. Name und Koordinaten kannst du trotzdem eingeben.",
     searchFailed: "Die Ortssuche ist fehlgeschlagen. Prüfe den Google-Maps-Schlüssel und die aktivierten APIs.",
   },
+  head: {
+    title: "Karte",
+    intro: "Deine Stationen der Reihe nach auf der Karte, mit allem, was du dort vorhast.",
+    pin: "Station {number}: {name}",
+  },
 };
 
 export default map;

@@ -12,7 +12,8 @@ export function ActivityComposer({ destination, children }: { destination: strin
       triggerLabel={t("form.addActivity")}
       triggerIcon={<Plus />}
       triggerVariant="outline"
-      triggerClassName="w-full sm:w-fit"
+      triggerSize="sm"
+      triggerClassName="w-full border-dashed bg-transparent text-muted-foreground shadow-none hover:text-foreground"
     >
       {children}
     </FormDialog>

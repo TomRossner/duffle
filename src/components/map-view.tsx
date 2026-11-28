@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 
 export type MapMarker = {
   id: string;
@@ -13,14 +14,25 @@ export type MapMarker = {
 type MapsLibrary = {
   Map: new (
     element: HTMLElement,
-    options: { center: { lat: number; lng: number }; zoom: number; mapId: string },
+    options: {
+      center: { lat: number; lng: number };
+      zoom: number;
+      mapId: string;
+      colorScheme?: string;
+      disableDefaultUI?: boolean;
+      zoomControl?: boolean;
+      fullscreenControl?: boolean;
+    },
   ) => {
-    fitBounds: (bounds: unknown) => void;
+    fitBounds: (bounds: unknown, padding?: number) => void;
+    panTo: (position: { lat: number; lng: number }) => void;
   };
   AdvancedMarkerElement: new (options: {
     position: { lat: number; lng: number };
     map: unknown;
     title: string;
+    content?: HTMLElement;
+    gmpClickable?: boolean;
   }) => unknown;
   LatLngBounds: new () => {
     extend: (position: { lat: number; lng: number }) => void;
@@ -84,20 +96,53 @@ function loadGoogleMaps(apiKey: string, language: string) {
 /** Advanced markers need a map ID. Google's demo ID works without setup; set GOOGLE_MAPS_MAP_ID for your own. */
 const DEMO_MAP_ID = "DEMO_MAP_ID";
 
+/**
+ * Pins and the destination list point at each other through this window event: `source` says which side
+ * sent it, so each only reacts to the other.
+ */
+export const PIN_EVENT = "duffle:pin";
+export type PinEventDetail = { id: string; source: "map" | "list"; /** Also move the map to the pin. */ pan?: boolean };
+
+export function focusPin(id: string, source: PinEventDetail["source"], pan = false) {
+  window.dispatchEvent(new CustomEvent<PinEventDetail>(PIN_EVENT, { detail: { id, source, pan } }));
+}
+
 export function MapView({
   apiKey,
   mapId,
   markers,
+  className,
 }: {
   apiKey: string;
   mapId?: string;
   markers: MapMarker[];
+  className?: string;
 }) {
   const locale = useLocale();
+  const t = useT("map");
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(!apiKey);
 
   const markerKey = markers.map((marker) => `${marker.id}:${marker.lat}:${marker.lng}:${marker.label}`).join("|");
+  const mapRef = useRef<InstanceType<MapsLibrary["Map"]> | null>(null);
+  const [pins] = useState(() => new Map<string, { element: HTMLElement; position: { lat: number; lng: number } }>());
+  const highlight = (id: string) => {
+    for (const [pinId, pin] of pins) pin.element.toggleAttribute("data-active", pinId === id);
+  };
+
+  // A destination hovered in the list lights up its pin; tapping or focusing it also brings the pin into view.
+  useEffect(() => {
+    const onPin = (event: Event) => {
+      const { id, source, pan } = (event as CustomEvent<PinEventDetail>).detail;
+      if (source !== "list") return;
+      highlight(id);
+      const pin = pins.get(id);
+      if (pin && pan) mapRef.current?.panTo(pin.position);
+    };
+    window.addEventListener(PIN_EVENT, onPin);
+    return () => window.removeEventListener(PIN_EVENT, onPin);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!apiKey || !ref.current) return;
@@ -132,19 +177,37 @@ export function MapView({
           center: { lat: center.lat, lng: center.lng },
           zoom: markers.length ? 6 : 2,
           mapId: mapId || DEMO_MAP_ID,
+          // Light or dark tiles to match the device.
+          colorScheme: "FOLLOW_SYSTEM",
+          disableDefaultUI: true,
+          zoomControl: true,
+          fullscreenControl: true,
         });
       } catch {
         if (!cancelled) setFailed(true);
         return;
       }
-      for (const marker of markers) {
+      // Numbered pins, matching the numbers on the destination cards.
+      pins.clear();
+      markers.forEach((marker, index) => {
         const position = { lat: marker.lat, lng: marker.lng };
-        if (MarkerCtor) new MarkerCtor({ position, map, title: marker.label });
-      }
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "map-pin";
+        pin.textContent = String(index + 1);
+        pin.setAttribute("aria-label", t("head.pin", { number: index + 1, name: marker.label }));
+        pin.addEventListener("click", () => {
+          highlight(marker.id);
+          focusPin(marker.id, "map");
+        });
+        pins.set(marker.id, { element: pin, position });
+        if (MarkerCtor) new MarkerCtor({ position, map, title: marker.label, content: pin, gmpClickable: true });
+      });
+      mapRef.current = map;
       if (markers.length > 1 && BoundsCtor) {
         const bounds = new BoundsCtor();
         for (const marker of markers) bounds.extend({ lat: marker.lat, lng: marker.lng });
-        map.fitBounds(bounds);
+        map.fitBounds(bounds, 48);
       }
       errorTimer = window.setTimeout(() => {
         if (!cancelled && ref.current?.querySelector(".gm-err-container, .gm-err-message")) setFailed(true);
@@ -165,17 +228,27 @@ export function MapView({
   }, [apiKey, mapId, markerKey, locale]);
 
   if (!apiKey || failed) {
-    return <FallbackPlot markers={markers} missingKey={!apiKey} />;
+    return <FallbackPlot markers={markers} missingKey={!apiKey} className={className} />;
   }
 
-  return <div ref={ref} className="h-64 w-full rounded-xl ring-1 ring-foreground/10 sm:h-[480px]" />;
+  return (
+    <div
+      ref={ref}
+      className={cn("h-64 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[480px]", className)}
+    />
+  );
 }
 
-function FallbackPlot({ markers, missingKey }: { markers: MapMarker[]; missingKey: boolean }) {
+function FallbackPlot({ markers, missingKey, className }: { markers: MapMarker[]; missingKey: boolean; className?: string }) {
   const t = useT("map");
   if (markers.length === 0) {
     return (
-      <div className="grid h-64 place-items-center rounded-xl bg-muted px-4 text-center text-sm text-muted-foreground sm:h-[320px]">
+      <div
+        className={cn(
+          "grid h-64 place-items-center rounded-3xl bg-secondary px-4 text-center text-sm text-muted-foreground sm:h-[320px]",
+          className,
+        )}
+      >
         {missingKey ? t("view.noKey") : t("view.addOne")}
       </div>
     );
@@ -192,18 +265,21 @@ function FallbackPlot({ markers, missingKey }: { markers: MapMarker[]; missingKe
 
   return (
     <div className="grid gap-3">
-      <div className="relative h-64 rounded-xl bg-muted ring-1 ring-foreground/10 sm:h-[320px]">
-        {markers.map((marker) => {
+      <div className={cn("relative h-64 rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[320px]", className)}>
+        {markers.map((marker, index) => {
           const x = ((marker.lng - minLng) / lngSpan) * 80 + 10;
           const y = (1 - (marker.lat - minLat) / latSpan) * 80 + 10;
           return (
             <span
               key={marker.id}
               title={marker.label}
-              className="absolute max-w-32 -translate-x-1/2 -translate-y-1/2 truncate rounded-full bg-primary px-2 py-1 text-xs text-primary-foreground"
+              className="absolute inline-flex max-w-40 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-card py-1 ps-1 pe-2.5 text-xs font-medium shadow-soft"
               style={{ left: `${x}%`, top: `${y}%` }}
             >
-              {marker.label}
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[0.6875rem] text-primary-foreground">
+                {index + 1}
+              </span>
+              <span className="truncate">{marker.label}</span>
             </span>
           );
         })}

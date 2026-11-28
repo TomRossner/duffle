@@ -57,6 +57,11 @@ const map: Translation<Messages["map"]> = {
     noKey: "Добавьте GOOGLE_MAPS_API_KEY, чтобы искать места. Название и координаты можно ввести и так.",
     searchFailed: "Поиск места не удался. Проверьте ключ Google Maps и включённые API.",
   },
+  head: {
+    title: "Карта",
+    intro: "Ваши остановки по порядку на карте и планы для каждой.",
+    pin: "Остановка {number}: {name}",
+  },
 };
 
 export default map;

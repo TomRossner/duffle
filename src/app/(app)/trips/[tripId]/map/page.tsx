@@ -9,6 +9,7 @@ import { DestinationForm } from "@/components/destination-form";
 import { CheckList, CostFields, Field, FieldGroup } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { MapView } from "@/components/map-view";
+import { PageHeader, SectionHeading } from "@/components/page-header";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -90,24 +91,16 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
 
   return (
     <div className="grid gap-6">
-      <MapView
-        apiKey={process.env.GOOGLE_MAPS_API_KEY ?? ""}
-        mapId={process.env.GOOGLE_MAPS_MAP_ID}
-        markers={markers}
-      />
-      <section className="grid gap-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-medium">
-              <MapPin className="size-4" />
-              {t("page.heading")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("page.sub")}</p>
-          </div>
+      <PageHeader
+        as="h2"
+        title={t("head.title")}
+        description={t("head.intro")}
+        actions={
           <FormDialog
             title={t("page.addTitle")}
             description={t("page.addDescription")}
             triggerIcon={<Plus />}
+            triggerVariant="cta"
             triggerClassName="w-full sm:w-fit"
           >
             <DestinationForm
@@ -117,7 +110,20 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
               dateHint={dateHint}
             />
           </FormDialog>
+        }
+      />
+      {/* Wide screens: the stops on the left, the map held in view beside them. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-start">
+        <div className="xl:sticky xl:top-24 xl:order-2">
+          <MapView
+            apiKey={process.env.GOOGLE_MAPS_API_KEY ?? ""}
+            mapId={process.env.GOOGLE_MAPS_MAP_ID}
+            markers={markers}
+            className="h-72 sm:h-96 xl:h-[calc(100dvh-8rem)]"
+          />
         </div>
+      <section className="grid gap-4 xl:order-1">
+        <SectionHeading title={t("page.heading")} description={t("page.sub")} />
         {destinations.length === 0 ? (
           <EmptyState icon={MapPin} title={t("page.emptyTitle")}>
             {t("page.emptyBody")}
@@ -159,7 +165,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                     ) : (
                       <ul className="grid gap-2">
                         {destination.activities.map((activity) => (
-                          <li key={activity.id} className="flex items-start justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+                          <li key={activity.id} className="flex items-start justify-between gap-3 rounded-2xl bg-surface px-3.5 py-2.5 text-sm">
                             <span className="min-w-0 flex-1">
                               <span className="inline-flex flex-wrap items-center gap-1.5">
                                 <span className="font-medium">{activity.title}</span>
@@ -167,11 +173,11 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                   <span
                                     key={tag}
                                     className={cn(
-                                      "inline-flex items-center rounded-full px-2.5 py-1 text-sm",
+                                      "inline-flex items-center rounded-full px-2 py-0.5 text-xs",
                                       ACTIVITY_COLORS[tag],
                                     )}
                                   >
-                                    <ActivityTagLabel tag={tag} iconClassName="size-4" />
+                                    <ActivityTagLabel tag={tag} iconClassName="size-3.5" />
                                   </span>
                                 ))}
                               </span>
@@ -254,6 +260,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
           })
         )}
       </section>
+      </div>
     </div>
   );
 }

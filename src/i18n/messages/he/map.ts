@@ -57,6 +57,11 @@ const map: Translation<Messages["map"]> = {
     noKey: "הוסיפו GOOGLE_MAPS_API_KEY כדי לחפש מקומות. עדיין אפשר להזין שם וקואורדינטות.",
     searchFailed: "חיפוש המקום נכשל. בדקו את מפתח Google Maps ואת ה-APIs המופעלים.",
   },
+  head: {
+    title: "מפה",
+    intro: "התחנות שלך לפי הסדר על המפה, עם מה שמתוכנן בכל אחת.",
+    pin: "תחנה {number}: {name}",
+  },
 };
 
 export default map;
