@@ -12,11 +12,14 @@ import { SplitTypeIcon } from "@/components/split-type";
 import { ConvertCurrencyButton, DisplayCurrencyProvider, Money, OriginalAmount } from "@/components/money-view";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MoneyTabs } from "@/components/money-tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createExpense, deleteExpense, markExpensePaid, markExpenseUnpaid, updateExpense } from "@/lib/actions/expenses";
+import { cookies } from "next/headers";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDate, formatDateLong } from "@/lib/dates";
+import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
@@ -41,6 +44,8 @@ function paymentTitle(
 
 export default async function MoneyPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
+  // Opens on the tab used last; Spent otherwise.
+  const openTab = (await cookies()).get(MONEY_TAB_COOKIE)?.value === "planned" ? "planned" : "actual";
   const { trip, user } = await requireTrip(tripId);
   const t = await getT("money");
   const tCommon = await getT("common");
@@ -116,8 +121,8 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   const yourNet = balances.find((row) => row.userId === user.id)?.net ?? 0;
 
   return (
-    // Spent is what people come here for during a trip, so it opens first; the budget is one tap away.
-    <Tabs defaultValue="actual" className="grid gap-6">
+    // Spent is what people come here for during a trip, so it opens first unless the budget was open last.
+    <MoneyTabs defaultValue={openTab} className="grid gap-6">
       <PageHeader
         as="h2"
         title={t("head.title")}
@@ -244,7 +249,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
           </div>
         </DisplayCurrencyProvider>
       </TabsContent>
-    </Tabs>
+    </MoneyTabs>
   );
 }
 

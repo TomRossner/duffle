@@ -269,3 +269,6 @@ export { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
 
 export type ActivityTag = (typeof CLOSET_ACTIVITY_TAGS)[number];
 export type ConditionTag = (typeof CONDITION_TAGS)[number];
+
+/** Which Money tab was open last, so a reload opens it again. */
+export const MONEY_TAB_COOKIE = "duffle-money-tab";
