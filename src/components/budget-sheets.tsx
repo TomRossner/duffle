@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { EllipsisVertical, FileSpreadsheet, Pencil, Plus, Sheet, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ActionForm } from "@/components/action-form";
 import { CheckBox } from "@/components/checkbox";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -403,6 +403,44 @@ function TravelerBudgets({
   );
 }
 
+const excludedKey = (tripId: string) => `money-excluded-rows:${tripId}`;
+const EXCLUDED_EVENT = "money-excluded-rows-change";
+
+function subscribeExcluded(onChange: () => void) {
+  window.addEventListener("storage", onChange); // other tabs
+  window.addEventListener(EXCLUDED_EVENT, onChange); // this tab
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(EXCLUDED_EVENT, onChange);
+  };
+}
+
+function readExcluded(tripId: string): string | null {
+  try {
+    return localStorage.getItem(excludedKey(tripId));
+  } catch {
+    return null;
+  }
+}
+
+function writeExcluded(tripId: string, ids: string[]) {
+  try {
+    if (ids.length === 0) localStorage.removeItem(excludedKey(tripId));
+    else localStorage.setItem(excludedKey(tripId), JSON.stringify(ids));
+  } catch {}
+  window.dispatchEvent(new Event(EXCLUDED_EVENT));
+}
+
+function parseExcluded(raw: string | null): ReadonlySet<string> {
+  if (!raw) return new Set();
+  try {
+    const saved: unknown = JSON.parse(raw);
+    return new Set(Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
 export function BudgetSheets({
   tripId,
   currency,
@@ -427,16 +465,23 @@ export function BudgetSheets({
   const [editingRow, setEditingRow] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<null | { message: string; run: () => void }>(null);
   // Rows left out of the totals. Tracking the excluded ones keeps new rows counted by default.
-  const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => new Set());
-  const setIncluded = (ids: string[], included: boolean) =>
-    setExcluded((current) => {
-      const next = new Set(current);
-      for (const id of ids) {
-        if (included) next.delete(id);
-        else next.add(id);
-      }
-      return next;
-    });
+  // Kept per trip in localStorage so the choice survives a reload.
+  const savedExcluded = useSyncExternalStore(
+    subscribeExcluded,
+    () => readExcluded(tripId),
+    () => null, // the server has no localStorage: render everything counted, then fill in after hydration
+  );
+  const excluded = useMemo<ReadonlySet<string>>(() => parseExcluded(savedExcluded), [savedExcluded]);
+  const setIncluded = (ids: string[], included: boolean) => {
+    const next = new Set(excluded);
+    for (const id of ids) {
+      if (included) next.delete(id);
+      else next.add(id);
+    }
+    // Drop ids of rows that no longer exist so the stored list doesn't grow forever.
+    const live = new Set(tables.flatMap((table) => table.rows.map((row) => row.id)));
+    writeExcluded(tripId, [...next].filter((id) => live.has(id)));
+  };
 
   return (
     <section className="grid gap-4">
