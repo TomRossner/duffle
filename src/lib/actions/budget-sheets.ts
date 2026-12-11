@@ -7,7 +7,8 @@ import {
   currencyInMatrix,
   tablesFromMatrix,
 } from "@/lib/budget-sheet";
-import { readWorkbook, type CheckedTable, type ImportSheet } from "@/lib/budget-import";
+import { readWorkbook, type CheckedSplit, type CheckedTable, type ImportSheet } from "@/lib/budget-import";
+import { checkSplit, effectiveSplit, splitRow, storedSplit, type BudgetSplit, type SplitProblem } from "@/lib/budget-split";
 import { importBudgetWithAgent } from "@/lib/budget-import-agent";
 import { CURRENCIES } from "@/lib/constants";
 import { formatDate, parseDate } from "@/lib/dates";
@@ -19,6 +20,45 @@ import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 
 function isCurrency(value: string) {
   return (CURRENCIES as readonly string[]).includes(value);
+}
+
+/**
+ * The split a table or row form sends: `splitType`, a `participant` per traveler sharing,
+ * and `shareAmount:<id>` or `sharePercent:<id>` for each of them.
+ * EQUAL with every traveler is stored with no shares, so people who join later are included.
+ */
+function readSplit(
+  formData: FormData,
+  memberIds: string[],
+  { allowExact, typedAmount }: { allowExact: boolean; typedAmount?: number },
+): { split: BudgetSplit } | { error: "chooseSplit" | "shareNotMember" | "splitFailed" | SplitProblem } {
+  // A trip with one traveler shows no split fields: everyone, evenly.
+  if (!formData.has("splitType")) return { split: { type: "EQUAL", shares: [] } };
+  const type = String(formData.get("splitType"));
+  const allowed = allowExact ? ["EQUAL", "EXACT", "PERCENT"] : ["EQUAL", "PERCENT"];
+  if (!allowed.includes(type)) return { error: "chooseSplit" };
+  const participantIds = [...new Set(formData.getAll("participant").map(String))];
+  if (participantIds.some((id) => !memberIds.includes(id))) return { error: "shareNotMember" };
+  if (participantIds.length === 0) return { error: "splitPeople" };
+  const split: BudgetSplit = {
+    type: type as BudgetSplit["type"],
+    shares: participantIds.map((userId) => ({
+      userId,
+      amount: type === "EXACT" ? Math.round(Number(formData.get(`shareAmount:${userId}`) || 0) * 100) / 100 : null,
+      percent: type === "PERCENT" ? Math.round(Number(formData.get(`sharePercent:${userId}`) || 0) * 100) / 100 : null,
+    })),
+  };
+  if (split.shares.some((share) => !Number.isFinite(share.amount ?? 0) || !Number.isFinite(share.percent ?? 0) || (share.amount ?? 0) < 0 || (share.percent ?? 0) < 0)) {
+    return { error: "splitFailed" };
+  }
+  const problem = checkSplit(split, typedAmount);
+  if (problem) return { error: problem };
+  if (type === "EQUAL" && memberIds.every((id) => participantIds.includes(id))) return { split: { type: "EQUAL", shares: [] } };
+  return { split };
+}
+
+function shareRows(split: BudgetSplit | CheckedSplit) {
+  return split.shares.map((share) => ({ userId: share.userId, amount: share.amount ?? null, percent: share.percent ?? null }));
 }
 
 async function nextTableOrder(tripId: string) {
@@ -39,6 +79,9 @@ export async function createBudgetTable(tripId: string, _: unknown, formData: Fo
   if (!isCurrency(currency)) return { error: t("errors.chooseCurrency") };
   const typedTitle = String(formData.get("title") ?? "").trim();
   const title = (typedTitle || "Budget table").slice(0, 80);
+  const memberIds = (await acceptedMembers(tripId)).map((member) => member.userId);
+  const read = readSplit(formData, memberIds, { allowExact: false });
+  if ("error" in read) return { error: t(`errors.${read.error}`) };
 
   await prisma.budgetTable.create({
     data: {
@@ -47,6 +90,8 @@ export async function createBudgetTable(tripId: string, _: unknown, formData: Fo
       kind: "CUSTOM",
       currency,
       sortOrder: await nextTableOrder(tripId),
+      splitType: read.split.type,
+      shares: { create: shareRows(read.split) },
     },
   });
   revalidatePath(`/trips/${tripId}/money`);
@@ -84,13 +129,19 @@ async function rowFields(tripId: string, tableCurrency: string, formData: FormDa
   if (!label) return { error: t("errors.nameRow") };
   if (!Number.isFinite(amount) || amount <= 0) return { error: t("errors.amountPositive") };
   if (startDate && endDate && endDate < startDate) return { error: t("errors.endBeforeStart") };
-  if (paidById) {
-    const members = await acceptedMembers(tripId);
-    if (!members.some((member) => member.userId === paidById)) return { error: t("errors.choosePayer") };
+  const memberIds = (await acceptedMembers(tripId)).map((member) => member.userId);
+  if (paidById && !memberIds.includes(paidById)) return { error: t("errors.choosePayer") };
+  // Without its own split a row follows the table's.
+  let split: BudgetSplit | null = null;
+  if (formData.get("customSplit") === "on") {
+    const read = readSplit(formData, memberIds, { allowExact: true, typedAmount: amount });
+    if ("error" in read) return { error: t(`errors.${read.error}`) };
+    split = read.split;
   }
   const money = await convertedAmount(amount, currency, tableCurrency);
   if ("error" in money) return money;
   return {
+    split,
     data: {
       label: label.slice(0, 120),
       ...money,
@@ -120,6 +171,8 @@ export async function addBudgetRow(tripId: string, tableId: string, _: unknown, 
       tableId,
       ...fields.data,
       sortOrder: (latest?.sortOrder ?? -1) + 1,
+      splitType: fields.split?.type ?? null,
+      shares: { create: fields.split ? shareRows(fields.split) : [] },
     },
   });
   revalidatePath(`/trips/${tripId}/money`);
@@ -136,7 +189,14 @@ export async function updateBudgetRow(tripId: string, rowId: string, _: unknown,
   if (!row) return { error: t("errors.rowNotFound") };
   const fields = await rowFields(tripId, row.table.currency, formData);
   if ("error" in fields) return fields;
-  await prisma.budgetRow.update({ where: { id: rowId }, data: fields.data });
+  await prisma.budgetRow.update({
+    where: { id: rowId },
+    data: {
+      ...fields.data,
+      splitType: fields.split?.type ?? null,
+      shares: { deleteMany: {}, create: fields.split ? shareRows(fields.split) : [] },
+    },
+  });
   revalidatePath(`/trips/${tripId}/money`);
   return { ok: true };
 }
@@ -155,6 +215,9 @@ export async function updateBudgetTable(tripId: string, tableId: string, _: unkn
   if (!isCurrency(currency)) return { error: t("errors.chooseCurrency") };
   const typedTitle = String(formData.get("title") ?? "").trim();
   const title = (typedTitle || "Budget table").slice(0, 80);
+  const memberIds = (await acceptedMembers(tripId)).map((member) => member.userId);
+  const read = readSplit(formData, memberIds, { allowExact: false });
+  if ("error" in read) return { error: t(`errors.${read.error}`) };
 
   // Rows typed in another currency follow the table into its new one. The rest keep their numbers, as before.
   const reconverted = [];
@@ -168,7 +231,12 @@ export async function updateBudgetTable(tripId: string, tableId: string, _: unkn
   await prisma.$transaction([
     prisma.budgetTable.update({
       where: { id: tableId },
-      data: { title, currency },
+      data: {
+        title,
+        currency,
+        splitType: read.split.type,
+        shares: { deleteMany: {}, create: shareRows(read.split) },
+      },
     }),
     ...reconverted,
   ]);
@@ -194,7 +262,7 @@ export async function addBudgetRowToPlan(tripId: string, rowId: string) {
   const { user } = await requireTrip(tripId);
   const row = await prisma.budgetRow.findFirst({
     where: { id: rowId, table: { tripId } },
-    include: { table: true },
+    include: { shares: true, table: { include: { shares: true } } },
   });
   if (!row) return { error: t("errors.rowNotFound") };
   if (row.expenseId) return { error: t("errors.alreadyPlanned") };
@@ -207,6 +275,11 @@ export async function addBudgetRowToPlan(tripId: string, rowId: string) {
   ]);
   if (!trip) return { error: t("errors.tripNotFound") };
   const memberIds = members.map((member) => member.userId);
+  // The expense is shared the way the row is: by the row's own split, else the table's.
+  const split = effectiveSplit(row.splitType ? storedSplit(row.splitType, row.shares) : null, storedSplit(row.table.splitType, row.table.shares));
+  const typedAmount = row.originalAmount == null ? amount : Number(row.originalAmount);
+  const parts = splitRow(amount, typedAmount, split, memberIds);
+  if ("problem" in parts) return { error: t(`errors.${parts.problem}`) };
   const created = await createExpenseRecord({
     tripId,
     phase: "PLANNED",
@@ -217,9 +290,9 @@ export async function addBudgetRowToPlan(tripId: string, rowId: string) {
     date: row.startDate ?? trip.startDate,
     notes: row.note,
     paidById: user.id,
-    splitType: "EQUAL",
-    participantIds: memberIds,
-    inputs: [],
+    splitType: split.type === "EQUAL" ? "EQUAL" : "EXACT",
+    participantIds: parts.shares.map((share) => share.userId),
+    inputs: parts.shares,
     manualRate: null,
     memberIds,
   });
@@ -283,7 +356,8 @@ export async function importBudgetWorkbook(tripId: string, _: unknown, formData:
         return {
           ...table,
           currency: isCurrency(currency) ? currency : trip.baseCurrency,
-          rows: table.rows.map((row) => ({ ...row, paidById: null })),
+          split: null,
+          rows: table.rows.map((row) => ({ ...row, paidById: null, split: null })),
         };
       }),
     );
@@ -301,6 +375,8 @@ export async function importBudgetWorkbook(tripId: string, _: unknown, formData:
           kind: table.kind,
           currency: table.currency,
           sortOrder: order,
+          splitType: table.split?.type ?? "EQUAL",
+          shares: { create: table.split ? shareRows(table.split) : [] },
           rows: {
             create: table.rows.map((row, index) => ({
               label: row.label,
@@ -310,6 +386,8 @@ export async function importBudgetWorkbook(tripId: string, _: unknown, formData:
               endDate: row.endDate,
               paidById: row.paidById,
               sortOrder: index,
+              splitType: row.split?.type ?? null,
+              shares: { create: row.split ? shareRows(row.split) : [] },
             })),
           },
         },

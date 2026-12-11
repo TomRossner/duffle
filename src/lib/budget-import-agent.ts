@@ -28,7 +28,27 @@ How to build the tables:
 - startDate and endDate are YYYY-MM-DD for the dates the cost covers. A row for one day or one night has the same startDate and endDate. Use the trip's year when the sheet gives a day and month only. Leave both out when there are no dates.
 - note keeps the useful details from the row in one short sentence of at most 200 characters, such as what the price includes, a booking requirement, or a flight number. Leave it out when there is nothing to add. Don't copy links.
 - paidById is a traveler id from the travelers list, only when the row clearly names that traveler as the payer. Otherwise leave it out.
+
+How costs are shared between travelers (split). Leave split out unless the workbook says how a cost is shared; leaving it out shares it evenly between everyone on the trip.
+- A traveler is named in a split by their id from the travelers list. Match names, first names or initials in the sheet to that list; when someone in the sheet is not on the list, or you are unsure who is meant, leave the split out.
+- Put a split on a table when all of its costs are shared the same way: type EQUAL with shares listing only the travelers who share them (for example a car only two of them use), or type PERCENT with each traveler's percent adding up to 100 (for example "split 60/40").
+- Put a split on a row only when that row is shared differently from its table. A row can also use type EXACT, with each traveler's amount in the table's currency adding up to the row's amount, for example when the sheet has a column per traveler or says "Dana 120, Tom 80".
+- A table built from a sheet or block that belongs to one traveler (for example a sheet named after them, or a "Tom's costs" heading) gets an EQUAL split with that traveler alone.
+- When the sheet already shows each traveler's part next to a combined total, keep one row with the total as amount and an EXACT split with the parts, instead of a row per traveler.
+- In EQUAL splits give travelerId only; in PERCENT give percent; in EXACT give amount.
 - Never invent costs that are not in the workbook.`;
+
+// Optional rather than nullable throughout: Gemini rejects tool schemas with nullable types.
+const splitInput = z.object({
+  type: z.enum(["EQUAL", "EXACT", "PERCENT"]).describe("EQUAL, EXACT (rows only) or PERCENT."),
+  shares: z.array(
+    z.object({
+      travelerId: z.string().describe("Traveler id from the travelers list."),
+      amount: z.number().optional().describe("EXACT only: this traveler's part in the table's currency."),
+      percent: z.number().optional().describe("PERCENT only: this traveler's percent."),
+    }),
+  ),
+});
 
 const saveTablesInput = z.object({
   tables: z
@@ -37,6 +57,7 @@ const saveTablesInput = z.object({
         title: z.string().describe("Short table title."),
         kind: z.enum(IMPORT_TABLE_KINDS).describe("FLIGHT, LODGING, CAR, or CUSTOM."),
         currency: z.string().describe("ISO currency code for the amounts."),
+        split: splitInput.optional().describe("How every row is shared, EQUAL or PERCENT. Omit to share evenly between everyone."),
         rows: z
           .array(
             z.object({
@@ -47,6 +68,7 @@ const saveTablesInput = z.object({
               startDate: z.string().optional().describe("YYYY-MM-DD. Omit when unknown."),
               endDate: z.string().optional().describe("YYYY-MM-DD. Omit when unknown."),
               paidById: z.string().optional().describe("Traveler id of the payer. Omit when unknown."),
+              split: splitInput.optional().describe("Only when this row is shared differently from its table. Omit to follow the table."),
             }),
           ),
       }),

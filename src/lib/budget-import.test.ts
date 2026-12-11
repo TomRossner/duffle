@@ -88,6 +88,53 @@ test("checkProposedTables reports every problem so the agent can retry", () => {
   }
 });
 
+test("checkProposedTables keeps splits, dropping an even split between everyone", () => {
+  const result = checkProposedTables(
+    [
+      table({
+        split: { type: "PERCENT", shares: [{ travelerId: "u1", percent: 60 }, { travelerId: "u2", percent: 40 }] },
+        rows: [
+          { label: "Car", amount: 200, split: { type: "EXACT", shares: [{ travelerId: "u1", amount: 150 }, { travelerId: "u2", amount: 50 }] } },
+          { label: "Fuel", amount: 40, split: { type: "EQUAL", shares: [{ travelerId: "u1" }, { travelerId: "u2" }] } },
+          { label: "Snacks", amount: 12, split: { type: "EQUAL", shares: [{ travelerId: "u2" }] } },
+        ],
+      }),
+    ],
+    { currencies: ["EUR"], memberIds: ["u1", "u2"] },
+  );
+  assert.ok(result.ok);
+  const [checked] = result.tables;
+  assert.deepEqual(checked.split, {
+    type: "PERCENT",
+    shares: [
+      { userId: "u1", amount: null, percent: 60 },
+      { userId: "u2", amount: null, percent: 40 },
+    ],
+  });
+  assert.deepEqual(checked.rows[0].split?.shares.map((share) => share.amount), [150, 50]);
+  assert.equal(checked.rows[1].split, null);
+  assert.deepEqual(checked.rows[2].split, { type: "EQUAL", shares: [{ userId: "u2", amount: null, percent: null }] });
+});
+
+test("checkProposedTables reports splits that do not add up", () => {
+  const result = checkProposedTables(
+    [
+      table({
+        split: { type: "EXACT", shares: [{ travelerId: "u1", amount: 1 }] },
+        rows: [
+          { label: "Car", amount: 200, split: { type: "EXACT", shares: [{ travelerId: "u1", amount: 150 }] } },
+          { label: "Fuel", amount: 40, split: { type: "PERCENT", shares: [{ travelerId: "u1", percent: 50 }, { travelerId: "nobody", percent: 50 }] } },
+        ],
+      }),
+    ],
+    { currencies: ["EUR"], memberIds: ["u1", "u2"] },
+  );
+  assert.ok(!result.ok);
+  for (const fragment of ['Table 1 split has split type "EXACT"', "adding up to 150", '"nobody"', "do not add up to 100"]) {
+    assert.match(result.error, new RegExp(fragment));
+  }
+});
+
 test("checkProposedTables needs at least one table", () => {
   assert.deepEqual(checkProposedTables([], options), { ok: false, error: "Save at least one table." });
 });

@@ -63,6 +63,17 @@ export function readWorkbook(buffer: Uint8Array): ImportSheet[] {
 export const IMPORT_TABLE_KINDS = ["FLIGHT", "LODGING", "CAR", "CUSTOM"] as const;
 export type ImportTableKind = (typeof IMPORT_TABLE_KINDS)[number];
 
+/** How the agent says a cost is shared. Shape matches BudgetSplit in budget-split.ts. */
+export type ProposedSplit = {
+  type: "EQUAL" | "EXACT" | "PERCENT";
+  shares: { travelerId: string; amount?: number | null; percent?: number | null }[];
+};
+
+export type CheckedSplit = {
+  type: "EQUAL" | "EXACT" | "PERCENT";
+  shares: { userId: string; amount: number | null; percent: number | null }[];
+};
+
 export type ProposedRow = {
   label: string;
   amount: number;
@@ -70,12 +81,14 @@ export type ProposedRow = {
   startDate?: string | null;
   endDate?: string | null;
   paidById?: string | null;
+  split?: ProposedSplit | null;
 };
 
 export type ProposedTable = {
   title: string;
   kind: ImportTableKind;
   currency: string;
+  split?: ProposedSplit | null;
   rows: ProposedRow[];
 };
 
@@ -83,6 +96,8 @@ export type CheckedTable = {
   title: string;
   kind: ImportTableKind;
   currency: string;
+  /** Null shares the rows evenly between everyone on the trip. */
+  split: CheckedSplit | null;
   rows: {
     label: string;
     amount: number;
@@ -90,6 +105,8 @@ export type CheckedTable = {
     startDate: Date | null;
     endDate: Date | null;
     paidById: string | null;
+    /** Null follows the table's split. */
+    split: CheckedSplit | null;
   }[];
 };
 
@@ -171,6 +188,62 @@ function cleanText(value: string | null | undefined, limit: number) {
   return text ? text.slice(0, limit) : null;
 }
 
+const cents = (value: number) => Math.round(value * 100);
+
+/**
+ * Check a proposed split, adding what is wrong to `problems`.
+ * A table split is EQUAL or PERCENT; a row can also be EXACT, in amounts adding up to `amount`.
+ * EQUAL between every traveler comes back as null, the default, so people who join later are included.
+ */
+function checkProposedSplit(
+  split: ProposedSplit | null | undefined,
+  at: string,
+  { members, allowExact, amount }: { members: Set<string>; allowExact: boolean; amount: number },
+  problems: string[],
+): CheckedSplit | null {
+  if (!split) return null;
+  const allowed = allowExact ? ["EQUAL", "EXACT", "PERCENT"] : ["EQUAL", "PERCENT"];
+  if (!allowed.includes(split.type)) {
+    problems.push(`${at} has split type "${split.type}"; use ${allowed.join(" or ")}.`);
+    return null;
+  }
+  const shares: CheckedSplit["shares"] = [];
+  const seen = new Set<string>();
+  for (const share of split.shares ?? []) {
+    const userId = share.travelerId?.trim() ?? "";
+    if (!members.has(userId)) {
+      problems.push(`${at} splits with "${share.travelerId}", which is not a traveler id; leave the split out when unsure.`);
+      continue;
+    }
+    if (seen.has(userId)) {
+      problems.push(`${at} lists traveler "${userId}" twice in its split.`);
+      continue;
+    }
+    seen.add(userId);
+    shares.push({
+      userId,
+      amount: split.type === "EXACT" ? Math.round(Number(share.amount ?? 0) * 100) / 100 : null,
+      percent: split.type === "PERCENT" ? Math.round(Number(share.percent ?? 0) * 100) / 100 : null,
+    });
+  }
+  if (shares.length === 0) {
+    problems.push(`${at} has a split with no travelers; leave the split out to share evenly between everyone.`);
+    return null;
+  }
+  if (split.type === "PERCENT" && shares.reduce((sum, share) => sum + cents(share.percent ?? 0), 0) !== 10000) {
+    problems.push(`${at} has split percents that do not add up to 100.`);
+  }
+  if (split.type === "EXACT") {
+    const sum = shares.reduce((total, share) => total + cents(share.amount ?? 0), 0);
+    if (sum !== cents(amount)) problems.push(`${at} has split amounts adding up to ${sum / 100}, not the row's amount ${amount}.`);
+  }
+  if (shares.some((share) => (share.amount ?? 0) < 0 || (share.percent ?? 0) < 0)) {
+    problems.push(`${at} has a negative split share.`);
+  }
+  if (split.type === "EQUAL" && shares.length === members.size) return null;
+  return { type: split.type, shares };
+}
+
 /**
  * Check the agent's tables against what the database accepts.
  * Problems come back as one message the agent can act on, so it can call the tool again.
@@ -191,6 +264,7 @@ export function checkProposedTables(
     if (!currencies.includes(currency)) problems.push(`${where} has currency "${table.currency}"; use one of ${currencies.join(", ")}.`);
     if (!(IMPORT_TABLE_KINDS as readonly string[]).includes(table.kind)) problems.push(`${where} has an unknown kind.`);
 
+    const split = checkProposedSplit(table.split, `${where} split`, { members, allowExact: false, amount: 0 }, problems);
     const rows: CheckedTable["rows"] = [];
     table.rows.forEach((row, rowIndex) => {
       const at = `${where}, row ${rowIndex + 1}`;
@@ -214,10 +288,11 @@ export function checkProposedTables(
         startDate,
         endDate,
         paidById,
+        split: checkProposedSplit(row.split, `${at} split`, { members, allowExact: true, amount }, problems),
       });
     });
     if (table.rows.length === 0) problems.push(`${where} has no rows; leave it out.`);
-    checked.push({ title: title ?? "", kind: table.kind, currency, rows });
+    checked.push({ title: title ?? "", kind: table.kind, currency, split, rows });
   });
 
   if (tables.length === 0) problems.push("Save at least one table.");

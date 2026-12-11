@@ -27,20 +27,26 @@ export function SplitTypeIcon({ splitType, className }: { splitType: string; cla
   );
 }
 
-/** Segmented picker for the split type; submits as `name`. */
+/** Segmented picker for the split type; submits as `name`. `types` limits the choices, all three by default. */
 export function SplitTypePicker({
   name,
   value,
   onValueChange,
+  types,
 }: {
   name: string;
   value: string;
   onValueChange: (value: string) => void;
+  types?: readonly (typeof SPLIT_TYPES)[number]["id"][];
 }) {
   const t = useT("money");
+  const shown = types ? SPLIT_TYPES.filter((type) => types.includes(type.id)) : SPLIT_TYPES;
   return (
-    <div role="radiogroup" className="grid h-11 grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:h-8 sm:p-0.5">
-      {SPLIT_TYPES.map(({ id, label, description, Icon }) => (
+    <div
+      role="radiogroup"
+      className={cn("grid h-11 gap-1 rounded-lg bg-muted p-1 sm:h-8 sm:p-0.5", shown.length === 2 ? "grid-cols-2" : "grid-cols-3")}
+    >
+      {shown.map(({ id, label, description, Icon }) => (
         <label
           key={id}
           title={t(description)}

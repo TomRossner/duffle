@@ -164,6 +164,8 @@ model User {
   expensesPaid       Expense[]          @relation("ExpensePayer")
   budgetRowsPaid     BudgetRow[]        @relation("BudgetRowPayer")
   expenseShares      ExpenseShare[]
+  budgetTableShares  BudgetTableShare[]
+  budgetRowShares    BudgetRowShare[]
   flightSeats        FlightTraveler[]
   notifications      Notification[]     @relation("NotificationRecipient")
   notificationsSent  Notification[]     @relation("NotificationActor")
@@ -466,10 +468,25 @@ model BudgetTable {
   currency  String
   sortOrder Int             @default(0)
   createdAt DateTime        @default(now())
+  /// How rows are shared between travelers unless a row has its own split: EQUAL or PERCENT. EQUAL with no shares means everyone on the trip.
+  splitType SplitType       @default(EQUAL)
   trip      Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
   rows      BudgetRow[]
+  shares    BudgetTableShare[]
 
   @@index([tripId])
+}
+
+model BudgetTableShare {
+  id      String      @id @default(cuid())
+  tableId String
+  userId  String
+  percent Decimal?    @db.Decimal(6, 2)
+  table   BudgetTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tableId, userId])
+  @@index([userId])
 }
 
 model BudgetRow {
@@ -486,12 +503,29 @@ model BudgetRow {
   sortOrder Int       @default(0)
   expenseId String?   @unique
   paidById  String?
+  /// Null follows the table's split. EQUAL with no shares means everyone on the trip.
+  splitType SplitType?
   table     BudgetTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
   expense   Expense?    @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   paidBy    User?       @relation("BudgetRowPayer", fields: [paidById], references: [id], onDelete: SetNull)
+  shares    BudgetRowShare[]
 
   @@index([tableId])
   @@index([paidById])
+}
+
+model BudgetRowShare {
+  id      String    @id @default(cuid())
+  rowId   String
+  userId  String
+  /// For EXACT, in the currency the row was typed in (originalCurrency, else the table's).
+  amount  Decimal?  @db.Decimal(12, 2)
+  percent Decimal?  @db.Decimal(6, 2)
+  row     BudgetRow @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([rowId, userId])
+  @@index([userId])
 }
 
 model ExpenseShare {

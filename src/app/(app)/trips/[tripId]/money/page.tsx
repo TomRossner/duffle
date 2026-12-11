@@ -21,6 +21,8 @@ import type { Translator } from "@/i18n/translate";
 import { formatDate, formatDateLong } from "@/lib/dates";
 import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
+import { storedSplit } from "@/lib/budget-split";
+import { convertToBase } from "@/lib/fx";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
@@ -59,11 +61,21 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
     }),
     prisma.budgetTable.findMany({
       where: { tripId },
-      include: { rows: { include: { paidBy: true }, orderBy: { sortOrder: "asc" } } },
+      include: { shares: true, rows: { include: { paidBy: true, shares: true }, orderBy: { sortOrder: "asc" } } },
       orderBy: { sortOrder: "asc" },
     }),
   ]);
 
+  // Each traveler's budget adds tables in other currencies at today's rate.
+  const otherCurrencies = [...new Set(budgetTables.map((table) => table.currency))].filter((code) => code !== trip.baseCurrency);
+  const rates: Record<string, number | null> = Object.fromEntries(
+    await Promise.all(
+      otherCurrencies.map(async (code) => {
+        const converted = await convertToBase(1, code, trip.baseCurrency);
+        return [code, "error" in converted ? null : converted.rate] as const;
+      }),
+    ),
+  );
   const people = members.map((member) => ({
     id: member.userId,
     name: firstName(member.user.name),
@@ -145,10 +157,12 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
           tripId={tripId}
           currency={trip.baseCurrency}
           members={people}
+          rates={rates}
           tables={budgetTables.map((table) => ({
             id: table.id,
             title: table.title,
             currency: table.currency,
+            split: storedSplit(table.splitType, table.shares),
             rows: table.rows.map((row) => ({
               id: row.id,
               label: row.label,
@@ -161,6 +175,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               paidBy: row.paidBy
                 ? { id: row.paidBy.id, name: firstName(row.paidBy.name), imageKey: row.paidBy.imageKey }
                 : null,
+              split: row.splitType ? storedSplit(row.splitType, row.shares) : null,
             })),
           }))}
         />
