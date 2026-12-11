@@ -1,4 +1,5 @@
 import { FlagStack } from "@/components/country-flag";
+import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { ShareTrip } from "@/components/share-trip";
 import { TripHero } from "@/components/trip-hero";
 import { TripBottomBar, TripSidebar, TripTabs } from "@/components/trip-nav";
@@ -20,11 +21,14 @@ export default async function TripLayout({
   params: Promise<{ tripId: string }>;
 }) {
   const { tripId } = await params;
-  const { trip } = await requireTrip(tripId);
-  const [t, destinations, members] = await Promise.all([
+  const { trip, membership } = await requireTrip(tripId);
+  const [t, destinations, members, scheduleCount, activityCount, stayCount] = await Promise.all([
     getT("trips"),
     prisma.destination.findMany({ where: { tripId }, select: { lat: true } }),
     acceptedMembers(tripId),
+    prisma.scheduleItem.count({ where: { tripId } }),
+    prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
+    prisma.stay.count({ where: { tripId } }),
   ]);
   const season = tripSeason({ ...trip, destinations });
   const timing = tripTiming(trip.startDate, trip.endDate);
@@ -46,7 +50,17 @@ export default async function TripLayout({
             ) : null
           }
           travelers={members.map((member) => member.user)}
-          action={<ShareTrip tripId={tripId} name={trip.name} url={tripJoinUrl(trip.joinToken)} />}
+          action={
+            <>
+              <EditTripDialog
+                trip={trip}
+                isAdmin={membership.role === "ADMIN"}
+                datedPlans={scheduleCount + activityCount + stayCount}
+                automaticSeason={tripSeason({ ...trip, banner: null, destinations })}
+              />
+              <ShareTrip tripId={tripId} name={trip.name} url={tripJoinUrl(trip.joinToken)} />
+            </>
+          }
         />
         <TripTabs tripId={tripId} />
         <div className="min-w-0 animate-fade-up">{children}</div>

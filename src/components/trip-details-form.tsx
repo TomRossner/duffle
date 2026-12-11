@@ -17,7 +17,7 @@ function daysBetween(from: string, to: string) {
 
 /**
  * The trip details form. When the start date moves and the trip has dated plans, it asks whether to
- * move the plans, activities and destinations by the same number of days before saving.
+ * move the plans, activities, stays and destinations by the same number of days before saving.
  */
 export function TripDetailsForm({
   action,
@@ -30,7 +30,7 @@ export function TripDetailsForm({
   submitLabel: string;
   /** The saved start date, YYYY-MM-DD. */
   startDate: string;
-  /** How many plans and activities have a date, so the question is only asked when something would move. */
+  /** How many plans, activities and stays have a date, so the question is only asked when something would move. */
   datedPlans: number;
   children: React.ReactNode;
 }) {

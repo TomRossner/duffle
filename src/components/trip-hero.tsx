@@ -73,7 +73,8 @@ export function TripHero({
                 {name}
               </h1>
             </div>
-            {action ? <div className="shrink-0">{action}</div> : null}
+            {/* Edit and Share live on the trip home; the other sections keep a slim banner. */}
+            {home && action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]">

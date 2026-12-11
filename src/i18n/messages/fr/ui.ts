@@ -15,6 +15,19 @@ const ui: Translation<Messages["ui"]> = {
   rateSame: "Les montants en {base} n'ont pas besoin de conversion.",
   rateHint: "Combien de {base} vaut un {currency}. Laissez vide pour utiliser le taux du jour.",
   tripCurrency: "Devise du voyage",
+  dateRange: {
+    dates: "Dates",
+    date: "Date",
+    placeholder: "Choisir les dates",
+    placeholderOne: "Choisir une date",
+    pickStart: "Choisissez le premier jour",
+    pickEnd: "Choisissez maintenant le dernier jour",
+    previousMonth: "Mois précédent",
+    nextMonth: "Mois suivant",
+    clear: "Effacer",
+    required: "Choisissez les dates.",
+    requiredOne: "Choisissez une date.",
+  },
 };
 
 export default ui;

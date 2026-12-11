@@ -12,6 +12,19 @@ const ui = {
   rateSame: "Amounts in {base} need no conversion.",
   rateHint: "How many {base} one {currency} is worth. Leave empty to use that day's rate.",
   tripCurrency: "Trip currency",
+  dateRange: {
+    dates: "Dates",
+    date: "Date",
+    placeholder: "Choose dates",
+    placeholderOne: "Choose a date",
+    pickStart: "Choose the first day",
+    pickEnd: "Now choose the last day",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    clear: "Clear",
+    required: "Choose the dates.",
+    requiredOne: "Choose a date.",
+  },
 };
 
 export default ui;

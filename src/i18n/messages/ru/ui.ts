@@ -15,6 +15,19 @@ const ui: Translation<Messages["ui"]> = {
   rateSame: "Суммы в {base} не нужно пересчитывать.",
   rateHint: "Сколько {base} стоит один {currency}. Оставьте пустым, чтобы взять курс того дня.",
   tripCurrency: "Валюта поездки",
+  dateRange: {
+    dates: "Даты",
+    date: "Дата",
+    placeholder: "Выберите даты",
+    placeholderOne: "Выберите дату",
+    pickStart: "Выберите первый день",
+    pickEnd: "Теперь выберите последний день",
+    previousMonth: "Предыдущий месяц",
+    nextMonth: "Следующий месяц",
+    clear: "Очистить",
+    required: "Выберите даты.",
+    requiredOne: "Выберите дату.",
+  },
 };
 
 export default ui;

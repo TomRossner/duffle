@@ -8,6 +8,7 @@ import { readTripCountries } from "@/lib/account-details";
 import { CURRENCIES } from "@/lib/constants";
 import { parseDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { isSeason } from "@/lib/season";
 import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip } from "@/lib/notify";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
@@ -61,18 +62,21 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
   const coverNote = String(formData.get("coverNote") ?? "").trim() || null;
   const countries = readTripCountries(formData);
   const shiftPlans = formData.get("shiftPlans") === "1";
+  // Anything but a season means the banner follows the trip's dates and places.
+  const bannerValue = formData.get("banner");
+  const banner = isSeason(bannerValue) ? bannerValue : null;
 
   if (name.length < 2) return { error: t("errors.name") };
   if (!startDate || !endDate) return { error: t("errors.dates") };
   if (endDate < startDate) return { error: t("errors.endBeforeStart") };
 
-  // Moving the start can carry the trip's plans, activities and destinations along by the same days.
-  // Flights and stays are real bookings, so they keep their dates.
+  // Moving the start can carry the trip's plans, activities, stays and destinations along by the same days.
+  // Flights are fixed bookings, so they keep their dates.
   const days = Math.round((startDate.getTime() - trip.startDate.getTime()) / DAY_MS);
   await prisma.$transaction([
     prisma.trip.update({
       where: { id: tripId },
-      data: { name, startDate, endDate, countries, coverNote },
+      data: { name, startDate, endDate, countries, coverNote, banner },
     }),
     ...(shiftPlans && days !== 0
       ? [
@@ -84,6 +88,10 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
             SET "startAt" = "startAt" + make_interval(days => ${days}::int),
                 "endAt" = "endAt" + make_interval(days => ${days}::int)
             WHERE "destinationId" IN (SELECT "id" FROM "Destination" WHERE "tripId" = ${tripId})`,
+          prisma.$executeRaw`UPDATE "Stay"
+            SET "checkIn" = "checkIn" + make_interval(days => ${days}::int),
+                "checkOut" = "checkOut" + make_interval(days => ${days}::int)
+            WHERE "tripId" = ${tripId}`,
           prisma.$executeRaw`UPDATE "Destination"
             SET "startDate" = "startDate" + ${days}::int,
                 "endDate" = "endDate" + ${days}::int

@@ -9,6 +9,7 @@ import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField, type FileReader } from "@/components/document-file-field";
 import { CostFields, Field, Select } from "@/components/fields";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { CopyButton } from "@/components/copy-button";
 import { MemberTag } from "@/components/member-tag";
 import { PageHeader } from "@/components/page-header";
@@ -197,14 +198,13 @@ function PolicyFields({
           ))}
         </Select>
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("starts")}>
-          <Input name="startDate" type="date" defaultValue={defaults?.startDate} required />
-        </Field>
-        <Field label={t("ends")}>
-          <Input name="endDate" type="date" defaultValue={defaults?.endDate} required />
-        </Field>
-      </div>
+      <DateRangePicker
+        startName="startDate"
+        endName="endDate"
+        defaultStart={defaults?.startDate}
+        defaultEnd={defaults?.endDate}
+        required
+      />
       <Field label={t("notes")}>
         <Textarea name="notes" rows={2} defaultValue={defaults?.notes} />
       </Field>

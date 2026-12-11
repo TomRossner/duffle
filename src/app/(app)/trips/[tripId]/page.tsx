@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CloudSun, Luggage, MapPinned, Pencil, Plus, Trash2, UserPlus, Users, Wallet } from "lucide-react";
-import { ActionForm, InlineAction } from "@/components/action-form";
-import { CountriesPicker } from "@/components/countries-picker";
+import { ArrowRight, CalendarClock, CloudSun, Luggage, MapPinned, Plus, UserPlus, Users, Wallet } from "lucide-react";
+import { ActionForm } from "@/components/action-form";
 import { DestinationRow } from "@/components/destination-card";
-import { Field, FieldGroup } from "@/components/fields";
+import { Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
@@ -12,14 +11,12 @@ import { MemberTag } from "@/components/member-tag";
 import { Money } from "@/components/money-view";
 import { ProgressRing } from "@/components/progress-ring";
 import { ShareJoinLinkButton } from "@/components/share-trip";
-import { TripDetailsForm } from "@/components/trip-details-form";
 import { WeatherArt } from "@/components/weather-art";
 import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
@@ -29,7 +26,7 @@ import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { ACTIVITY_COLORS, isActivityTag } from "@/lib/tag-meta";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
-import { createInvite, deleteTrip, makeAdmin, removeMember, updateTrip } from "@/lib/actions/trips";
+import { createInvite, makeAdmin, removeMember } from "@/lib/actions/trips";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +82,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
 
-  const [members, invites, destinations, expenses, scheduleCount, activityCount, plans, activities, flights, weather, bags] =
+  const [members, invites, destinations, expenses, plans, activities, flights, weather, bags] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
@@ -94,8 +91,6 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         where: { tripId, OR: [{ phase: "ACTUAL" }, { phase: "PLANNED", paid: true }] },
         include: { shares: true },
       }),
-      prisma.scheduleItem.count({ where: { tripId } }),
-      prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
       prisma.scheduleItem.findMany({
         where: { tripId, startAt: { gte: today } },
         orderBy: { startAt: "asc" },
@@ -447,55 +442,6 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           </ol>
         )}
       </HomeCard>
-
-      <div className="flex justify-center lg:col-span-6">
-        <FormDialog title={t("overview.editTitle")} icon={<Pencil />} triggerLabel={t("home.editTrip")} triggerVariant="ghost">
-          <TripDetailsForm
-            action={updateTrip.bind(null, tripId)}
-            submitLabel={t("overview.saveDetails")}
-            startDate={formatDate(trip.startDate)}
-            datedPlans={scheduleCount + activityCount}
-          >
-            <Field label={t("overview.name")}>
-              <Input name="name" defaultValue={trip.name} required />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t("dates.start")}>
-                <Input name="startDate" type="date" defaultValue={formatDate(trip.startDate)} required />
-              </Field>
-              <Field label={t("dates.end")}>
-                <Input name="endDate" type="date" defaultValue={formatDate(trip.endDate)} required />
-              </Field>
-            </div>
-            <FieldGroup label={t("overview.countries")}>
-              <CountriesPicker defaultValue={trip.countries} />
-            </FieldGroup>
-            <Field label={t("overview.note")}>
-              <Textarea name="coverNote" defaultValue={trip.coverNote ?? ""} rows={3} />
-            </Field>
-          </TripDetailsForm>
-          {isAdmin ? (
-            <div className="mt-6 grid gap-3 rounded-2xl bg-destructive/[0.06] p-4 ring-1 ring-destructive/15">
-              <div className="flex items-start gap-3">
-                <IconTile tone="bg-destructive/10 text-destructive" size="sm">
-                  <Trash2 />
-                </IconTile>
-                <div className="grid gap-0.5">
-                  <p className="font-medium">{t("home.dangerZone")}</p>
-                  <p className="text-sm text-muted-foreground">{t("home.dangerHint")}</p>
-                </div>
-              </div>
-              <InlineAction
-                action={deleteTrip.bind(null, tripId)}
-                label={t("overview.deleteTrip")}
-                variant="destructive"
-                confirmMessage={t("overview.confirmDelete", { name: trip.name })}
-                fullWidth
-              />
-            </div>
-          ) : null}
-        </FormDialog>
-      </div>
     </div>
   );
 }

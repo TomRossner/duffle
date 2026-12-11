@@ -7,6 +7,7 @@ import { focusPin, PIN_EVENT, type PinEventDetail } from "@/components/map-view"
 import { cn } from "@/lib/utils";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { Field } from "@/components/fields";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { FormDialog, useCloseFormDialog } from "@/components/form-dialog";
 import { PlaceSearch } from "@/components/place-search";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -312,14 +313,7 @@ function EditDestinationForm({
       <Field label={t("form.name")}>
         <Input name="name" key={place?.placeId ?? destination.id} defaultValue={place?.name ?? destination.name} required />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("form.firstDay")}>
-          <Input name="startDate" type="date" defaultValue={destination.startDate} required />
-        </Field>
-        <Field label={t("form.lastDay")}>
-          <Input name="endDate" type="date" defaultValue={destination.endDate} required />
-        </Field>
-      </div>
+      <DateRangePicker startName="startDate" endName="endDate" defaultStart={destination.startDate} defaultEnd={destination.endDate} required />
       <p className="text-xs text-muted-foreground">{dateHint}</p>
       <Field label={t("form.note")}>
         <Textarea name="notes" rows={2} defaultValue={destination.notes ?? ""} placeholder={t("form.optional")} />

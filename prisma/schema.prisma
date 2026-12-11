@@ -192,6 +192,8 @@ model Trip {
   baseCurrency String   @default("USD")
   countries    String[] @default([])
   coverNote    String?
+  /// The banner's season ("spring", "summer", "autumn" or "winter"), or null to follow the trip's dates and places.
+  banner       String?
   joinToken    String   @unique
   ownerId      String
   owner        User     @relation("TripOwner", fields: [ownerId], references: [id])

@@ -9,7 +9,7 @@ import { DeleteDialog } from "@/components/delete-dialog";
 import { FormDialog } from "@/components/form-dialog";
 import { CostFields, Field, Select } from "@/components/fields";
 import { DirectionsButton } from "@/components/place-links";
-import { DateAndTime, StayEditor, type StayDraft } from "@/components/plan-form";
+import { StayDatesFields, StayEditor, type StayDraft } from "@/components/plan-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -289,14 +289,7 @@ export function StayFormToggle({
               ))}
             </Select>
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="grid grid-cols-2 gap-3">
-              <DateAndTime name="checkIn" dateLabel={t("page.checkIn")} timeLabel={t("form.time")} required />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <DateAndTime name="checkOut" dateLabel={t("page.checkOut")} timeLabel={t("form.time")} required />
-            </div>
-          </div>
+          <StayDatesFields checkInLabel={t("page.checkIn")} checkOutLabel={t("page.checkOut")} />
           <Field label={t("form.confirmation")}>
             <Input name="confirmation" />
           </Field>

@@ -4,9 +4,11 @@ import { Menu } from "@base-ui/react/menu";
 import { EllipsisVertical, FileSpreadsheet, Pencil, Plus, Sheet, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
+import { CheckBox } from "@/components/checkbox";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { FormDialog } from "@/components/form-dialog";
 import { CurrencySelect, Field, Select } from "@/components/fields";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { MemberTag } from "@/components/member-tag";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -24,8 +26,8 @@ import {
 } from "@/lib/actions/budget-sheets";
 import { useLocale, useT } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
-import { formatDateLong } from "@/lib/dates";
-import { formatMoney } from "@/lib/utils";
+import { formatDateRange } from "@/lib/dates";
+import { cn, formatMoney } from "@/lib/utils";
 
 type Person = { id: string; name: string; imageKey?: string | null };
 
@@ -51,9 +53,9 @@ const menuItemClass =
 
 function rowWhen(row: BudgetRowView, locale: Locale) {
   if (!row.startDate) return null;
-  const start = formatDateLong(new Date(`${row.startDate}T00:00:00.000Z`), locale);
-  if (!row.endDate || row.startDate === row.endDate) return start;
-  return `${start} – ${formatDateLong(new Date(`${row.endDate}T00:00:00.000Z`), locale)}`;
+  const start = new Date(`${row.startDate}T00:00:00.000Z`);
+  const end = row.endDate ? new Date(`${row.endDate}T00:00:00.000Z`) : start;
+  return formatDateRange(start, end, locale);
 }
 
 function ActionMenu({ label, children }: { label: string; children: React.ReactNode }) {
@@ -153,12 +155,13 @@ function RowFields({
         <Field label={t("form.notes")}>
           <Textarea name="note" defaultValue={row?.note ?? ""} rows={2} />
         </Field>
-        <Field label={t("form.from")}>
-          <Input name="startDate" type="date" defaultValue={row?.startDate ?? ""} />
-        </Field>
-        <Field label={t("sheets.until")}>
-          <Input name="endDate" type="date" defaultValue={row?.endDate ?? ""} />
-        </Field>
+        <DateRangePicker
+          startName="startDate"
+          endName="endDate"
+          defaultStart={row?.startDate ?? ""}
+          defaultEnd={row?.endDate ?? ""}
+          className="sm:col-span-2"
+        />
       </div>
     </>
   );
@@ -181,6 +184,17 @@ export function BudgetSheets({
   const [editingTable, setEditingTable] = useState<string | null>(null);
   const [editingRow, setEditingRow] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<null | { message: string; run: () => void }>(null);
+  // Rows left out of the totals. Tracking the excluded ones keeps new rows counted by default.
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => new Set());
+  const setIncluded = (ids: string[], included: boolean) =>
+    setExcluded((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (included) next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
 
   return (
     <section className="grid gap-4">
@@ -215,7 +229,9 @@ export function BudgetSheets({
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {tables.map((table) => {
-            const total = table.rows.reduce((sum, row) => sum + row.amount, 0);
+            const selected = table.rows.filter((row) => !excluded.has(row.id));
+            const total = selected.reduce((sum, row) => sum + row.amount, 0);
+            const allSelected = selected.length === table.rows.length;
             return (
               <Card key={table.id}>
                 <CardHeader>
@@ -269,8 +285,16 @@ export function BudgetSheets({
                             <RowFields row={row} members={members} />
                           </ActionForm>
                         </FormDialog>
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
+                          <div className="flex items-start gap-3">
+                            {/* The margin sits on a wrapper: on the input itself it would shift the box off its checkmark. */}
+                            <span className="mt-0.5 flex">
+                              <CheckBox
+                                checked={!excluded.has(row.id)}
+                                onChange={(event) => setIncluded([row.id], event.currentTarget.checked)}
+                                aria-label={t("sheets.countRow", { name: row.label })}
+                              />
+                            </span>
+                            <div className={cn("min-w-0 flex-1", excluded.has(row.id) && "opacity-50")}>
                               <p className="font-medium">{row.label}</p>
                               {rowWhen(row, locale) ? <p className="text-xs text-muted-foreground">{rowWhen(row, locale)}</p> : null}
                               {row.paidBy ? (
@@ -282,7 +306,9 @@ export function BudgetSheets({
                               {row.note ? <p className="text-xs text-muted-foreground">{row.note}</p> : null}
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
-                              <span className="text-sm">{formatMoney(row.amount, table.currency, locale)}</span>
+                              <span className={cn("text-sm", excluded.has(row.id) && "text-muted-foreground line-through")}>
+                                {formatMoney(row.amount, table.currency, locale)}
+                              </span>
                               <ActionMenu label={tCommon("actionsFor", { name: row.label })}>
                                 <Menu.Item className={menuItemClass} onClick={() => setEditingRow(row.id)}>
                                   <Pencil className="size-3.5" />
@@ -306,8 +332,30 @@ export function BudgetSheets({
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-center justify-between border-t pt-2 text-sm font-medium">
-                    <span>{t("sheets.total")}</span>
+                  <div className="flex items-center gap-3 border-t pt-2 text-sm font-medium">
+                    {table.rows.length > 1 ? (
+                      <CheckBox
+                        checked={allSelected}
+                        ref={(input) => {
+                          if (input) input.indeterminate = !allSelected && selected.length > 0;
+                        }}
+                        onChange={(event) =>
+                          setIncluded(
+                            table.rows.map((row) => row.id),
+                            event.currentTarget.checked,
+                          )
+                        }
+                        aria-label={t("sheets.countAll")}
+                      />
+                    ) : null}
+                    <span className="flex-1">
+                      {t("sheets.total")}
+                      {allSelected ? null : (
+                        <span className="ms-1.5 text-xs font-normal text-muted-foreground">
+                          {t("sheets.selectedRows", { count: selected.length, total: table.rows.length })}
+                        </span>
+                      )}
+                    </span>
                     <span>{formatMoney(total, table.currency, locale)}</span>
                   </div>
                   <FormDialog

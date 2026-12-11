@@ -50,13 +50,22 @@ export function seasonToday(country?: string | null, now: Date = new Date()): Se
   return seasonFor(now, country ? hemisphereOfCountries([country]) : "north");
 }
 
-/** A trip's season: taken at the middle of the trip, where its destinations are. */
+export function isSeason(value: unknown): value is Season {
+  return typeof value === "string" && (SEASONS as readonly string[]).includes(value);
+}
+
+/**
+ * A trip's season: the banner its travelers chose, or else the season at the middle of the trip,
+ * where its destinations are.
+ */
 export function tripSeason(trip: {
   startDate: Date;
   endDate: Date;
   countries?: readonly string[];
   destinations?: readonly { lat: number }[];
+  banner?: string | null;
 }): Season {
+  if (isSeason(trip.banner)) return trip.banner;
   const middle = new Date((trip.startDate.getTime() + trip.endDate.getTime()) / 2);
   const places = trip.destinations ?? [];
   const hemisphere =

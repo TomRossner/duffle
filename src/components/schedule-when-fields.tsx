@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckBox } from "@/components/checkbox";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { Field } from "@/components/fields";
 import { Input } from "@/components/ui/input";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
@@ -72,44 +73,33 @@ export function ScheduleWhenFields({
         {t("when.allDay")}
       </label>
 
-      <div className={cn("grid gap-3", !allDay && "sm:grid-cols-2")}>
-        <div className={cn("grid gap-3", !allDay && "grid-cols-2")}>
-          <Field label={allDay ? t("when.day") : t("when.starts")}>
+      <DateRangePicker
+        label={allDay ? t("when.day") : undefined}
+        single={allDay}
+        value={{ start: startDate, end: endDate }}
+        onChange={(range) => {
+          setStartDate(range.start);
+          setEndDate(range.end);
+        }}
+        required={required || allDay || startTime.length > 0}
+        openTo={tripDays[0]}
+      />
+      {!allDay ? (
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("when.starts")}>
             <Input
-              type="date"
-              value={startDate}
-              required={required || allDay || startTime.length > 0}
-              onChange={(event) => setStartDate(event.target.value)}
+              type="time"
+              step={60}
+              value={startTime}
+              required={required || startDate.length > 0}
+              onChange={(event) => setStartTime(event.target.value)}
             />
           </Field>
-          {!allDay ? (
-            <Field label={t("when.time")}>
-              <Input
-                type="time"
-                step={60}
-                value={startTime}
-                required={required || startDate.length > 0}
-                onChange={(event) => setStartTime(event.target.value)}
-              />
-            </Field>
-          ) : null}
+          <Field label={t("when.ends")}>
+            <Input type="time" step={60} value={endTime} onChange={(event) => setEndTime(event.target.value)} />
+          </Field>
         </div>
-        {!allDay ? (
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t("when.ends")}>
-              <Input
-                type="date"
-                value={endDate}
-                min={startDate || undefined}
-                onChange={(event) => setEndDate(event.target.value)}
-              />
-            </Field>
-            <Field label={t("when.time")}>
-              <Input type="time" step={60} value={endTime} onChange={(event) => setEndTime(event.target.value)} />
-            </Field>
-          </div>
-        ) : null}
-      </div>
+      ) : null}
 
       {tripDays.length > 1 ? (
         <div className="grid gap-2 rounded-lg bg-muted/50 p-3">

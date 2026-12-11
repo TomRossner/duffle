@@ -18,6 +18,7 @@ type InviteTrip = {
   endDate: Date;
   countries: string[];
   coverNote: string | null;
+  banner: string | null;
 };
 
 type InviteTraveler = { userId: string; name: string; imageKey: string | null };

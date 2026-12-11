@@ -15,6 +15,19 @@ const ui: Translation<Messages["ui"]> = {
   rateSame: "סכומים ב-{base} לא צריכים המרה.",
   rateHint: "כמה {base} שווה {currency} אחד. השאירו ריק כדי להשתמש בשער של אותו יום.",
   tripCurrency: "מטבע הטיול",
+  dateRange: {
+    dates: "תאריכים",
+    date: "תאריך",
+    placeholder: "בחירת תאריכים",
+    placeholderOne: "בחירת תאריך",
+    pickStart: "בחרו את היום הראשון",
+    pickEnd: "עכשיו בחרו את היום האחרון",
+    previousMonth: "החודש הקודם",
+    nextMonth: "החודש הבא",
+    clear: "ניקוי",
+    required: "בחרו את התאריכים.",
+    requiredOne: "בחרו תאריך.",
+  },
 };
 
 export default ui;

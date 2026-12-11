@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { FormDialog } from "@/components/form-dialog";
 import { AirlineLogo } from "@/components/airline-logo";
 import { Button } from "@/components/ui/button";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { CheckList, CostFields, Field, FieldGroup, Select } from "@/components/fields";
 import { AirlineInput, AirportInput, AirportLabel } from "@/components/flight-autocomplete";
 import { KindIcon } from "@/components/kind-icon";
@@ -104,71 +105,40 @@ export function KindTags({
   );
 }
 
-export function DateAndTime({
-  name,
-  dateLabel,
-  timeLabel,
-  defaultValue = "",
-  required = false,
+/**
+ * A stay's check-in and check-out: both days in one range picker, then each time.
+ * Submits checkIn / checkOut as "YYYY-MM-DDTHH:mm"; a stay picked as one day checks out that same day.
+ */
+export function StayDatesFields({
+  checkInLabel,
+  checkOutLabel,
+  defaultCheckIn = "",
+  defaultCheckOut = "",
 }: {
-  name: string;
-  dateLabel: string;
-  timeLabel: string;
-  defaultValue?: string;
-  required?: boolean;
+  checkInLabel: string;
+  checkOutLabel: string;
+  defaultCheckIn?: string;
+  defaultCheckOut?: string;
 }) {
-  const [datePart, timePart] = defaultValue.split("T");
-  const [date, setDate] = useState(datePart ?? "");
-  const [time, setTime] = useState((timePart ?? "").slice(0, 5));
-  const combined = date && time ? `${date}T${time.slice(0, 5)}` : "";
+  const [range, setRange] = useState({ start: defaultCheckIn.slice(0, 10), end: defaultCheckOut.slice(0, 10) });
+  const [inTime, setInTime] = useState(defaultCheckIn.slice(11, 16));
+  const [outTime, setOutTime] = useState(defaultCheckOut.slice(11, 16));
+  const outDate = range.end || range.start;
 
   return (
     <>
-      <Field label={dateLabel}>
-        <Input
-          type="date"
-          value={date}
-          required={required || time.length > 0}
-          onChange={(event) => setDate(event.target.value)}
-        />
-      </Field>
-      <Field label={timeLabel}>
-        <Input
-          type="time"
-          step={60}
-          value={time}
-          required={required || date.length > 0}
-          onChange={(event) => setTime(event.target.value)}
-        />
-      </Field>
-      <input type="hidden" name={name} value={combined} className="hidden" />
+      <DateRangePicker value={range} onChange={setRange} required />
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={checkInLabel}>
+          <Input type="time" step={60} value={inTime} required onChange={(event) => setInTime(event.target.value)} />
+        </Field>
+        <Field label={checkOutLabel}>
+          <Input type="time" step={60} value={outTime} required onChange={(event) => setOutTime(event.target.value)} />
+        </Field>
+      </div>
+      <input type="hidden" name="checkIn" value={range.start && inTime ? `${range.start}T${inTime}` : ""} />
+      <input type="hidden" name="checkOut" value={outDate && outTime ? `${outDate}T${outTime}` : ""} />
     </>
-  );
-}
-
-function When({
-  name,
-  dateLabel,
-  timeLabel,
-  defaultValue,
-  required,
-}: {
-  name: string;
-  dateLabel: string;
-  timeLabel: string;
-  defaultValue?: string;
-  required?: boolean;
-}) {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <DateAndTime
-        name={name}
-        dateLabel={dateLabel}
-        timeLabel={timeLabel}
-        defaultValue={defaultValue}
-        required={required}
-      />
-    </div>
   );
 }
 
@@ -815,10 +785,12 @@ function StayFields({
           ))}
         </Select>
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <When name="checkIn" dateLabel={t("form.checkInDate")} timeLabel={t("form.time")} defaultValue={checkIn} required />
-        <When name="checkOut" dateLabel={t("form.checkOutDate")} timeLabel={t("form.time")} defaultValue={checkOut} required />
-      </div>
+      <StayDatesFields
+        checkInLabel={t("page.checkIn")}
+        checkOutLabel={t("page.checkOut")}
+        defaultCheckIn={checkIn}
+        defaultCheckOut={checkOut}
+      />
       <Field label={t("form.confirmation")}>
         <Input name="confirmation" defaultValue={confirmation} />
       </Field>

@@ -130,6 +130,12 @@ const money: Translation<Messages["money"]> = {
     editTitle: "עריכת {name}",
     noRows: "אין עדיין שורות.",
     total: "סה״כ",
+    countRow: 'לכלול את {name} בסה"כ',
+    countAll: "לכלול את כל השורות",
+    selectedRows: {
+      one: "שורה אחת מתוך {total}",
+      other: "{count} מתוך {total} שורות",
+    },
     addRowTitle: "הוספת שורה ל{table}",
     addRow: "הוספת שורה",
   },

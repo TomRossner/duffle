@@ -40,3 +40,10 @@ test("seasonToday uses the person's country", () => {
   assert.equal(seasonToday("AU", day("2026-11-28")), "spring");
   assert.equal(seasonToday(null, day("2026-11-28")), "autumn");
 });
+
+test("a chosen banner wins over the trip's dates and places", () => {
+  const july = { startDate: new Date("2026-07-01T00:00:00Z"), endDate: new Date("2026-07-05T00:00:00Z") };
+  assert.equal(tripSeason({ ...july, banner: "winter" }), "winter");
+  assert.equal(tripSeason({ ...july, banner: null }), "summer");
+  assert.equal(tripSeason({ ...july, banner: "bogus" }), "summer");
+});

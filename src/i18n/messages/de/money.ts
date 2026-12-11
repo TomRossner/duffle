@@ -129,6 +129,12 @@ const money: Translation<Messages["money"]> = {
     editTitle: "{name} bearbeiten",
     noRows: "Noch keine Zeilen.",
     total: "Summe",
+    countRow: "{name} in die Summe einrechnen",
+    countAll: "Alle Zeilen einrechnen",
+    selectedRows: {
+      one: "{count} von {total} Zeilen",
+      other: "{count} von {total} Zeilen",
+    },
     addRowTitle: "Zeile zu {table} hinzufügen",
     addRow: "Zeile hinzufügen",
   },

@@ -2,8 +2,7 @@
 
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
-import { Field } from "@/components/fields";
-import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { useT } from "@/i18n/client";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -15,35 +14,17 @@ function daysBetween(start: string, end: string) {
   return Math.round((to - from) / DAY_MS);
 }
 
-/** Start and end date inputs that keep the end on or after the start and show the trip's length. */
+/** The trip's period in one range picker, with the trip's length under it. Submits startDate / endDate. */
 export function TripDatesFields({ defaultStart = "", defaultEnd = "" }: { defaultStart?: string; defaultEnd?: string }) {
   const t = useT("trips");
   const tCommon = useT("common");
-  const [start, setStart] = useState(defaultStart);
-  const [end, setEnd] = useState(defaultEnd);
-  const nights = start && end ? daysBetween(start, end) : null;
+  const [range, setRange] = useState({ start: defaultStart, end: defaultEnd });
+  // A start on its own is a one-day trip, like the picker submits it.
+  const nights = range.start ? daysBetween(range.start, range.end || range.start) : null;
 
   return (
     <div className="grid gap-2">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("dates.start")}>
-          <Input
-            name="startDate"
-            type="date"
-            required
-            value={start}
-            onChange={(event) => {
-              const next = event.target.value;
-              setStart(next);
-              // Moving the start past the end drags the end along with it.
-              if (next && end && end < next) setEnd(next);
-            }}
-          />
-        </Field>
-        <Field label={t("dates.end")}>
-          <Input name="endDate" type="date" required min={start || undefined} value={end} onChange={(event) => setEnd(event.target.value)} />
-        </Field>
-      </div>
+      <DateRangePicker startName="startDate" endName="endDate" required value={range} onChange={setRange} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
         <CalendarDays className="size-3.5 shrink-0" />
         {nights === null

@@ -133,6 +133,12 @@ const money: Translation<Messages["money"]> = {
     editTitle: "Изменить {name}",
     noRows: "Строк пока нет.",
     total: "Итого",
+    countRow: "Учитывать {name} в итоге",
+    countAll: "Учитывать все строки",
+    selectedRows: {
+      one: "Выбрано: {count} из {total}",
+      other: "Выбрано: {count} из {total}",
+    },
     addRowTitle: "Добавить строку в {table}",
     addRow: "Добавить строку",
   },

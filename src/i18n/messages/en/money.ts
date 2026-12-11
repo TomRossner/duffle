@@ -126,6 +126,12 @@ const money = {
     editTitle: "Edit {name}",
     noRows: "No rows yet.",
     total: "Total",
+    countRow: "Count {name} in the total",
+    countAll: "Count all rows",
+    selectedRows: {
+      one: "{count} of {total} rows",
+      other: "{count} of {total} rows",
+    },
     addRowTitle: "Add a row to {table}",
     addRow: "Add row",
   },

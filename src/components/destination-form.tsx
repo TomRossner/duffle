@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { PlaceSearch } from "@/components/place-search";
 import { Field } from "@/components/fields";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,14 +128,7 @@ export function DestinationForm({
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("form.firstDay")}>
-          <Input name="startDate" type="date" defaultValue={startDate} required />
-        </Field>
-        <Field label={t("form.lastDay")}>
-          <Input name="endDate" type="date" defaultValue={endDate} required />
-        </Field>
-      </div>
+      <DateRangePicker startName="startDate" endName="endDate" defaultStart={startDate} defaultEnd={endDate} required />
       <p className="text-xs text-muted-foreground">{dateHint}</p>
       <Field label={t("form.note")}>
         <Textarea name="notes" rows={2} placeholder={t("form.optional")} />
