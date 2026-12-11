@@ -54,20 +54,26 @@ export async function BalanceSummary({
               <li
                 key={`${transfer.fromUserId}-${transfer.toUserId}`}
                 className={cn(
-                  "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface px-3.5 py-3",
+                  // Stacked on phones (who pays whom, then amount and Record); one line from sm up.
+                  "grid gap-3 rounded-2xl bg-surface p-3.5 sm:flex sm:items-center sm:gap-4",
                   involvesViewer && "ring-1 ring-primary/30",
                 )}
               >
-                <span className="inline-flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                  <Avatar name={from.name} userId={from.id} imageKey={from.imageKey} />
-                  <span className="font-medium">{label(from.id)}</span>
-                  <span className="text-muted-foreground">{from.id === viewerId ? t("balance.youPay") : t("balance.pays")}</span>
-                  <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
-                  <Avatar name={to.name} userId={to.id} imageKey={to.imageKey} />
-                  <span className="font-medium">{to.id === viewerId ? t("balance.you") : to.name}</span>
-                </span>
-                <span className="ms-auto flex items-center gap-2">
-                  <Money amount={transfer.amount} currency={currency} className="font-heading text-base font-semibold" />
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  {/* The pair never wraps, so the arrow always sits between the two faces. */}
+                  <span className="flex shrink-0 items-center gap-1.5" aria-hidden>
+                    <Avatar name={from.name} userId={from.id} imageKey={from.imageKey} size="md" />
+                    <ArrowRight className="size-4 text-muted-foreground rtl:rotate-180" />
+                    <Avatar name={to.name} userId={to.id} imageKey={to.imageKey} size="md" />
+                  </span>
+                  <p className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]">
+                    <bdi className="font-medium">{label(from.id)}</bdi>{" "}
+                    <span className="text-muted-foreground">{from.id === viewerId ? t("balance.youPay") : t("balance.pays")}</span>{" "}
+                    <bdi className="font-medium">{to.id === viewerId ? t("balance.you") : to.name}</bdi>
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3 sm:justify-end sm:border-0 sm:pt-0">
+                  <Money amount={transfer.amount} currency={currency} className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums" />
                   <SettlementFormToggle
                     tripId={tripId}
                     members={people}
@@ -80,7 +86,7 @@ export async function BalanceSummary({
                       </>
                     }
                   />
-                </span>
+                </div>
               </li>
             );
           })}
@@ -106,7 +112,7 @@ export async function BalanceSummary({
                 )}
               >
                 <Avatar name={who.name} userId={who.id} imageKey={who.imageKey} />
-                <span className="font-medium">{label(row.userId)}</span>
+                <bdi className="font-medium">{label(row.userId)}</bdi>
                 {owed || owes ? (
                   <span>
                     {t.rich(verb, {
