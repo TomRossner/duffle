@@ -1,20 +1,20 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, ThermometerSnowflake, ThermometerSun, Wind } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RefreshWeather } from "@/components/refresh-weather";
+import { TypicalWeather, TypicalWeatherSkeleton } from "@/components/typical-weather";
 import { WeatherArt } from "@/components/weather-art";
 import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
-import { dayOfWeek, formatDate, formatDateLong, formatDateRange, weekdayNames } from "@/lib/dates";
+import { asDateOnly, dayOfWeek, formatDate, formatDateLong, formatDateRange, weekdayNames } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
-
-/** Rain below this many millimetres doesn't count as a wet day. */
-const WET_DAY_MM = 1;
+import { TYPICAL_YEARS, WET_DAY_MM } from "@/lib/weather";
 
 /** Warmest and coldest day tags only say something on stops at least this long. */
 const EXTREMES_FROM_DAYS = 3;
@@ -53,6 +53,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
   const forecast = destinations.filter((destination) => destination.weatherDays.length > 0);
   // Stops still too far ahead share one quiet card instead of an empty card each.
   const waiting = destinations.filter((destination) => destination.weatherDays.length === 0);
+  const today = asDateOnly(new Date());
 
   return (
     <div className="grid gap-6">
@@ -193,15 +194,29 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
           </div>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {waiting.map((destination) => (
-              <li key={destination.id} className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2.5 text-sm">
-                <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="min-w-0 flex-1 truncate font-medium">{destination.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatDateRange(destination.startDate, destination.endDate, locale)}
-                </span>
+              <li key={destination.id} className="grid min-w-0 content-start gap-2.5 rounded-2xl bg-surface px-3.5 py-3 text-sm">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate font-medium">{destination.name}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {formatDateRange(destination.startDate, destination.endDate, locale)}
+                  </span>
+                </div>
+                {/* Only stops still ahead: a past stop without a forecast has nothing "usual" worth guessing. */}
+                {destination.startDate >= today ? (
+                  <Suspense fallback={<TypicalWeatherSkeleton />}>
+                    <TypicalWeather
+                      lat={destination.lat}
+                      lng={destination.lng}
+                      start={destination.startDate}
+                      end={destination.endDate}
+                    />
+                  </Suspense>
+                ) : null}
               </li>
             ))}
           </ul>
+          <p className="text-xs text-muted-foreground">{t("typical.source", { years: TYPICAL_YEARS })}</p>
         </section>
       ) : null}
     </div>

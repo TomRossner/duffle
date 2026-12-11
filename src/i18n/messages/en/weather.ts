@@ -30,7 +30,17 @@ const weather = {
   },
   waiting: {
     title: "Forecast coming later",
-    body: "Forecasts reach about two weeks ahead. Load the forecast again closer to these dates.",
+    body: "Forecasts reach about two weeks ahead. Until then, here's what these dates are usually like. Load the forecast again closer to the trip.",
+  },
+  typical: {
+    temps: "Usually {low} – {high}",
+    rainDays: {
+      one: "About {count} day with rain or snow",
+      other: "About {count} days with rain or snow",
+    },
+    dry: "Usually dry",
+    unavailable: "No past weather for these dates.",
+    source: "Averages for the same dates over the past {years} years, from Open-Meteo. Not a forecast.",
   },
   extremes: {
     warmest: "Warmest",

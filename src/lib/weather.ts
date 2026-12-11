@@ -213,3 +213,80 @@ export async function fetchDayDetail(lat: number, lng: number, date: string): Pr
   }
   return null;
 }
+
+/** Typical weather is averaged over the same dates in this many past years. */
+export const TYPICAL_YEARS = 5;
+
+/** Rain below this many millimetres doesn't count as a wet day. */
+export const WET_DAY_MM = 1;
+
+/** Typical days longer than this aren't fetched, so a very long stay doesn't pull years of data. */
+const TYPICAL_MAX_DAYS = 120;
+
+export type TypicalWeather = {
+  /** Average daily high and low over the stay's dates in past years. */
+  tempMax: number;
+  tempMin: number;
+  /** Average number of wet days per year over the stay's dates. */
+  wetDays: number;
+  /** The condition seen most often. */
+  condition: string;
+};
+
+/**
+ * What a stop's dates have usually been like: the same calendar days in each of the past few years,
+ * from the archive in one request. Past weather doesn't change, so it's cached for a week.
+ */
+export async function fetchTypicalWeather(lat: number, lng: number, start: Date, end: Date): Promise<TypicalWeather | null> {
+  const span = Math.min(Math.round((end.getTime() - start.getTime()) / 86_400_000), TYPICAL_MAX_DAYS - 1);
+  const wanted = new Set<string>();
+  const shift = (date: Date, years: number, days = 0) => {
+    const shifted = new Date(date);
+    shifted.setUTCFullYear(shifted.getUTCFullYear() - years);
+    shifted.setUTCDate(shifted.getUTCDate() + days);
+    return shifted;
+  };
+  for (let years = 1; years <= TYPICAL_YEARS; years += 1) {
+    for (let day = 0; day <= span; day += 1) wanted.add(formatDate(shift(start, years, day)));
+  }
+  // The archive trails a few days behind today, so nothing later than last week is asked for.
+  const lastWeek = new Date();
+  lastWeek.setUTCDate(lastWeek.getUTCDate() - 7);
+  const sorted = [...wanted].filter((key) => key <= formatDate(lastWeek)).sort();
+  if (sorted.length === 0) return null;
+
+  const params = new URLSearchParams({
+    latitude: String(lat),
+    longitude: String(lng),
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+    timezone: "auto",
+    start_date: sorted[0],
+    end_date: sorted[sorted.length - 1],
+  });
+  try {
+    const response = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params.toString()}`, {
+      next: { revalidate: 7 * 86_400 },
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { daily?: DailyPayload };
+    const daily = data.daily;
+    // Days the archive has no reading for come back as null; they're left out rather than counted as 0°.
+    const days = rowsFromDaily(daily).filter(
+      (day, index) =>
+        wanted.has(day.date) && daily?.temperature_2m_max?.[index] != null && daily?.temperature_2m_min?.[index] != null,
+    );
+    if (days.length === 0) return null;
+    const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const counts = new Map<string, number>();
+    for (const day of days) counts.set(day.condition, (counts.get(day.condition) ?? 0) + 1);
+    return {
+      tempMax: average(days.map((day) => day.tempMax)),
+      tempMin: average(days.map((day) => day.tempMin)),
+      // Wet days in a stay this long, on average: the share of wet days times the stay's days.
+      wetDays: (days.filter((day) => day.precipitation >= WET_DAY_MM).length / days.length) * (span + 1),
+      condition: [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0],
+    };
+  } catch {
+    return null;
+  }
+}

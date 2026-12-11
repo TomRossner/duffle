@@ -33,7 +33,17 @@ const weather: Translation<Messages["weather"]> = {
   },
   waiting: {
     title: "Vorhersage folgt später",
-    body: "Vorhersagen reichen etwa zwei Wochen voraus. Lade die Vorhersage näher an diesen Terminen erneut.",
+    body: "Vorhersagen reichen etwa zwei Wochen voraus. Bis dahin siehst du, wie das Wetter an diesen Tagen meist ist. Lade die Vorhersage näher an der Reise erneut.",
+  },
+  typical: {
+    temps: "Meist {low} – {high}",
+    rainDays: {
+      one: "Etwa {count} Tag mit Regen oder Schnee",
+      other: "Etwa {count} Tage mit Regen oder Schnee",
+    },
+    dry: "Meist trocken",
+    unavailable: "Kein vergangenes Wetter für diese Tage.",
+    source: "Durchschnitt derselben Tage in den letzten {years} Jahren, von Open-Meteo. Keine Vorhersage.",
   },
   extremes: {
     warmest: "Wärmster Tag",

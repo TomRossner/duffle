@@ -33,7 +33,17 @@ const weather: Translation<Messages["weather"]> = {
   },
   waiting: {
     title: "Pronóstico más adelante",
-    body: "Los pronósticos llegan a unas dos semanas vista. Vuelve a cargar el pronóstico cuando se acerquen estas fechas.",
+    body: "Los pronósticos llegan a unas dos semanas vista. Mientras tanto, así suele ser el tiempo en estas fechas. Vuelve a cargar el pronóstico cuando se acerque el viaje.",
+  },
+  typical: {
+    temps: "Normalmente {low} – {high}",
+    rainDays: {
+      one: "Unos {count} día con lluvia o nieve",
+      other: "Unos {count} días con lluvia o nieve",
+    },
+    dry: "Normalmente seco",
+    unavailable: "No hay datos del tiempo pasado para estas fechas.",
+    source: "Promedios de las mismas fechas en los últimos {years} años, de Open-Meteo. No es un pronóstico.",
   },
   extremes: {
     warmest: "El más cálido",
