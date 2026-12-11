@@ -280,6 +280,28 @@ export async function deleteFlight(tripId: string, flightId: string) {
   return { ok: true };
 }
 
+const MAX_STAY_LINKS = 10;
+
+/** The stay's links, from every "link" field: blanks dropped, "booking.com/..." given https://, duplicates merged. */
+function readStayLinks(formData: FormData): string[] | "invalid" | "tooMany" {
+  const links: string[] = [];
+  for (const value of formData.getAll("link")) {
+    const text = String(value).trim();
+    if (!text) continue;
+    let url: URL;
+    try {
+      url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`);
+    } catch {
+      return "invalid";
+    }
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".") || text.length > 2000) {
+      return "invalid";
+    }
+    if (!links.includes(url.href)) links.push(url.href);
+  }
+  return links.length > MAX_STAY_LINKS ? "tooMany" : links;
+}
+
 export async function createStay(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("schedule");
   const { user } = await requireTrip(tripId);
@@ -290,8 +312,11 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
   const checkOut = parseDateTime(String(formData.get("checkOut") ?? "").slice(0, 16));
   const confirmation = String(formData.get("confirmation") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
+  const links = readStayLinks(formData);
 
   if (!name) return { error: t("errors.stayName") };
+  if (links === "invalid") return { error: t("errors.linkInvalid") };
+  if (links === "tooMany") return { error: t("errors.linksMax", { max: MAX_STAY_LINKS }) };
   if (!checkIn || !checkOut) return { error: t("errors.stayTimes") };
   if (checkOut <= checkIn) return { error: t("errors.checkoutAfter") };
 
@@ -316,6 +341,7 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
       checkOut,
       confirmation,
       notes,
+      links,
       expenseId: cost.expenseId,
     },
   });
@@ -343,8 +369,11 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
   const checkOut = parseDateTime(String(formData.get("checkOut") ?? "").slice(0, 16));
   const confirmation = String(formData.get("confirmation") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
+  const links = readStayLinks(formData);
 
   if (!name) return { error: t("errors.stayName") };
+  if (links === "invalid") return { error: t("errors.linkInvalid") };
+  if (links === "tooMany") return { error: t("errors.linksMax", { max: MAX_STAY_LINKS }) };
   if (!checkIn || !checkOut) return { error: t("errors.stayTimes") };
   if (checkOut <= checkIn) return { error: t("errors.checkoutAfter") };
 
@@ -365,6 +394,7 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
       checkOut,
       confirmation,
       notes,
+      links,
       lat: address ? (point?.lat ?? stay.lat) : null,
       lng: address ? (point?.lng ?? stay.lng) : null,
     },

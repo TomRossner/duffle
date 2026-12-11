@@ -389,6 +389,8 @@ model Stay {
   checkOut      DateTime
   confirmation  String?
   notes         String?
+  /// Web pages for the stay, such as its booking.com or Airbnb listing.
+  links         String[]     @default([])
   expenseId     String?      @unique
   trip          Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
   destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)

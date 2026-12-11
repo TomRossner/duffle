@@ -28,6 +28,7 @@ import {
 } from "@/lib/flight-lookup";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
+import { StayLinksField } from "@/components/stay-links";
 import { cn } from "@/lib/utils";
 
 type PlanKindId = (typeof PLAN_KINDS)[number]["id"];
@@ -750,6 +751,7 @@ function StayFields({
   destinationId = "",
   confirmation = "",
   notes = "",
+  links = [],
   checkIn = "",
   checkOut = "",
   showCost = false,
@@ -761,6 +763,7 @@ function StayFields({
   destinationId?: string;
   confirmation?: string;
   notes?: string;
+  links?: string[];
   checkIn?: string;
   checkOut?: string;
   showCost?: boolean;
@@ -793,6 +796,7 @@ function StayFields({
       <Field label={t("form.confirmation")}>
         <Input name="confirmation" defaultValue={confirmation} />
       </Field>
+      <StayLinksField defaultLinks={links} />
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={notes} />
       </Field>
@@ -824,6 +828,7 @@ export type StayDraft = {
   destinationId: string;
   confirmation: string;
   notes: string;
+  links: string[];
   checkIn: string;
   checkOut: string;
 };
@@ -849,6 +854,7 @@ export function StayEditor({
         destinationId={stay.destinationId}
         confirmation={stay.confirmation}
         notes={stay.notes}
+        links={stay.links}
         checkIn={stay.checkIn}
         checkOut={stay.checkOut}
       />

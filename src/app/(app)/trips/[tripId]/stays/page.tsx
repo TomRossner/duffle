@@ -84,6 +84,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
             destinationId: stay.destinationId ?? "",
             confirmation: stay.confirmation ?? "",
             notes: stay.notes ?? "",
+            links: stay.links,
             checkIn: stay.checkIn.toISOString().slice(0, 16),
             checkOut: stay.checkOut.toISOString().slice(0, 16),
           }}

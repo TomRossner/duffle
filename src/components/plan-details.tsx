@@ -4,6 +4,7 @@ import {
   CalendarClock,
   Clock,
   Flag,
+  Link2,
   MapPin,
   Moon,
   Navigation,
@@ -16,6 +17,7 @@ import {
 import { CopyButton } from "@/components/copy-button";
 import { KindIcon } from "@/components/kind-icon";
 import { PlaceLinks, RouteLink } from "@/components/place-links";
+import { StayLinkChips } from "@/components/stay-links";
 import { PLAN_COLORS, planIconColor, type PLAN_KINDS } from "@/lib/constants";
 import { dateKey, formatDateLong, formatDateShort, formatTime } from "@/lib/dates";
 import { formatMinutes } from "@/lib/flight-lookup";
@@ -213,6 +215,7 @@ export type StayDetailsData = {
   checkOut: Date;
   confirmation: string | null;
   notes: string | null;
+  links: string[];
   cost: string | null;
 };
 
@@ -242,6 +245,11 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
           </DetailRow>
         ) : null}
         <ConfirmationRow code={stay.confirmation} />
+        {stay.links.length > 0 ? (
+          <DetailRow icon={Link2} label={t("details.links")}>
+            <StayLinkChips links={stay.links} className="mt-1" />
+          </DetailRow>
+        ) : null}
         {stay.cost ? (
           <DetailRow icon={Wallet} label={t("details.cost")}>
             {stay.cost}

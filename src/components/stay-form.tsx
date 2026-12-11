@@ -10,6 +10,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { CostFields, Field, Select } from "@/components/fields";
 import { DirectionsButton } from "@/components/place-links";
 import { StayDatesFields, StayEditor, type StayDraft } from "@/components/plan-form";
+import { StayLinkChips, StayLinksField } from "@/components/stay-links";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -241,6 +242,8 @@ export function StayCard({
           </dl>
         ) : null}
 
+        <StayLinkChips links={stay.links} />
+
         {stay.notes ? (
           <p className="flex items-start gap-2 rounded-2xl border border-dashed px-3.5 py-2.5 text-sm text-muted-foreground">
             <StickyNote className="mt-0.5 size-3.5 shrink-0" aria-hidden />
@@ -317,6 +320,7 @@ export function StayFormToggle({
           <Field label={t("form.confirmation")}>
             <Input name="confirmation" />
           </Field>
+          <StayLinksField />
           <Field label={t("form.notes")}>
             <Textarea name="notes" rows={2} />
           </Field>
