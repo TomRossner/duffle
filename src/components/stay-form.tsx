@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { useState } from "react";
-import { BedDouble, Clock, EllipsisVertical, MapPin, Moon, Pencil, Plus, Receipt, StickyNote, Ticket, Trash2 } from "lucide-react";
+import { BedDouble, CalendarX2, Clock, EllipsisVertical, MapPin, Moon, Pencil, Plus, Receipt, StickyNote, Ticket, Trash2 } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -23,12 +23,17 @@ const menuItemClass =
   "menu-item";
 
 /** "2026-11-14T15:00" (local wall-clock time) as its parts, read in UTC like the rest of the app. */
-function parts(value: string, locale: Locale) {
+function parts(value: string, locale: Locale, withYear = false) {
   const date = new Date(`${value}:00Z`);
   const intl = INTL_LOCALES[locale];
   return {
     weekday: date.toLocaleDateString(intl, { weekday: "short", timeZone: "UTC" }),
-    date: date.toLocaleDateString(intl, { month: "short", day: "numeric", timeZone: "UTC" }),
+    date: date.toLocaleDateString(intl, {
+      month: "short",
+      day: "numeric",
+      ...(withYear ? { year: "numeric" } : {}),
+      timeZone: "UTC",
+    }),
     time: value.slice(11, 16),
   };
 }
@@ -43,8 +48,18 @@ function nightsLabel(nights: number, t: Translator<"schedule">, tCommon: Transla
   return nights === 0 ? t("details.sameDay") : tCommon("nights", { count: nights });
 }
 
-function Moment({ label, value, align }: { label: string; value: string; align: "start" | "end" }) {
-  const { weekday, date, time } = parts(value, useLocale());
+function Moment({
+  label,
+  value,
+  align,
+  withYear,
+}: {
+  label: string;
+  value: string;
+  align: "start" | "end";
+  withYear?: boolean;
+}) {
+  const { weekday, date, time } = parts(value, useLocale(), withYear);
   return (
     <div className={cn("grid min-w-0 gap-0.5", align === "end" && "justify-items-end text-end")}>
       <span className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
@@ -78,6 +93,8 @@ export function StayCard({
     status: StayStatus;
     /** For a stay you're in now: which night tonight is, or that today is check-out day. */
     night?: { current: number; total: number } | "checkout";
+    /** Some of the stay's nights fall outside the trip's dates, e.g. after the trip moved without it. */
+    outsideTrip?: boolean;
   };
   destinations: { id: string; name: string }[];
   remove: () => Promise<{ error?: string } | void>;
@@ -161,7 +178,7 @@ export function StayCard({
       <div className="grid gap-4 p-4 sm:p-5">
         <div className="grid gap-3 rounded-2xl bg-surface p-3.5">
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-            <Moment label={t("page.checkIn")} value={stay.checkIn} align="start" />
+            <Moment label={t("page.checkIn")} value={stay.checkIn} align="start" withYear={details.outsideTrip} />
             <div className="flex w-16 flex-col items-center gap-1 sm:w-24">
               <div className="flex w-full items-center gap-1 text-muted-foreground" aria-hidden>
                 <span className="h-px flex-1 border-t border-dashed border-current" />
@@ -170,8 +187,15 @@ export function StayCard({
               </div>
               <span className="text-xs font-medium whitespace-nowrap">{nightsLabel(nights, t, tCommon)}</span>
             </div>
-            <Moment label={t("page.checkOut")} value={stay.checkOut} align="end" />
+            <Moment label={t("page.checkOut")} value={stay.checkOut} align="end" withYear={details.outsideTrip} />
           </div>
+          {/* Dates that miss the trip would otherwise look fine here, since the card leaves out the year. */}
+          {details.outsideTrip ? (
+            <p className="tone-amber flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-medium">
+              <CalendarX2 className="mt-0.5 size-3.5 shrink-0 text-[var(--tone-icon)]" aria-hidden />
+              {t("stays.outsideTrip")}
+            </p>
+          ) : null}
           {/* While you're staying: how far through the stay tonight is. */}
           {details.night ? (
             <div className="grid gap-1.5">

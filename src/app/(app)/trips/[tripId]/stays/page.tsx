@@ -74,6 +74,8 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
             cost: stay.expense ? formatMoney(Number(stay.expense.amount), stay.expense.currency, locale) : null,
             status,
             night,
+            outsideTrip:
+              dateKey(stay.checkIn) < dateKey(trip.startDate) || dateKey(stay.checkOut) > dateKey(trip.endDate),
           }}
           stay={{
             id: stay.id,

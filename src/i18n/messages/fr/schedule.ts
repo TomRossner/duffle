@@ -211,6 +211,7 @@ const schedule: Translation<Messages["schedule"]> = {
   },
   stays: {
     stayingNow: "En cours",
+    outsideTrip: "Ces dates sont en dehors du voyage. Modifiez l'hébergement pour le déplacer.",
     past: "Passé",
     addTitle: "Ajouter un hébergement",
     addDescription: "Hôtels et autres lieux où vous dormirez. Les arrivées et départs apparaissent aussi dans le programme.",

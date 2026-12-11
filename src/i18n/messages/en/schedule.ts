@@ -208,6 +208,7 @@ const schedule = {
   },
   stays: {
     stayingNow: "Staying now",
+    outsideTrip: "These dates are outside the trip. Edit the stay to move it.",
     past: "Past",
     addTitle: "Add a stay",
     addDescription: "Hotels and other places you will sleep. Check-in and check-out also show on the schedule.",
