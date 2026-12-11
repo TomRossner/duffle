@@ -148,6 +148,8 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               id: row.id,
               label: row.label,
               amount: Number(row.amount),
+              originalAmount: row.originalAmount == null ? null : Number(row.originalAmount),
+              originalCurrency: row.originalCurrency,
               note: row.note,
               startDate: row.startDate ? formatDate(row.startDate) : null,
               endDate: row.endDate ? formatDate(row.endDate) : null,

@@ -12,6 +12,7 @@ import { importBudgetWithAgent } from "@/lib/budget-import-agent";
 import { CURRENCIES } from "@/lib/constants";
 import { formatDate, parseDate } from "@/lib/dates";
 import { createExpenseRecord } from "@/lib/expenses";
+import { convertToBase } from "@/lib/fx";
 import { notifyTrip } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
@@ -62,10 +63,20 @@ export async function deleteBudgetTable(tripId: string, tableId: string) {
   return { ok: true };
 }
 
-async function rowFields(tripId: string, formData: FormData) {
+/** The row's amount in the table's currency, keeping what was typed when it came in another currency. */
+async function convertedAmount(amount: number, currency: string, tableCurrency: string) {
+  if (currency === tableCurrency) return { amount, originalAmount: null, originalCurrency: null };
+  const converted = await convertToBase(amount, currency, tableCurrency);
+  if ("error" in converted) return converted;
+  return { amount: converted.amountInBase, originalAmount: amount, originalCurrency: currency };
+}
+
+async function rowFields(tripId: string, tableCurrency: string, formData: FormData) {
   const t = await getT("money");
   const label = String(formData.get("label") ?? "").trim();
   const amount = Number(formData.get("amount"));
+  const currency = String(formData.get("currency") ?? tableCurrency).toUpperCase();
+  if (!isCurrency(currency)) return { error: t("errors.chooseCurrency") };
   const startDate = parseDate(String(formData.get("startDate") ?? ""));
   const endDate = parseDate(String(formData.get("endDate") ?? ""));
   const note = String(formData.get("note") ?? "").trim();
@@ -77,10 +88,12 @@ async function rowFields(tripId: string, formData: FormData) {
     const members = await acceptedMembers(tripId);
     if (!members.some((member) => member.userId === paidById)) return { error: t("errors.choosePayer") };
   }
+  const money = await convertedAmount(amount, currency, tableCurrency);
+  if ("error" in money) return money;
   return {
     data: {
       label: label.slice(0, 120),
-      amount,
+      ...money,
       note: note ? note.slice(0, 200) : null,
       startDate,
       endDate,
@@ -92,9 +105,9 @@ async function rowFields(tripId: string, formData: FormData) {
 export async function addBudgetRow(tripId: string, tableId: string, _: unknown, formData: FormData) {
   const t = await getT("money");
   await requireTrip(tripId);
-  const table = await prisma.budgetTable.findFirst({ where: { id: tableId, tripId }, select: { id: true } });
+  const table = await prisma.budgetTable.findFirst({ where: { id: tableId, tripId }, select: { id: true, currency: true } });
   if (!table) return { error: t("errors.tableNotFound") };
-  const fields = await rowFields(tripId, formData);
+  const fields = await rowFields(tripId, table.currency, formData);
   if ("error" in fields) return fields;
 
   const latest = await prisma.budgetRow.findFirst({
@@ -118,10 +131,10 @@ export async function updateBudgetRow(tripId: string, rowId: string, _: unknown,
   await requireTrip(tripId);
   const row = await prisma.budgetRow.findFirst({
     where: { id: rowId, table: { tripId } },
-    select: { id: true },
+    select: { id: true, table: { select: { currency: true } } },
   });
   if (!row) return { error: t("errors.rowNotFound") };
-  const fields = await rowFields(tripId, formData);
+  const fields = await rowFields(tripId, row.table.currency, formData);
   if ("error" in fields) return fields;
   await prisma.budgetRow.update({ where: { id: rowId }, data: fields.data });
   revalidatePath(`/trips/${tripId}/money`);
@@ -131,7 +144,10 @@ export async function updateBudgetRow(tripId: string, rowId: string, _: unknown,
 export async function updateBudgetTable(tripId: string, tableId: string, _: unknown, formData: FormData) {
   const t = await getT("money");
   await requireTrip(tripId);
-  const table = await prisma.budgetTable.findFirst({ where: { id: tableId, tripId }, select: { id: true } });
+  const table = await prisma.budgetTable.findFirst({
+    where: { id: tableId, tripId },
+    select: { id: true, currency: true, rows: { where: { originalCurrency: { not: null } } } },
+  });
   if (!table) return { error: t("errors.tableNotFound") };
   const trip = await prisma.trip.findUnique({ where: { id: tripId }, select: { baseCurrency: true } });
   if (!trip) return { error: t("errors.tripNotFound") };
@@ -139,10 +155,23 @@ export async function updateBudgetTable(tripId: string, tableId: string, _: unkn
   if (!isCurrency(currency)) return { error: t("errors.chooseCurrency") };
   const typedTitle = String(formData.get("title") ?? "").trim();
   const title = (typedTitle || "Budget table").slice(0, 80);
-  await prisma.budgetTable.update({
-    where: { id: tableId },
-    data: { title, currency },
-  });
+
+  // Rows typed in another currency follow the table into its new one. The rest keep their numbers, as before.
+  const reconverted = [];
+  if (currency !== table.currency) {
+    for (const row of table.rows) {
+      const money = await convertedAmount(Number(row.originalAmount), row.originalCurrency!, currency);
+      if ("error" in money) return money;
+      reconverted.push(prisma.budgetRow.update({ where: { id: row.id }, data: money }));
+    }
+  }
+  await prisma.$transaction([
+    prisma.budgetTable.update({
+      where: { id: tableId },
+      data: { title, currency },
+    }),
+    ...reconverted,
+  ]);
   revalidatePath(`/trips/${tripId}/money`);
   return { ok: true };
 }

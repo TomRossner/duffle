@@ -38,6 +38,8 @@ type BudgetRowView = {
   note: string | null;
   startDate: string | null;
   endDate: string | null;
+  originalAmount: number | null;
+  originalCurrency: string | null;
   paidBy: Person | null;
 };
 
@@ -128,9 +130,12 @@ function ImportExcelButton({ tripId }: { tripId: string }) {
 function RowFields({
   row,
   members,
+  currency,
 }: {
   row?: BudgetRowView;
   members: Person[];
+  /** The table's currency: rows in another one are converted into it. */
+  currency: string;
 }) {
   const t = useT("money");
   return (
@@ -138,9 +143,6 @@ function RowFields({
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("sheets.name")}>
           <Input name="label" required defaultValue={row?.label} />
-        </Field>
-        <Field label={t("form.amount")}>
-          <Input name="amount" type="number" min="0.01" step="0.01" required defaultValue={row?.amount} />
         </Field>
         <Field label={t("form.paidBy")}>
           <Select name="paidById" defaultValue={row?.paidBy?.id ?? ""}>
@@ -152,7 +154,14 @@ function RowFields({
             ))}
           </Select>
         </Field>
-        <Field label={t("form.notes")}>
+        <Field label={t("form.amount")}>
+          <Input name="amount" type="number" min="0.01" step="0.01" required defaultValue={row?.originalAmount ?? row?.amount} />
+        </Field>
+        <Field label={t("sheets.currency")}>
+          <CurrencySelect name="currency" defaultValue={row?.originalCurrency ?? currency} withSymbols />
+        </Field>
+        <p className="-mt-1 text-xs text-muted-foreground sm:col-span-2">{t("sheets.convertHint", { currency })}</p>
+        <Field label={t("form.notes")} className="sm:col-span-2">
           <Textarea name="note" defaultValue={row?.note ?? ""} rows={2} />
         </Field>
         <DateRangePicker
@@ -282,7 +291,7 @@ export function BudgetSheets({
                           onOpenChange={(open) => setEditingRow(open ? row.id : null)}
                         >
                           <ActionForm action={updateBudgetRow.bind(null, tripId, row.id)} submitLabel={tCommon("save")}>
-                            <RowFields row={row} members={members} />
+                            <RowFields row={row} members={members} currency={table.currency} />
                           </ActionForm>
                         </FormDialog>
                           <div className="flex items-start gap-3">
@@ -306,8 +315,13 @@ export function BudgetSheets({
                               {row.note ? <p className="text-xs text-muted-foreground">{row.note}</p> : null}
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
-                              <span className={cn("text-sm", excluded.has(row.id) && "text-muted-foreground line-through")}>
-                                {formatMoney(row.amount, table.currency, locale)}
+                              <span className="grid justify-items-end">
+                                <span className={cn("text-sm", excluded.has(row.id) && "text-muted-foreground line-through")}>
+                                  {formatMoney(row.amount, table.currency, locale)}
+                                </span>
+                                {row.originalCurrency && row.originalAmount != null ? (
+                                  <span className="text-xs text-muted-foreground">{formatMoney(row.originalAmount, row.originalCurrency, locale)}</span>
+                                ) : null}
                               </span>
                               <ActionMenu label={tCommon("actionsFor", { name: row.label })}>
                                 <Menu.Item className={menuItemClass} onClick={() => setEditingRow(row.id)}>
@@ -366,7 +380,7 @@ export function BudgetSheets({
                     triggerClassName="w-full sm:w-auto sm:justify-self-start"
                   >
                     <ActionForm action={addBudgetRow.bind(null, tripId, table.id)} submitLabel={t("sheets.addRow")}>
-                      <RowFields members={members} />
+                      <RowFields members={members} currency={table.currency} />
                     </ActionForm>
                   </FormDialog>
                 </CardContent>

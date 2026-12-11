@@ -126,6 +126,7 @@ const money = {
     editTitle: "Edit {name}",
     noRows: "No rows yet.",
     total: "Total",
+    convertHint: "Amounts in another currency are converted to {currency} at today's rate.",
     countRow: "Count {name} in the total",
     countAll: "Count all rows",
     selectedRows: {

@@ -129,6 +129,7 @@ const money: Translation<Messages["money"]> = {
     editTitle: "Modifier {name}",
     noRows: "Aucune ligne pour l'instant.",
     total: "Total",
+    convertHint: "Les montants dans une autre devise sont convertis en {currency} au taux du jour.",
     countRow: "Compter {name} dans le total",
     countAll: "Compter toutes les lignes",
     selectedRows: {

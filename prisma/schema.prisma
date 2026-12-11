@@ -477,6 +477,9 @@ model BudgetRow {
   tableId   String
   label     String
   amount    Decimal   @db.Decimal(12, 2)
+  /// What was typed when the row was in another currency; amount holds it converted into the table's currency.
+  originalAmount   Decimal? @db.Decimal(12, 2)
+  originalCurrency String?
   note      String?
   startDate DateTime? @db.Date
   endDate   DateTime? @db.Date
