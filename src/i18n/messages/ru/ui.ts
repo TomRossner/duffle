@@ -24,6 +24,8 @@ const ui: Translation<Messages["ui"]> = {
     pickEnd: "Теперь выберите последний день",
     previousMonth: "Предыдущий месяц",
     nextMonth: "Следующий месяц",
+    month: "Месяц",
+    year: "Год",
     clear: "Очистить",
     required: "Выберите даты.",
     requiredOne: "Выберите дату.",

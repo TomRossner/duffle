@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { CheckBox } from "@/components/checkbox";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { ExpenseCategoryPicker } from "@/components/expense-category";
 import { CurrencyRateFields } from "@/components/currency-rate-fields";
 import { Field, FieldGroup, Select } from "@/components/fields";
@@ -87,9 +88,7 @@ export function ExpenseForm({
           defaultRate={defaults?.manualRate}
           withSymbols
         />
-        <Field label={t("form.date")}>
-          <Input name="date" type="date" defaultValue={defaults?.date} required />
-        </Field>
+        <DateRangePicker single label={t("form.date")} startName="date" defaultStart={defaults?.date} required />
         {includeCategory ? (
           <ExpenseCategoryPicker defaultValue={defaults?.category ?? defaultCategory} />
         ) : (

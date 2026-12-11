@@ -21,6 +21,8 @@ const ui = {
     pickEnd: "Now choose the last day",
     previousMonth: "Previous month",
     nextMonth: "Next month",
+    month: "Month",
+    year: "Year",
     clear: "Clear",
     required: "Choose the dates.",
     requiredOne: "Choose a date.",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CountryPicker } from "@/components/country-picker";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { Field, Select } from "@/components/fields";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
@@ -39,17 +40,15 @@ export function AccountDetailsFields({
             ))}
           </Select>
         </Field>
-        <Field label={t("birthDate")}>
-          <Input
-            name="birthDate"
-            type="date"
-            autoComplete="bday"
-            required
-            max={today}
-            min="1900-01-01"
-            defaultValue={defaults?.birthDate ?? ""}
-          />
-        </Field>
+        <DateRangePicker
+          single
+          label={t("birthDate")}
+          startName="birthDate"
+          required
+          min="1900-01-01"
+          max={today}
+          defaultStart={defaults?.birthDate ?? ""}
+        />
         <Field label={t("country")}>
           <CountryPicker value={country} onValueChange={setCountry} />
         </Field>

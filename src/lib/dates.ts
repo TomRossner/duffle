@@ -64,6 +64,12 @@ export function formatMonthYear(date: Date, locale: Locale = "en") {
   return dateFormat(locale, { month: "long", year: "numeric" }).format(date);
 }
 
+/** The twelve month names in a language, January first, for calendar month menus. */
+export function monthNames(locale: Locale = "en") {
+  const format = dateFormat(locale, { month: "long" });
+  return Array.from({ length: 12 }, (_, month) => format.format(new Date(Date.UTC(2024, month, 1))));
+}
+
 /** The day a calendar week starts on, as getUTCDay() numbers it: Sunday (0) in Hebrew, Monday (1) otherwise. */
 export function weekStartDay(locale: Locale = "en") {
   return locale === "he" ? 0 : 1;

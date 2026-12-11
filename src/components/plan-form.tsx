@@ -493,15 +493,14 @@ function FlightFields({
               required
             />
           </Field>
-          <Field label={t("form.date")}>
-            <Input
-              type="date"
-              value={departDate}
-              className="min-w-0"
-              onChange={(event) => setDepartDate(event.target.value)}
-              required
-            />
-          </Field>
+          <DateRangePicker
+            single
+            label={t("form.date")}
+            className="min-w-0"
+            value={{ start: departDate, end: "" }}
+            onChange={(range) => setDepartDate(range.start)}
+            required
+          />
           {lookup ? (
             <Button
               type="button"
@@ -678,14 +677,14 @@ function FlightFields({
                 required
               />
             </Field>
-            <Field label={t("form.arrivalDate")}>
-              <Input
-                type="date"
-                value={arriveDate}
-                onChange={(event) => setLeg({ ...leg, arriveDate: event.target.value, durationMinutes: null })}
-                required
-              />
-            </Field>
+            <DateRangePicker
+              single
+              label={t("form.arrivalDate")}
+              value={{ start: arriveDate, end: "" }}
+              onChange={(range) => setLeg({ ...leg, arriveDate: range.start, durationMinutes: null })}
+              openTo={departDate}
+              required
+            />
             <Field label={t("form.arrives")}>
               <Input
                 type="time"

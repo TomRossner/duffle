@@ -13,10 +13,14 @@ import {
   formatDateRange,
   formatDateShort,
   formatMonthYear,
+  monthNames,
   parseDate,
   weekdayNames,
 } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+
+const headerSelect =
+  "h-8 min-w-0 cursor-pointer rounded-lg border-0 bg-transparent px-1.5 text-sm font-semibold outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring";
 
 export type DateRange = { start: string; end: string };
 
@@ -120,12 +124,32 @@ export function DateRangePicker({
   const gridRef = useRef<HTMLTableElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const proxyRef = useRef<HTMLInputElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
 
   const missing = required ? (single ? t("dateRange.requiredOne") : t("dateRange.required")) : "";
   useEffect(() => {
     proxyRef.current?.setCustomValidity(start ? "" : missing);
   }, [start, missing]);
+
+  // On a short screen (a phone, or the keyboard still up) the calendar can open partly off screen: scroll the field
+  // up so all of it shows. The popup follows the field as it scrolls.
+  useEffect(() => {
+    if (!open) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const popup = popupRef.current?.getBoundingClientRect();
+        if (!popup) return;
+        const viewport = window.visualViewport;
+        const top = viewport?.offsetTop ?? 0;
+        const bottom = top + (viewport?.height ?? window.innerHeight);
+        if (popup.top >= top + 8 && popup.bottom <= bottom - 8) return;
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        triggerRef.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
 
   // Keyboard moves put focus on the newly focused day once it has rendered (possibly in another month).
   useEffect(() => {
@@ -203,6 +227,17 @@ export function DateRangePicker({
   const prevMonth = clamp(addMonths(focused, -1), min, max);
   const nextMonth = clamp(addMonths(focused, 1), min, max);
   const today = todayKey();
+  const focusedYear = Number(focused.slice(0, 4));
+  const firstYear = min ? Number(min.slice(0, 4)) : Math.min(focusedYear, Number(today.slice(0, 4))) - 20;
+  const lastYear = max ? Number(max.slice(0, 4)) : Math.max(focusedYear, Number(today.slice(0, 4))) + 20;
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => lastYear - index);
+
+  /** Shows another month, keeping the focused day of the month where it fits. */
+  function jumpTo(year: number, month: number) {
+    const first = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+    setFocused(clamp(addDays(first, Math.min(Number(focused.slice(8)), 28) - 1), min, max));
+  }
+
   const Previous = rtl ? ChevronRight : ChevronLeft;
   const Next = rtl ? ChevronLeft : ChevronRight;
 
@@ -217,7 +252,7 @@ export function DateRangePicker({
           type="button"
           aria-labelledby={`${labelId} ${valueId}`}
           className={cn(
-            "flex h-11 w-full min-w-0 items-center gap-2 rounded-xl border border-input bg-card px-3.5 text-start text-base shadow-[inset_0_1px_2px_var(--shadow-color-1)] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_oklch,var(--primary),var(--input)_75%)] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 sm:h-10 sm:px-3 md:text-sm dark:bg-input/40",
+            "flex h-11 w-full min-w-0 scroll-mt-24 items-center gap-2 rounded-xl border border-input bg-card px-3.5 text-start text-base shadow-[inset_0_1px_2px_var(--shadow-color-1)] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_oklch,var(--primary),var(--input)_75%)] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 sm:h-10 sm:px-3 md:text-sm dark:bg-input/40",
             "data-[popup-open]:border-primary data-[popup-open]:ring-4 data-[popup-open]:ring-primary/15",
           )}
         >
@@ -229,6 +264,7 @@ export function DateRangePicker({
         <Popover.Portal>
           <Popover.Positioner className="z-50 outline-none" side="bottom" align="start" sideOffset={6} collisionPadding={12}>
             <Popover.Popup
+              ref={popupRef}
               initialFocus={() => gridRef.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]') ?? true}
               aria-labelledby={labelId}
               className="w-[min(20rem,calc(100vw-1.5rem))] origin-[var(--transform-origin)] rounded-2xl bg-popover p-3 text-popover-foreground shadow-lift ring-1 ring-foreground/[0.06] outline-none transition-[opacity,transform] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0"
@@ -244,9 +280,37 @@ export function DateRangePicker({
                 >
                   <Previous />
                 </Button>
-                <h2 className="text-sm font-semibold" aria-live="polite">
-                  {formatMonthYear(parseDate(focused)!, locale)}
-                </h2>
+                {/* Month and year menus jump far, like back to a birth year or ahead to a passport's expiry. */}
+                <div className="flex min-w-0 items-center gap-1">
+                  <select
+                    aria-label={t("dateRange.month")}
+                    className={headerSelect}
+                    value={Number(focused.slice(5, 7)) - 1}
+                    onChange={(event) => jumpTo(Number(focused.slice(0, 4)), Number(event.target.value))}
+                  >
+                    {monthNames(locale).map((name, month) => {
+                      const key = `${focused.slice(0, 4)}-${String(month + 1).padStart(2, "0")}`;
+                      const outside = Boolean((min && key < min.slice(0, 7)) || (max && key > max.slice(0, 7)));
+                      return (
+                        <option key={name} value={month} disabled={outside}>
+                          {name}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <select
+                    aria-label={t("dateRange.year")}
+                    className={headerSelect}
+                    value={Number(focused.slice(0, 4))}
+                    onChange={(event) => jumpTo(Number(event.target.value), Number(focused.slice(5, 7)) - 1)}
+                  >
+                    {years.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <Button
                   type="button"
                   variant="ghost"

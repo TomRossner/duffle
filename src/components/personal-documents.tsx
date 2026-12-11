@@ -6,6 +6,7 @@ import { ArrowRight, Check, Copy, Download, EllipsisVertical, FileText, IdCard, 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { ActionForm } from "@/components/action-form";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField } from "@/components/document-file-field";
 import { Field, Select } from "@/components/fields";
@@ -186,12 +187,8 @@ function DocumentFields({
         <Input name="documentNumber" defaultValue={documentNumber} maxLength={40} autoComplete="off" />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("personal.issued")}>
-          <Input name="issuedOn" type="date" defaultValue={issuedOn} />
-        </Field>
-        <Field label={t("personal.expires")}>
-          <Input name="expiresOn" type="date" defaultValue={expiresOn} />
-        </Field>
+        <DateRangePicker single label={t("personal.issued")} startName="issuedOn" defaultStart={issuedOn} />
+        <DateRangePicker single label={t("personal.expires")} startName="expiresOn" defaultStart={expiresOn} />
       </div>
     </>
   );

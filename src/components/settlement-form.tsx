@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { CurrencyRateFields } from "@/components/currency-rate-fields";
+import { DateRangePicker } from "@/components/date-range-picker";
 import { Field, Select } from "@/components/fields";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
@@ -59,9 +60,7 @@ export function SettlementForm({
           <Input name="amount" type="number" min="0.01" step="0.01" defaultValue={defaults?.amount.toFixed(2)} required />
         </Field>
         <CurrencyRateFields defaultValue={currency} baseCurrency={currency} withSymbols />
-        <Field label={t("form.date")}>
-          <Input name="date" type="date" defaultValue={defaults?.date} required />
-        </Field>
+        <DateRangePicker single label={t("form.date")} startName="date" defaultStart={defaults?.date} required />
       </div>
       {state && "error" in state ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
