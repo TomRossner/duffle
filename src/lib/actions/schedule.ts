@@ -15,6 +15,7 @@ import {
   normalizeFlightNumber,
   normalizeSeats,
 } from "@/lib/flight-lookup";
+import { durationFromLocalTimes, timeZoneAt } from "@/lib/flight-duration";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { geocodeAddress } from "@/lib/places";
 import { prisma } from "@/lib/prisma";
@@ -62,7 +63,8 @@ function readLeg(get: (key: string) => unknown) {
   const toTerminal = text("toTerminal").slice(0, 20) || null;
   const departAt = parseDateTime(text("departAt").slice(0, 16));
   const arriveAt = parseDateTime(text("arriveAt").slice(0, 16));
-  // Only a lookup knows the real flying time; the form clears it when the times are edited by hand.
+  // The lookup's flying time; the form clears it when the times are edited by hand, and saving then
+  // works it out from the airports' time zones instead.
   const duration = Math.round(Number(text("durationMinutes")));
   const durationMinutes = text("durationMinutes") && duration > 0 && duration < 30 * 60 ? duration : null;
 
@@ -140,6 +142,9 @@ export async function createFlight(tripId: string, _: unknown, formData: FormDat
   const points = new Map(
     await Promise.all(airports.map(async (code) => [code, await geocodeAddress(`${code} airport`)] as const)),
   );
+  const zones = new Map(
+    await Promise.all(airports.map(async (code) => [code, await timeZoneAt(points.get(code))] as const)),
+  );
 
   // One price covers the whole booking, so it goes on the first leg.
   const cost = await optionalCost(tripId, user.id, flightsTitle(legs), "FLIGHT", legs[0].departAt, formData, notes);
@@ -151,6 +156,9 @@ export async function createFlight(tripId: string, _: unknown, formData: FormDat
         data: {
           tripId,
           ...leg,
+          durationMinutes:
+            leg.durationMinutes ??
+            durationFromLocalTimes(leg.departAt, zones.get(leg.fromAirport) ?? null, leg.arriveAt, zones.get(leg.toAirport) ?? null),
           fromLat: points.get(leg.fromAirport)?.lat,
           fromLng: points.get(leg.fromAirport)?.lng,
           toLat: points.get(leg.toAirport)?.lat,
@@ -208,10 +216,19 @@ export async function updateFlight(tripId: string, flightId: string, _: unknown,
     }
   }
 
+  // A lookup brings the airline's own flying time; hand-typed times get it from the airports' time zones.
+  const point = (lat: number | null, lng: number | null) => (lat != null && lng != null ? { lat, lng } : null);
+  const durationMinutes =
+    leg.durationMinutes ??
+    (await Promise.all([timeZoneAt(point(fromLat, fromLng)), timeZoneAt(point(toLat, toLng))]).then(([fromZone, toZone]) =>
+      durationFromLocalTimes(leg.departAt, fromZone, leg.arriveAt, toZone),
+    ));
+
   await prisma.flight.update({
     where: { id: flightId },
     data: {
       ...leg,
+      durationMinutes,
       fromLat,
       fromLng,
       toLat,
