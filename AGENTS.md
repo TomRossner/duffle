@@ -8,4 +8,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-After each commit, update the README.md and How-it-works page if necessary. If you make any changes to these files commit and push them to main as well. When you're done, deploy to my VPS.
+Before each commit, update the README.md and How-it-works page if necessary. Commit and push to main and merge if these new changes are on a branch that is not main. After that, deploy to my VPS.
