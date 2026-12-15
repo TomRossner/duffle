@@ -29,7 +29,7 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 ## Stack
 
 - [Next.js](https://nextjs.org) 16 and React 19
-- PostgreSQL with [Prisma](https://www.prisma.io)
+- PostgreSQL with [Prisma](https://www.prisma.io) 7
 - [Auth.js](https://authjs.dev) (email and password, plus Google)
 - Tailwind CSS and Base UI
 - Optional AI features through the [Neon AI Gateway](https://neon.com) and the AI SDK
@@ -38,12 +38,14 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 
 ## Run it locally
 
-You need Node.js and either Docker or a local PostgreSQL you start with `npm run db:local`.
+You need Node.js 20.19 or newer and either Docker or a local PostgreSQL you start with `npm run db:local`.
 
 ```bash
 npm install
 cp .env.example .env
 ```
+
+`npm install` also generates the Prisma client into `src/generated/prisma`. Run `npx prisma generate` again after changing `prisma/schema.prisma`.
 
 Set `AUTH_SECRET` in `.env` to a long random string. The database URL in `.env.example` matches the Docker Compose file:
 
@@ -57,7 +59,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Postgres connection string |
+| `DATABASE_URL` | Postgres connection string, used by the app and, through `prisma.config.ts`, by the Prisma CLI |
 | `AUTH_SECRET`, `AUTH_URL` | Session signing and the public app URL |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google sign-in. Redirect URI: `http://localhost:3000/api/auth/callback/google` |
 | `GOOGLE_MAPS_API_KEY` | The trip map in the browser (Maps JavaScript API). Also used for place search when no server key is set |
@@ -74,7 +76,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
 
-`npm run build` applies pending migrations and then builds the app. `npm run start` serves that build.
+`npm run build` generates the Prisma client, applies pending migrations, and then builds the app. `npm run start` serves that build.
 
 | Command | What it does |
 | --- | --- |
@@ -82,7 +84,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm test` | Unit tests in `src/lib/*.test.ts` |
-| `node --env-file=.env.local scripts/seed-demo.mjs` | Demo users (`alex@example.com`, `sam@example.com`, `jordan@example.com`, password `password123`), a past trip, and an upcoming trip with a pending invite |
+| `npx tsx --env-file=.env.local scripts/seed-demo.mjs` | Demo users (`alex@example.com`, `sam@example.com`, `jordan@example.com`, password `password123`), a past trip, and an upcoming trip with a pending invite |
 | `node scripts/build-flight-data.mjs` | Regenerates the airport and airline data behind flight autocomplete |
 
 ## Production

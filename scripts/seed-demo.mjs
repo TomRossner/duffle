@@ -1,9 +1,10 @@
 import { hash } from "bcryptjs";
 import { encode } from "next-auth/jwt";
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { writeFileSync } from "node:fs";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const password = "password123";
 const passwordHash = await hash(password, 12);
 

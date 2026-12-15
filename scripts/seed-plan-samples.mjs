@@ -1,14 +1,15 @@
 // Adds one or more sample plans of every kind to the "Lisbon week" demo trip, dated from the trip's
 // current start date, so the schedule's detail dialogs can be checked with full and sparse data.
 //
-//   node scripts/seed-plan-samples.mjs           add (or refresh) the samples
-//   node scripts/seed-plan-samples.mjs --remove  take them out again
+//   npx tsx --env-file=.env scripts/seed-plan-samples.mjs        add (or refresh) the samples
+//   npx tsx --env-file=.env scripts/seed-plan-samples.mjs --remove  take them out again
 //
 // Samples are matched by title, so running it again replaces them instead of adding copies.
 import { randomUUID } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client.ts";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const remove = process.argv.includes("--remove");
 
 const trip = await prisma.trip.findUnique({ where: { joinToken: "lisbon-week-demo-join-token" } });
