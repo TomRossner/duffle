@@ -216,7 +216,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         className="lg:col-span-4"
       >
         {nextUp.length === 0 ? (
-          <div className="grid flex-1 place-items-start gap-3 rounded-2xl bg-surface p-4">
+          <div className="flex flex-1 flex-col items-start gap-3 rounded-2xl bg-surface p-4">
             <p className="text-sm text-muted-foreground">{t("home.nextUpEmpty")}</p>
             <Button nativeButton={false} size="sm" render={<Link href={`${base}/schedule`} />}>
               <Plus />
