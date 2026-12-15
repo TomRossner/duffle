@@ -102,6 +102,8 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
     deleteStaleWeather(tripId),
   ]);
   revalidatePath(`/trips/${tripId}`, "layout");
+  // The profile's trip list paints each trip in its banner's season.
+  revalidatePath("/profile");
   return { ok: true };
 }
 

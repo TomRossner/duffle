@@ -83,6 +83,7 @@ export default async function ProfilePage() {
               startDate: true,
               endDate: true,
               countries: true,
+              banner: true,
               destinations: { select: { lat: true } },
             },
           },
