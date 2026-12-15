@@ -91,10 +91,11 @@ const guide: Translation<Messages["guide"]> = {
     insideTripBody: "Cada viaje tiene estas pestañas. Todos los participantes pueden verlas y editarlas.",
     trip: {
       overview: {
-        title: "Resumen",
-        body: "La página principal del viaje: fechas, países, quiénes van y los detalles.",
-        p1: "Los administradores pueden editar el viaje, invitar viajeros y eliminarlo.",
-        p2: "Las invitaciones pendientes aparecen en tu página de viajes hasta que las aceptes o rechaces.",
+        title: "Inicio del viaje",
+        body: "El panel del viaje: lo que viene, el progreso del equipaje, tu saldo, una semana de tiempo, los viajeros y la ruta.",
+        p1: "Edita el viaje desde su portada y elige la estación de la portada o deja que siga las fechas y lugares del viaje. Los administradores también pueden eliminar el viaje ahí.",
+        p2: "Si mueves la fecha de inicio, Duffle ofrece mover con ella los planes, los alojamientos y los destinos. Los vuelos mantienen sus fechas.",
+        p3: "Las invitaciones pendientes aparecen en tu página de viajes hasta que las aceptes o rechaces.",
       },
       map: {
         title: "Mapa",
@@ -106,7 +107,9 @@ const guide: Translation<Messages["guide"]> = {
         title: "Tiempo",
         body: "Una previsión diaria para cada destino: temperatura, lluvia, viento y estado del cielo.",
         p1: "Las fechas próximas usan la previsión y las pasadas, el tiempo registrado.",
-        p2: "Las sugerencias de equipaje usan la misma previsión.",
+        p2: "Las paradas a las que aún no llega la previsión muestran cómo suelen ser sus fechas, según los últimos cinco años.",
+        p3: "Abre un día para verlo hora a hora: temperatura, lluvia, viento, amanecer y atardecer, y UV.",
+        p4: "Las sugerencias de equipaje usan la misma previsión.",
       },
       schedule: {
         title: "Itinerario",
@@ -114,19 +117,22 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Los planes pueden tener horas, lugares, notas y etiquetas, durar todo el día o repetirse ciertos días.",
         p2: "Escribe un número de vuelo y una fecha y «Buscar» rellena la aerolínea, los aeropuertos, las terminales y las horas. Un vuelo con escala añade cada tramo.",
         p3: "Duffle sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales.",
+        p4: "Si introduces un vuelo a mano, Duffle calcula la duración del vuelo con las zonas horarias de ambos aeropuertos.",
       },
       stays: {
         title: "Alojamientos",
         body: "Hoteles y alquileres con fechas de entrada y salida, dirección y número de confirmación.",
         p1: "Vincula cada alojamiento a un destino para tenerlo junto al resto de esa parada.",
+        p2: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
       },
       money: {
         title: "Dinero",
-        body: "Gastos compartidos, saldos y hojas de presupuesto en la moneda del viaje.",
+        body: "Gastos compartidos y saldos en Gastos, y los costes planeados antes del viaje en Presupuesto.",
         p1: "Añade un gasto, elige quién pagó y divídelo a partes iguales, por importes exactos o por porcentaje.",
         p2: "Paga en otra moneda y Duffle la convierte al tipo de cambio.",
         p3: "Registra un pago cuando alguien salda cuentas y los saldos se actualizan.",
-        p4: "Las hojas de presupuesto planifican vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
+        p4: "Las tablas de Presupuesto cubren vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
+        p5: "Divide una tabla entre todos, entre viajeros elegidos o por porcentaje, introduce filas en cualquier moneda y ve la parte de cada viajero.",
       },
       documents: {
         title: "Documentos",
@@ -168,8 +174,9 @@ const guide: Translation<Messages["guide"]> = {
       },
       profile: {
         title: "Perfil",
-        body: "Tu foto, tus datos de contacto y tu país de residencia.",
+        body: "Tu foto, tus datos de contacto, tu país de residencia y tu tema, además de una lista de tus viajes.",
         p1: "Tu país de residencia se usa para las banderas de destino de tus viajes.",
+        p2: "Elige un tema claro, oscuro o del sistema. Cada dispositivo recuerda su propia elección.",
       },
     },
     readingTitle: "Leemos los archivos por ti.",

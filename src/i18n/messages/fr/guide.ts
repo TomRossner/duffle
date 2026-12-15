@@ -91,10 +91,11 @@ const guide: Translation<Messages["guide"]> = {
     insideTripBody: "Chaque voyage a ces onglets. Tous les participants peuvent les voir et les modifier.",
     trip: {
       overview: {
-        title: "Aperçu",
-        body: "La page d'accueil du voyage : dates, pays, participants et détails.",
-        p1: "Les administrateurs peuvent modifier le voyage, inviter des voyageurs et le supprimer.",
-        p2: "Les invitations en attente apparaissent sur votre page Voyages jusqu'à ce que vous les acceptiez ou refusiez.",
+        title: "Accueil du voyage",
+        body: "Le tableau de bord du voyage : ce qui arrive, l'avancée des bagages, votre solde, une semaine de météo, les voyageurs et l'itinéraire.",
+        p1: "Modifiez le voyage depuis sa bannière, et choisissez la saison de la bannière ou laissez-la suivre les dates et lieux du voyage. Les administrateurs peuvent aussi y supprimer le voyage.",
+        p2: "Si vous déplacez la date de début, Duffle propose de déplacer aussi les activités, hébergements et destinations. Les vols gardent leurs dates.",
+        p3: "Les invitations en attente apparaissent sur votre page Voyages jusqu'à ce que vous les acceptiez ou refusiez.",
       },
       map: {
         title: "Carte",
@@ -106,7 +107,9 @@ const guide: Translation<Messages["guide"]> = {
         title: "Météo",
         body: "Une prévision quotidienne pour chaque destination : température, pluie, vent et conditions.",
         p1: "Les dates à venir utilisent les prévisions, les dates passées la météo enregistrée.",
-        p2: "Les suggestions de bagages utilisent les mêmes prévisions.",
+        p2: "Les étapes que les prévisions n'atteignent pas encore montrent le temps habituel à ces dates, d'après les cinq dernières années.",
+        p3: "Ouvrez un jour pour le voir heure par heure : température, pluie, vent, lever et coucher du soleil, et UV.",
+        p4: "Les suggestions de bagages utilisent les mêmes prévisions.",
       },
       schedule: {
         title: "Programme",
@@ -114,19 +117,22 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Les activités peuvent avoir horaires, lieux, notes et étiquettes, durer toute la journée ou se répéter certains jours.",
         p2: "Saisissez un numéro de vol et une date, et « Rechercher » remplit la compagnie, les aéroports, les terminaux et les horaires. Un vol avec escale ajoute chaque segment.",
         p3: "Duffle surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent.",
+        p4: "Saisissez un vol à la main et Duffle calcule la durée de vol à partir des fuseaux horaires des deux aéroports.",
       },
       stays: {
         title: "Hébergements",
         body: "Hôtels et locations avec dates d'arrivée et de départ, adresse et numéro de confirmation.",
         p1: "Liez chaque hébergement à une destination pour le regrouper avec cette étape.",
+        p2: "Enregistrez des liens avec un hébergement, comme sa page de réservation. Un hébergement dont les dates sortent du voyage est signalé pour que vous le corrigiez.",
       },
       money: {
         title: "Argent",
-        body: "Dépenses partagées, soldes et budgets dans la devise du voyage.",
+        body: "Dépenses partagées et soldes dans Dépenses, et les coûts prévus avant le voyage dans Budget prévu.",
         p1: "Ajoutez une dépense, choisissez qui a payé et répartissez-la à parts égales, par montants exacts ou en pourcentage.",
         p2: "Payez dans une autre devise et Duffle convertit au taux de change.",
         p3: "Enregistrez un paiement quand quelqu'un règle, et les soldes se mettent à jour.",
-        p4: "Les budgets prévoient vols, hébergement, voitures et le reste. Importez-les depuis Excel et transformez une ligne en vraie dépense une fois payée.",
+        p4: "Les tableaux du Budget prévu couvrent vols, hébergement, voitures et le reste. Importez-les depuis Excel et transformez une ligne en vraie dépense une fois payée.",
+        p5: "Répartissez un tableau entre tous, entre des voyageurs choisis ou en pourcentage, saisissez des lignes dans n'importe quelle devise et voyez la part de chacun.",
       },
       documents: {
         title: "Documents",
@@ -168,8 +174,9 @@ const guide: Translation<Messages["guide"]> = {
       },
       profile: {
         title: "Profil",
-        body: "Votre photo, vos coordonnées et votre pays de résidence.",
+        body: "Votre photo, vos coordonnées, votre pays de résidence et votre thème, plus la liste de vos voyages.",
         p1: "Votre pays de résidence sert aux drapeaux des destinations de vos voyages.",
+        p2: "Choisissez un thème clair, sombre ou système. Chaque appareil retient son propre choix.",
       },
     },
     readingTitle: "Vos fichiers lus pour vous.",

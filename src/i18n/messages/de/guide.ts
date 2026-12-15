@@ -92,9 +92,10 @@ const guide: Translation<Messages["guide"]> = {
     trip: {
       overview: {
         title: "Übersicht",
-        body: "Die Startseite der Reise: Daten, Länder, wer mitkommt und die Details.",
-        p1: "Admins können die Details bearbeiten, Reisende einladen und die Reise löschen.",
-        p2: "Offene Einladungen erscheinen auf deiner Reisen-Seite, bis du sie annimmst oder ablehnst.",
+        body: "Das Dashboard der Reise: was als Nächstes ansteht, der Packfortschritt, dein Saldo, eine Woche Wetter, die Reisenden und die Route.",
+        p1: "Bearbeite die Reise über ihr Banner und wähle die Jahreszeit des Banners oder lass sie den Daten und Orten der Reise folgen. Admins können die Reise dort auch löschen.",
+        p2: "Verschiebst du das Startdatum, bietet Duffle an, Pläne, Unterkünfte und Ziele mitzuverschieben. Flüge behalten ihre Daten.",
+        p3: "Offene Einladungen erscheinen auf deiner Reisen-Seite, bis du sie annimmst oder ablehnst.",
       },
       map: {
         title: "Karte",
@@ -106,7 +107,9 @@ const guide: Translation<Messages["guide"]> = {
         title: "Wetter",
         body: "Eine Tagesvorhersage für jedes Ziel: Temperatur, Regen, Wind und Wetterlage.",
         p1: "Kommende Tage nutzen die Vorhersage, vergangene das gemessene Wetter.",
-        p2: "Packvorschläge nutzen dieselbe Vorhersage.",
+        p2: "Halte, die die Vorhersage noch nicht erreicht, zeigen, wie ihre Tage üblicherweise sind, aus den letzten fünf Jahren.",
+        p3: "Öffne einen Tag für den stündlichen Verlauf: Temperatur, Regen, Wind, Sonnenauf- und -untergang und UV.",
+        p4: "Packvorschläge nutzen dieselbe Vorhersage.",
       },
       schedule: {
         title: "Zeitplan",
@@ -114,19 +117,22 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Pläne können Zeiten, Orte, Notizen und Tags haben, ganztägig sein oder sich an gewählten Wochentagen wiederholen.",
         p2: "Gib Flugnummer und Datum ein, und „Suchen“ füllt Airline, Flughäfen, Terminals und Zeiten aus. Ein Flug mit Zwischenstopp fügt jede Teilstrecke hinzu.",
         p3: "Duffle prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern.",
+        p4: "Trägst du einen Flug von Hand ein, berechnet Duffle die Flugzeit aus den Zeitzonen beider Flughäfen.",
       },
       stays: {
         title: "Unterkünfte",
         body: "Hotels und Ferienwohnungen mit An- und Abreise, Adresse und Bestätigungsnummer.",
         p1: "Verknüpfe jede Unterkunft mit einem Ziel, damit sie bei diesem Halt steht.",
+        p2: "Speichere Links zu einer Unterkunft, etwa ihre Buchungsseite. Liegen ihre Daten außerhalb der Reise, wird sie markiert, damit du sie korrigieren kannst.",
       },
       money: {
         title: "Geld",
-        body: "Geteilte Ausgaben, Salden und Budgetblätter in der Reisewährung.",
+        body: "Geteilte Ausgaben und Salden unter Ausgaben, die vor der Reise geplanten Kosten unter Budgetplan.",
         p1: "Füge eine Ausgabe hinzu, wähle, wer bezahlt hat, und teile gleichmäßig, nach Beträgen oder Prozent.",
         p2: "Zahle in einer anderen Währung, und Duffle rechnet zum Wechselkurs um.",
         p3: "Erfasse eine Zahlung, wenn jemand ausgleicht, und die Salden aktualisieren sich.",
-        p4: "Budgetblätter planen Flüge, Unterkünfte, Autos und alles andere. Importiere sie aus Excel und mach aus einer Zeile eine echte Ausgabe, sobald sie bezahlt ist.",
+        p4: "Tabellen im Budgetplan erfassen Flüge, Unterkünfte, Autos und alles andere. Importiere sie aus Excel und mach aus einer Zeile eine echte Ausgabe, sobald sie bezahlt ist.",
+        p5: "Teile eine Tabelle zwischen allen, ausgewählten Reisenden oder nach Prozent, gib Zeilen in jeder Währung ein und sieh den Anteil jedes Reisenden.",
       },
       documents: {
         title: "Dokumente",
@@ -168,8 +174,9 @@ const guide: Translation<Messages["guide"]> = {
       },
       profile: {
         title: "Profil",
-        body: "Dein Foto, deine Kontaktdaten und dein Heimatland.",
+        body: "Dein Foto, deine Kontaktdaten, dein Heimatland und dein Design, dazu eine Liste deiner Reisen.",
         p1: "Dein Heimatland bestimmt die Zielflaggen deiner Reisen.",
+        p2: "Wähle ein helles, dunkles oder System-Design. Jedes Gerät merkt sich seine eigene Wahl.",
       },
     },
     readingTitle: "Dateien werden für dich gelesen.",

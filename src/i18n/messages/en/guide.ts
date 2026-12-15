@@ -88,10 +88,11 @@ const guide = {
     insideTripBody: "Each trip has these tabs. Everyone on the trip can see and edit them.",
     trip: {
       overview: {
-        title: "Overview",
-        body: "The trip's home page: dates, countries, the people going, and the trip details.",
-        p1: "Admins can edit the trip details, invite travelers, and delete the trip.",
-        p2: "Pending invites show up on your Trips page until you accept or decline them.",
+        title: "Trip home",
+        body: "The trip's dashboard: what's next, packing progress, your balance, a week of weather, the travelers and the route.",
+        p1: "Edit the trip from its banner, and pick the banner's season or let it follow the trip's dates and places. Admins can also delete the trip there.",
+        p2: "Move the start date and Duffle offers to move plans, stays and destinations with it. Flights keep their dates.",
+        p3: "Pending invites show up on your Trips page until you accept or decline them.",
       },
       map: {
         title: "Map",
@@ -103,7 +104,9 @@ const guide = {
         title: "Weather",
         body: "A daily forecast for each destination: temperature, rain, wind and conditions.",
         p1: "Upcoming dates use the forecast, and past dates use recorded weather.",
-        p2: "Packing suggestions use the same forecast.",
+        p2: "Stops the forecast doesn't reach yet show what their dates are usually like, from the past five years.",
+        p3: "Open a day for the hour-by-hour picture: temperature, rain, wind, sunrise and sunset, and UV.",
+        p4: "Packing suggestions use the same forecast.",
       },
       schedule: {
         title: "Schedule",
@@ -111,19 +114,22 @@ const guide = {
         p1: "Plans can have times, places, notes and tags, run all day, or repeat on chosen weekdays.",
         p2: "Type a flight number and date and Look up fills in the airline, airports, terminals and times. A flight with a stop adds each leg.",
         p3: "Duffle keeps checking upcoming flights and notifies everyone on board when times or terminals change.",
+        p4: "Enter a flight by hand and Duffle works out the flying time from both airports' time zones.",
       },
       stays: {
         title: "Stays",
         body: "Hotels and rentals with check-in and check-out dates, the address, and the confirmation number.",
         p1: "Link each stay to a destination so it sits with the rest of that stop.",
+        p2: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
       },
       money: {
         title: "Money",
-        body: "Shared expenses, balances, and budget sheets in the trip's currency.",
+        body: "Shared expenses and balances under Expenses, and the costs planned before the trip under Budget plan.",
         p1: "Add an expense, choose who paid, and split it equally, by exact amounts, or by percent.",
         p2: "Pay in another currency and Duffle converts it at the exchange rate.",
         p3: "Record a payment when someone settles up, and the balances update.",
-        p4: "Budget sheets plan flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
+        p4: "Budget plan tables cover flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
+        p5: "Split a table between everyone, chosen travelers or by percent, enter rows in any currency, and see each traveler's share.",
       },
       documents: {
         title: "Documents",
@@ -165,8 +171,9 @@ const guide = {
       },
       profile: {
         title: "Profile",
-        body: "Your photo, contact details and home country.",
+        body: "Your photo, contact details, home country and theme, plus a list of your trips.",
         p1: "Your home country is used for the destination flags on your trips.",
+        p2: "Choose a light, dark or system theme. Each device remembers its own choice.",
       },
     },
     readingTitle: "Reading files for you.",
