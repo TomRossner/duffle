@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { pickSuccessor } from "@/lib/account-departure";
 
 async function handOffTrip(tx: Prisma.TransactionClient, tripId: string, userId: string, successorId: string) {

@@ -1,6 +1,6 @@
 "use server";
 
-import type { ClothingSlot, PackingStatus } from "@prisma/client";
+import type { ClothingSlot, PackingStatus } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { getLocale, getT } from "@/i18n/server";
 import { eachDate, formatDate } from "@/lib/dates";

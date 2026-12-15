@@ -1,4 +1,4 @@
-import type { ClothingSlot } from "@prisma/client";
+import type { ClothingSlot } from "@/generated/prisma/client";
 import { slotFamily, type SlotFamily } from "@/lib/constants";
 import { dateKey } from "@/lib/dates";
 

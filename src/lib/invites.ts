@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { translatorFor } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 

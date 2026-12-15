@@ -1,6 +1,6 @@
 "use server";
 
-import type { PackingCategory as PrismaCategory, LuggageKind as PrismaKind } from "@prisma/client";
+import type { PackingCategory as PrismaCategory, LuggageKind as PrismaKind } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
 import { collectPackingSuggestions } from "@/lib/actions/packing";

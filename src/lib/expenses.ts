@@ -1,4 +1,4 @@
-import type { ExpenseCategory, ExpensePhase, Prisma, SplitType } from "@prisma/client";
+import type { ExpenseCategory, ExpensePhase, Prisma, SplitType } from "@/generated/prisma/client";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { parseDate } from "@/lib/dates";

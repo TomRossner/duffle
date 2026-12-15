@@ -1,4 +1,4 @@
-import type { ExpenseCategory } from "@prisma/client";
+import type { ExpenseCategory } from "@/generated/prisma/client";
 import { CURRENCIES, CURRENCY_SYMBOLS } from "@/lib/constants";
 
 export const BUDGET_TABLE_KINDS = ["FLIGHT", "LODGING", "CAR", "CUSTOM"] as const;

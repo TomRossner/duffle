@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale, getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import type { ClothingSlot } from "@prisma/client";
+import type { ClothingSlot } from "@/generated/prisma/client";
 import { CLOSET_ACTIVITY_TAGS, CLOTHING_SLOTS, CONDITION_TAGS } from "@/lib/constants";
 import { readQuantity } from "@/lib/packing-list";
 import { prisma } from "@/lib/prisma";

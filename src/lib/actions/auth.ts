@@ -2,7 +2,7 @@
 
 import { compare, hash } from "bcryptjs";
 import { AuthError } from "next-auth";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/i18n/config";
