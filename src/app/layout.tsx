@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
+import { ServiceWorker } from "@/components/service-worker";
 import { SheetDrag } from "@/components/sheet-drag";
 import { dirOf } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
@@ -62,6 +63,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.AUTH_URL ?? "http://localhost:3000"),
   title: "Duffle",
   description,
+  applicationName: "Duffle",
+  appleWebApp: { capable: true, title: "Duffle", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     siteName: "Duffle",
@@ -85,6 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <CookieNotice />
           <SheetDrag />
+          <ServiceWorker />
         </I18nProvider>
       </body>
     </html>

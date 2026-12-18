@@ -172,6 +172,12 @@ const guide: Translation<Messages["guide"]> = {
         body: "La cloche affiche les changements de voyage, nouvelles dépenses, invitations et mises à jour de vols.",
         p1: "Activez les alertes push dans le panneau pour les recevoir même quand Duffle est fermé.",
       },
+      app: {
+        title: "Installer l'app",
+        body: "Ajoutez Duffle à votre écran d'accueil ou à votre bureau : elle s'ouvre dans sa propre fenêtre, comme toute autre app.",
+        p1: "Sur téléphone, utilisez Sur l'écran d'accueil dans le menu de partage ou du navigateur. Sur ordinateur, utilisez le bouton d'installation dans la barre d'adresse.",
+        p2: "Sans connexion, Duffle affiche une page hors ligne et recharge vos voyages dès que la connexion revient.",
+      },
       profile: {
         title: "Profil",
         body: "Votre photo, vos coordonnées, votre pays de résidence et votre thème, plus la liste de vos voyages.",

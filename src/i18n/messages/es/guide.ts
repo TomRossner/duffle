@@ -172,6 +172,12 @@ const guide: Translation<Messages["guide"]> = {
         body: "La campana muestra cambios del viaje, gastos nuevos, invitaciones y novedades de vuelos.",
         p1: "Activa las alertas push en el panel para recibirlas aunque Duffle no esté abierto.",
       },
+      app: {
+        title: "Instala la app",
+        body: "Añade Duffle a tu pantalla de inicio o escritorio y se abrirá en su propia ventana, como cualquier otra app.",
+        p1: "En el móvil, usa Añadir a pantalla de inicio en el menú de compartir o del navegador. En el ordenador, usa el botón de instalar de la barra de direcciones.",
+        p2: "Sin conexión, Duffle muestra una página sin conexión y vuelve a cargar tus viajes cuando recuperas la conexión.",
+      },
       profile: {
         title: "Perfil",
         body: "Tu foto, tus datos de contacto, tu país de residencia y tu tema, además de una lista de tus viajes.",

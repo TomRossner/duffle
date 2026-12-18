@@ -15,6 +15,7 @@ import {
   MapPinned,
   Plus,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   UserPlus,
   UserRound,
@@ -55,6 +56,7 @@ const accountSections: Feature[] = [
   { id: "closet", icon: Hanger, points: 2, tone: "tone-violet" },
   { id: "documents", icon: IdCard, points: 2, tone: "tone-orange" },
   { id: "notifications", icon: Bell, points: 1, tone: "tone-sky" },
+  { id: "app", icon: Smartphone, points: 2, tone: "tone-teal" },
   { id: "profile", icon: UserRound, points: 2, tone: "tone-emerald" },
 ];
 

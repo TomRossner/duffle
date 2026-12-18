@@ -172,6 +172,12 @@ const guide: Translation<Messages["guide"]> = {
         body: "Die Glocke zeigt Reiseänderungen, neue Ausgaben, Einladungen und Flugupdates.",
         p1: "Aktiviere Push-Benachrichtigungen im Panel, um sie auch bei geschlossenem Duffle zu bekommen.",
       },
+      app: {
+        title: "App installieren",
+        body: "Füge Duffle zu deinem Startbildschirm oder Desktop hinzu – dann öffnet es sich wie jede andere App in einem eigenen Fenster.",
+        p1: "Auf dem Handy nutzt du Zum Home-Bildschirm im Teilen- oder Browsermenü. Am Computer nutzt du die Installieren-Schaltfläche in der Adressleiste.",
+        p2: "Ohne Verbindung zeigt Duffle eine Offline-Seite und lädt deine Reisen neu, sobald du wieder online bist.",
+      },
       profile: {
         title: "Profil",
         body: "Dein Foto, deine Kontaktdaten, dein Heimatland und dein Design, dazu eine Liste deiner Reisen.",

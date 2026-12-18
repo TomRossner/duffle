@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5faf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1c19" media="(prefers-color-scheme: dark)" />
+    <title>Duffle · Offline</title>
+    <link rel="icon" href="/icons/icon-192.png" />
+    <style>
+      :root {
+        --bg: #f5faf7;
+        --fg: #26403a;
+        --muted: #5f7570;
+        --primary: #2f8a64;
+        --on-primary: #ffffff;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1c19;
+          --fg: #eef5f1;
+          --muted: #a3b5af;
+          --primary: #6cc79c;
+          --on-primary: #0f1c19;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", sans-serif;
+        text-align: center;
+      }
+      main { max-width: 22rem; }
+      img { width: 88px; height: 88px; }
+      h1 { font-size: 1.375rem; margin: 20px 0 8px; }
+      p { margin: 0 0 24px; color: var(--muted); line-height: 1.5; }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 24px;
+        background: var(--primary);
+        color: var(--on-primary);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1 id="title">You're offline</h1>
+      <p id="body">Duffle needs a connection to load your trips. Check your connection and try again.</p>
+      <button id="retry" type="button">Try again</button>
+    </main>
+    <script>
+      // The language comes from the duffle-locale cookie the app sets, then the device.
+      var text = {
+        en: ["You're offline", "Duffle needs a connection to load your trips. Check your connection and try again.", "Try again"],
+        he: ["אין חיבור לאינטרנט", "Duffle צריך חיבור כדי לטעון את הטיולים שלך. בדקו את החיבור ונסו שוב.", "נסו שוב"],
+        es: ["Sin conexión", "Duffle necesita conexión para cargar tus viajes. Revisa tu conexión e inténtalo de nuevo.", "Reintentar"],
+        fr: ["Vous êtes hors ligne", "Duffle a besoin d'une connexion pour charger vos voyages. Vérifiez votre connexion et réessayez.", "Réessayer"],
+        de: ["Du bist offline", "Duffle braucht eine Verbindung, um deine Reisen zu laden. Prüfe deine Verbindung und versuche es erneut.", "Erneut versuchen"],
+        ru: ["Нет подключения", "Duffle нужно подключение, чтобы загрузить ваши поездки. Проверьте подключение и попробуйте снова.", "Повторить"],
+      };
+      var saved = (document.cookie.match(/(?:^|; )duffle-locale=([^;]+)/) || [])[1];
+      var lang = saved || (navigator.language || "en").slice(0, 2);
+      if (!text[lang]) lang = "en";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+      document.getElementById("title").textContent = text[lang][0];
+      document.getElementById("body").textContent = text[lang][1];
+      document.getElementById("retry").textContent = text[lang][2];
+      document.getElementById("retry").addEventListener("click", function () { location.reload(); });
+      window.addEventListener("online", function () { location.reload(); });
+    </script>
+  </body>
+</html>

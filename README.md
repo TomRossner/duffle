@@ -26,6 +26,8 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 
 **Account.** Sign in with Google or with email and password. Your profile holds a photo, contact details, and home country, which is used for destination flags. Confirmation and password-reset emails use a branded HTML template with a plain-text fallback.
 
+**Install it.** Duffle is a progressive web app. Add it to a phone's home screen or install it from the desktop browser's address bar, and it opens in its own window, with shortcuts to Trips and Closet. A service worker (`public/sw.js`) keeps Next's built files on the device so the app opens quickly, shows an offline page when there's no connection, and delivers push notifications. Pages and API responses are never cached, so nobody's trips stay on a shared device. The worker is only registered in production builds.
+
 ## Stack
 
 - [Next.js](https://nextjs.org) 16 and React 19
@@ -34,7 +36,7 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 - Tailwind CSS and Base UI
 - Optional AI features through the [Neon AI Gateway](https://neon.com) and the AI SDK
 - Uploads in `./uploads` locally, or any S3-compatible store such as Cloudflare R2
-- Optional browser push notifications
+- Installable as an app (PWA), with an offline page and optional push notifications
 
 ## Run it locally
 

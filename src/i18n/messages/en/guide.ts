@@ -169,6 +169,12 @@ const guide = {
         body: "The bell shows trip changes, new expenses, invites and flight updates.",
         p1: "Turn on push alerts in the panel to get them even when Duffle isn't open.",
       },
+      app: {
+        title: "Install the app",
+        body: "Add Duffle to your home screen or desktop and it opens in its own window, like any other app.",
+        p1: "On a phone, use Add to Home Screen in the browser's share or menu. On a computer, use the install button in the address bar.",
+        p2: "Without a connection, Duffle shows an offline page and loads your trips again when you're back online.",
+      },
       profile: {
         title: "Profile",
         body: "Your photo, contact details, home country and theme, plus a list of your trips.",
