@@ -140,6 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
     pushUnsupported: "Este navegador no puede mostrar alertas.",
     pushOffer: "Recibe alertas en este dispositivo, incluso con Duffle cerrado.",
     turnOn: "Activar",
+    turnOff: "Desactivar",
     justNow: "ahora",
   },
 };

@@ -167,7 +167,7 @@ const guide = {
       notifications: {
         title: "Notifications",
         body: "The bell shows trip changes, new expenses, invites and flight updates.",
-        p1: "Turn on push alerts in the panel to get them even when Duffle isn't open.",
+        p1: "Turn on push alerts once in the panel to get them even when Duffle is closed. Each device remembers it, and you can turn them off there any time.",
       },
       app: {
         title: "Install the app",

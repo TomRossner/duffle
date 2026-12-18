@@ -26,7 +26,7 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 
 **Account.** Sign in with Google or with email and password. Your profile holds a photo, contact details, and home country, which is used for destination flags. Confirmation and password-reset emails use a branded HTML template with a plain-text fallback.
 
-**Install it.** Duffle is a progressive web app. Install it from the profile page, which shows the browser's own install dialog where there is one and says how to add it to the home screen on an iPhone. It then opens in its own window, with shortcuts to Trips and Closet. A service worker (`public/sw.js`) keeps Next's built files on the device so the app opens quickly, shows an offline page when there's no connection, and delivers push notifications. Pages and API responses are never cached, so nobody's trips stay on a shared device. The worker is only registered in production builds.
+**Install it.** Duffle is a progressive web app. Install it from the profile page, which shows the browser's own install dialog where there is one and says how to add it to the home screen on an iPhone. It then opens in its own window, with shortcuts to Trips and Closet. A service worker (`public/sw.js`) keeps Next's built files on the device so the app opens quickly, shows an offline page when there's no connection, and delivers push notifications. Alerts are turned on once per device from the bell, which reads the device's subscription back on every visit and can turn them off again. Pages and API responses are never cached, so nobody's trips stay on a shared device. The worker is only registered in production builds.
 
 ## Stack
 

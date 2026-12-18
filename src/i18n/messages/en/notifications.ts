@@ -137,6 +137,7 @@ const notifications = {
     pushUnsupported: "This browser can't show alerts.",
     pushOffer: "Get alerts on this device, even when Duffle is closed.",
     turnOn: "Turn on",
+    turnOff: "Turn off",
     justNow: "just now",
   },
 };

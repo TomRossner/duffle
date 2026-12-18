@@ -170,7 +170,7 @@ const guide: Translation<Messages["guide"]> = {
       notifications: {
         title: "Notificaciones",
         body: "La campana muestra cambios del viaje, gastos nuevos, invitaciones y novedades de vuelos.",
-        p1: "Activa las alertas push en el panel para recibirlas aunque Duffle no esté abierto.",
+        p1: "Activa las alertas push una vez en el panel para recibirlas aunque Duffle esté cerrada. Cada dispositivo lo recuerda y puedes desactivarlas ahí cuando quieras.",
       },
       app: {
         title: "Instala la app",

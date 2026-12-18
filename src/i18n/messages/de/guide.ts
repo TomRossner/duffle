@@ -170,7 +170,7 @@ const guide: Translation<Messages["guide"]> = {
       notifications: {
         title: "Benachrichtigungen",
         body: "Die Glocke zeigt Reiseänderungen, neue Ausgaben, Einladungen und Flugupdates.",
-        p1: "Aktiviere Push-Benachrichtigungen im Panel, um sie auch bei geschlossenem Duffle zu bekommen.",
+        p1: "Schalte Push-Benachrichtigungen einmal im Panel ein, um sie auch bei geschlossenem Duffle zu bekommen. Jedes Gerät merkt sich das, und du kannst sie dort jederzeit ausschalten.",
       },
       app: {
         title: "App installieren",

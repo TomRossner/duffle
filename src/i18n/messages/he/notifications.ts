@@ -140,6 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
     pushUnsupported: "הדפדפן הזה לא יכול להציג התראות.",
     pushOffer: "קבלת התראות במכשיר הזה, גם כש-Duffle סגור.",
     turnOn: "הפעלה",
+    turnOff: "כיבוי",
     justNow: "עכשיו",
   },
 };

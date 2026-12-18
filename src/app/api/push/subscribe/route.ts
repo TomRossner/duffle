@@ -26,3 +26,15 @@ export async function POST(request: Request) {
   });
   return NextResponse.json({ ok: true });
 }
+
+/** Turns alerts off for one device: forgets its subscription, if it belongs to the signed-in person. */
+export async function DELETE(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const body = (await request.json().catch(() => ({}))) as { endpoint?: string };
+  if (!body.endpoint) return NextResponse.json({ error: "Missing subscription." }, { status: 400 });
+
+  await prisma.pushSubscription.deleteMany({ where: { endpoint: body.endpoint, userId: session.user.id } });
+  return NextResponse.json({ ok: true });
+}

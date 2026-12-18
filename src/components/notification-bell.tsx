@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Bell, BellOff, BellRing, Check, Smartphone, X } from "lucide-react";
+import { Bell, BellOff, BellRing, Smartphone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
@@ -26,12 +26,57 @@ function urlBase64ToUint8Array(value: string) {
   return output;
 }
 
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+async function currentSubscription() {
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  return (await registration?.pushManager.getSubscription()) ?? null;
+}
+
+async function saveSubscription(subscription: PushSubscription) {
+  const response = await fetch("/api/push/subscribe", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(subscription),
+  });
+  return response.ok;
+}
+
+/** Whether this device already gets alerts. A live subscription is saved again, in case the server let it go. */
+async function readPushState(): Promise<"off" | "ready" | "unsupported" | "denied"> {
+  if (!pushSupported()) return "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  try {
+    const subscription = await currentSubscription();
+    if (!subscription || Notification.permission !== "granted") return "off";
+    return (await saveSubscription(subscription)) ? "ready" : "off";
+  } catch {
+    return "off";
+  }
+}
+
 export function NotificationBell() {
   const t = useT("notifications");
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notice[]>([]);
   const [unread, setUnread] = useState(0);
-  const [pushState, setPushState] = useState<"unknown" | "ready" | "unsupported" | "denied">("unknown");
+  // checking: reading this device's subscription. off: can be turned on. ready: this device gets alerts.
+  const [pushState, setPushState] = useState<"checking" | "off" | "ready" | "unsupported" | "denied">("checking");
+  const [pushBusy, setPushBusy] = useState(false);
+
+  // A subscription outlives the page, so read it back rather than assuming alerts are off on each visit.
+  useEffect(() => {
+    let stopped = false;
+    void (async () => {
+      const state = await readPushState();
+      if (!stopped) setPushState(state);
+    })();
+    return () => {
+      stopped = true;
+    };
+  }, []);
 
   useEffect(() => {
     let stopped = false;
@@ -68,32 +113,57 @@ export function NotificationBell() {
   }
 
   async function enablePush() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (!pushSupported()) {
       setPushState("unsupported");
       return;
     }
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") {
-      setPushState("denied");
-      return;
+    setPushBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setPushState("denied");
+        return;
+      }
+      const keyResponse = await fetch("/api/push/key");
+      const { publicKey } = (await keyResponse.json()) as { publicKey?: string };
+      if (!publicKey) {
+        setPushState("unsupported");
+        return;
+      }
+      const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+      // A subscription made with an older server key can't receive anything, so start fresh.
+      await (await registration.pushManager.getSubscription())?.unsubscribe();
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+      const saved = await saveSubscription(subscription);
+      setPushState(saved ? "ready" : "off");
+    } catch {
+      setPushState("off");
+    } finally {
+      setPushBusy(false);
     }
-    const keyResponse = await fetch("/api/push/key");
-    const { publicKey } = (await keyResponse.json()) as { publicKey?: string };
-    if (!publicKey) {
-      setPushState("unsupported");
-      return;
+  }
+
+  async function disablePush() {
+    setPushBusy(true);
+    try {
+      const subscription = await currentSubscription();
+      if (subscription) {
+        await fetch("/api/push/subscribe", {
+          method: "DELETE",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        });
+        await subscription.unsubscribe();
+      }
+      setPushState("off");
+    } catch {
+      setPushState(await readPushState());
+    } finally {
+      setPushBusy(false);
     }
-    const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
-    const subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey),
-    });
-    await fetch("/api/push/subscribe", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(subscription),
-    });
-    setPushState("ready");
   }
 
   const [freshIds, setFreshIds] = useState<Set<string>>(() => new Set());
@@ -171,9 +241,25 @@ export function NotificationBell() {
                       : t("bell.pushOffer")}
               </p>
               {pushState === "ready" ? (
-                <Check className="size-4 shrink-0 text-primary" aria-hidden />
-              ) : pushState === "unknown" ? (
-                <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => void enablePush()}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="shrink-0"
+                  disabled={pushBusy}
+                  onClick={() => void disablePush()}
+                >
+                  {t("bell.turnOff")}
+                </Button>
+              ) : pushState === "off" ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0"
+                  disabled={pushBusy}
+                  onClick={() => void enablePush()}
+                >
                   {t("bell.turnOn")}
                 </Button>
               ) : null}

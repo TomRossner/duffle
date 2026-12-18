@@ -170,7 +170,7 @@ const guide: Translation<Messages["guide"]> = {
       notifications: {
         title: "Notifications",
         body: "La cloche affiche les changements de voyage, nouvelles dépenses, invitations et mises à jour de vols.",
-        p1: "Activez les alertes push dans le panneau pour les recevoir même quand Duffle est fermé.",
+        p1: "Activez les alertes push une fois dans le panneau pour les recevoir même quand Duffle est fermée. Chaque appareil s'en souvient, et vous pouvez les désactiver au même endroit à tout moment.",
       },
       app: {
         title: "Installer l'app",
