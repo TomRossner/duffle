@@ -56,6 +56,14 @@ const profile = {
     tooBig: "{name} is still over 5MB. Choose a smaller photo.",
     optimized: "{name} · optimized {from} → {to}",
   },
+  install: {
+    title: "Install the app",
+    hint: "Open Duffle from your home screen or desktop, in its own window.",
+    button: "Install Duffle",
+    installed: "Duffle is installed on this device.",
+    ios: "In Safari, tap Share, then Add to Home Screen.",
+    manual: "Your browser hasn't offered to install Duffle here. Look for Install or Add to Home Screen in its menu.",
+  },
   appearance: {
     title: "Theme",
     hint: "Light, dark, or match your device. Saved on this device.",

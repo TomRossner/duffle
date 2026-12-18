@@ -175,7 +175,7 @@ const guide: Translation<Messages["guide"]> = {
       app: {
         title: "App installieren",
         body: "Füge Duffle zu deinem Startbildschirm oder Desktop hinzu – dann öffnet es sich wie jede andere App in einem eigenen Fenster.",
-        p1: "Auf dem Handy nutzt du Zum Home-Bildschirm im Teilen- oder Browsermenü. Am Computer nutzt du die Installieren-Schaltfläche in der Adressleiste.",
+        p1: "Nutze App installieren auf deiner Profilseite. Auf dem iPhone tippst du in Safari auf Teilen und dann auf Zum Home-Bildschirm.",
         p2: "Ohne Verbindung zeigt Duffle eine Offline-Seite und lädt deine Reisen neu, sobald du wieder online bist.",
       },
       profile: {

@@ -172,7 +172,7 @@ const guide = {
       app: {
         title: "Install the app",
         body: "Add Duffle to your home screen or desktop and it opens in its own window, like any other app.",
-        p1: "On a phone, use Add to Home Screen in the browser's share or menu. On a computer, use the install button in the address bar.",
+        p1: "Use Install the app on your profile page. On an iPhone, tap Share in Safari, then Add to Home Screen.",
         p2: "Without a connection, Duffle shows an offline page and loads your trips again when you're back online.",
       },
       profile: {

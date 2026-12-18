@@ -175,7 +175,7 @@ const guide: Translation<Messages["guide"]> = {
       app: {
         title: "Instala la app",
         body: "Añade Duffle a tu pantalla de inicio o escritorio y se abrirá en su propia ventana, como cualquier otra app.",
-        p1: "En el móvil, usa Añadir a pantalla de inicio en el menú de compartir o del navegador. En el ordenador, usa el botón de instalar de la barra de direcciones.",
+        p1: "Usa Instala la app en tu página de perfil. En iPhone, toca Compartir en Safari y luego Añadir a pantalla de inicio.",
         p2: "Sin conexión, Duffle muestra una página sin conexión y vuelve a cargar tus viajes cuando recuperas la conexión.",
       },
       profile: {

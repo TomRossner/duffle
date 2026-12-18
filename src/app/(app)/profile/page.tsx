@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Cake, ChevronRight, CircleHelp, Globe, Home, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
+import { InstallApp } from "@/components/install-app";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
 import { cookies } from "next/headers";
@@ -200,6 +201,16 @@ export default async function ProfilePage() {
         </CardHeader>
         <CardContent>
           <ThemePicker initial={isTheme(savedTheme) ? savedTheme : "system"} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("install.title")}</CardTitle>
+          <CardDescription>{t("install.hint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <InstallApp />
         </CardContent>
       </Card>
 

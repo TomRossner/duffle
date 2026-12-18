@@ -59,6 +59,14 @@ const profile: Translation<Messages["profile"]> = {
     tooBig: "{name} dépasse encore 5 Mo. Choisissez une photo plus petite.",
     optimized: "{name} · optimisée {from} → {to}",
   },
+  install: {
+    title: "Installer l'app",
+    hint: "Ouvrez Duffle depuis votre écran d'accueil ou votre bureau, dans sa propre fenêtre.",
+    button: "Installer Duffle",
+    installed: "Duffle est installée sur cet appareil.",
+    ios: "Dans Safari, touchez Partager, puis Sur l'écran d'accueil.",
+    manual: "Votre navigateur n'a pas proposé d'installer Duffle ici. Cherchez Installer ou Sur l'écran d'accueil dans son menu.",
+  },
   appearance: {
     title: "Thème",
     hint: "Clair, sombre ou comme votre appareil. Enregistré sur cet appareil.",

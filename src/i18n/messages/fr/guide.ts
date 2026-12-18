@@ -175,7 +175,7 @@ const guide: Translation<Messages["guide"]> = {
       app: {
         title: "Installer l'app",
         body: "Ajoutez Duffle à votre écran d'accueil ou à votre bureau : elle s'ouvre dans sa propre fenêtre, comme toute autre app.",
-        p1: "Sur téléphone, utilisez Sur l'écran d'accueil dans le menu de partage ou du navigateur. Sur ordinateur, utilisez le bouton d'installation dans la barre d'adresse.",
+        p1: "Utilisez Installer l'app sur votre page de profil. Sur iPhone, touchez Partager dans Safari, puis Sur l'écran d'accueil.",
         p2: "Sans connexion, Duffle affiche une page hors ligne et recharge vos voyages dès que la connexion revient.",
       },
       profile: {

@@ -59,6 +59,14 @@ const profile: Translation<Messages["profile"]> = {
     tooBig: "{name} עדיין גדול מ-5MB. בחרו תמונה קטנה יותר.",
     optimized: "{name} · ייעול {from} ← {to}",
   },
+  install: {
+    title: "התקנת האפליקציה",
+    hint: "פתחו את Duffle ממסך הבית או משולחן העבודה, בחלון משלה.",
+    button: "התקנת Duffle",
+    installed: "Duffle מותקנת במכשיר הזה.",
+    ios: "ב-Safari, הקישו על 'שיתוף' ואז על 'הוספה למסך הבית'.",
+    manual: "הדפדפן לא הציע להתקין את Duffle כאן. חפשו 'התקנה' או 'הוספה למסך הבית' בתפריט שלו.",
+  },
   appearance: {
     title: "ערכת נושא",
     hint: "בהירה, כהה או לפי המכשיר. נשמר במכשיר הזה.",
