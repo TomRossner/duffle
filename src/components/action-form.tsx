@@ -93,16 +93,21 @@ export function ActionForm({
  * After a successful save, the text a submit button shows for a moment: the result's own message, or "Saved".
  * Returns null otherwise, and again 2.5 s later. Every form's save button uses it.
  */
-export function useSavedFlash(state: { ok?: boolean; message?: string } | null | undefined, fallback: string) {
+export function useSavedFlash(state: object | null | undefined, fallback: string) {
   // The result whose moment has run out; a new result shows again.
   const [expired, setExpired] = useState<typeof state>(null);
   useEffect(() => {
-    if (!state?.ok) return;
+    if (!isOk(state)) return;
     const timer = window.setTimeout(() => setExpired(state), 2500);
     return () => window.clearTimeout(timer);
   }, [state]);
-  if (!state?.ok || state === expired) return null;
-  return (state.message ?? fallback).replace(/\.$/, "");
+  if (!isOk(state) || state === expired) return null;
+  return (typeof state.message === "string" ? state.message : fallback).replace(/\.$/, "");
+}
+
+/** Whether an action's result is a success; results come in several shapes, like { error } or { ok, message }. */
+function isOk(state: object | null | undefined): state is { ok: true; message?: unknown } {
+  return Boolean(state && "ok" in state && state.ok);
 }
 
 /** "Saved" with a tick, inside a submit button. */
