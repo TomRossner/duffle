@@ -138,7 +138,7 @@ const guide: Translation<Messages["guide"]> = {
         p4: "Tabellen im Budgetplan erfassen Flüge, Unterkünfte, Autos und alles andere. Importiere sie aus Excel und mach aus einer Zeile eine echte Ausgabe, sobald sie bezahlt ist.",
         p5: "Teile eine Tabelle zwischen allen, ausgewählten Reisenden oder nach Prozent, gib Zeilen in jeder Währung ein und sieh den Anteil jedes Reisenden.",
         p6: "Hänge ein Foto oder PDF des Belegs an eine Ausgabe, und Duffle füllt Händler, Betrag, Währung, Datum und Kategorie aus.",
-        p7: "Unter Abrechnen bezahlst du direkt per PayPal, Revolut oder Bit, wenn die andere Person sie in ihrem Profil hinterlegt hat.",
+        p7: "Unter Abrechnen bezahlst du direkt per PayPal, Bit oder PayBox, wenn die andere Person sie in ihrem Profil hinterlegt hat.",
       },
       documents: {
         title: "Dokumente",
@@ -198,7 +198,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Dein Heimatland bestimmt die Zielflaggen deiner Reisen.",
         p2: "Wähle ein helles, dunkles oder System-Design. Jedes Gerät merkt sich seine eigene Wahl.",
         p3: "Schalte den Kalender-Feed ein, um Reisen, Flüge und Pläne in Google, Apple oder Outlook Kalender zu sehen.",
-        p4: "Füge deine Pässe für die Einreiseregeln jeder Reise hinzu und dein PayPal.me, Revolut oder Bit, damit andere dir Geld zurückzahlen können.",
+        p4: "Füge deine Pässe für die Einreiseregeln jeder Reise hinzu und dein PayPal.me, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
       },
     },
     readingTitle: "Dateien werden für dich gelesen.",

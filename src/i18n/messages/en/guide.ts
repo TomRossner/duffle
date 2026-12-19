@@ -135,7 +135,7 @@ const guide = {
         p4: "Budget plan tables cover flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
         p5: "Split a table between everyone, chosen travelers or by percent, enter rows in any currency, and see each traveler's share.",
         p6: "Attach a receipt photo or PDF to an expense and Duffle fills in the merchant, total, currency, date and category.",
-        p7: "On Settle up, pay straight from PayPal, Revolut or Bit when the other traveler has added them to their profile.",
+        p7: "On Settle up, pay straight from PayPal, Bit or PayBox when the other traveler has added them to their profile.",
       },
       documents: {
         title: "Documents",
@@ -195,7 +195,7 @@ const guide = {
         p1: "Your home country is used for the destination flags on your trips.",
         p2: "Choose a light, dark or system theme. Each device remembers its own choice.",
         p3: "Turn on the calendar feed to see your trips, flights and plans in Google, Apple or Outlook Calendar.",
-        p4: "Add your passports for each trip's entry rules, and your PayPal.me, Revolut or Bit so others can pay you back.",
+        p4: "Add your passports for each trip's entry rules, and your PayPal.me, Bit or PayBox so others can pay you back.",
       },
     },
     readingTitle: "Reading files for you.",

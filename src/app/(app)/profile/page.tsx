@@ -79,8 +79,9 @@ export default async function ProfilePage() {
       calendarToken: true,
       passportCountries: true,
       paypalMe: true,
-      revolutTag: true,
       bit: true,
+      paybox: true,
+      hiddenPaymentOptions: true,
       createdAt: true,
       memberships: {
         where: { status: "ACCEPTED" },
@@ -234,7 +235,10 @@ export default async function ProfilePage() {
           <CardDescription>{tPayments("profile.hint")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <PaymentLinksForm defaults={{ paypalMe: user.paypalMe, revolutTag: user.revolutTag, bit: user.bit }} />
+          <PaymentLinksForm
+            defaults={{ paypalMe: user.paypalMe, bit: user.bit, paybox: user.paybox }}
+            hidden={user.hiddenPaymentOptions}
+          />
         </CardContent>
       </Card>
 

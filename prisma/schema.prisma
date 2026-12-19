@@ -153,10 +153,12 @@ model User {
   timeZone     String?
   /// The countries of this person's passports (ISO codes), for visa and entry notes. Empty means their home country.
   passportCountries String[] @default([])
-  /// Ways to be paid back, shown to whoever owes this person: a PayPal.me name, a Revolut tag, and a Bit phone number or payment link.
+  /// Ways to be paid back, shown to whoever owes this person: a PayPal.me name, and a Bit or PayBox phone number or payment link.
   paypalMe     String?
-  revolutTag   String?
   bit          String?
+  paybox       String?
+  /// The saved ways to pay ("paypal", "bit", "paybox") this traveler hid from Settle up.
+  hiddenPaymentOptions String[] @default([])
   /// The secret in this person's calendar feed address (/api/calendar/<token>). Null until they turn the feed on.
   calendarToken String?  @unique
   emailVerified  DateTime?

@@ -1,10 +1,13 @@
 /**
  * The ways a traveler can be paid back, kept on their profile and offered on Settle up to whoever owes them.
- * Only handles are stored, and every link is built here from a checked handle, so a profile can never point
- * a payer at some other site. Bit links are the one exception: they're kept whole, and only on Bit's domain.
+ * PayPal.me keeps only the name, and its link is built here. Bit and PayBox take an Israeli mobile number, or a
+ * payment link kept whole but only on that app's own domain, so a profile can never send a payer elsewhere.
  */
 
-export type PaymentHandles = { paypalMe: string | null; revolutTag: string | null; bit: string | null };
+export type PaymentHandles = { paypalMe: string | null; bit: string | null; paybox: string | null };
+
+export const PAYMENT_SERVICES = ["paypal", "bit", "paybox"] as const;
+export type PaymentService = (typeof PAYMENT_SERVICES)[number];
 
 /** "paypal.me/alex", "https://www.paypal.com/paypalme/alex", "@alex" or "alex" → "alex". */
 export function readPaypalMe(input: string): string | null | "invalid" {
@@ -18,27 +21,15 @@ export function readPaypalMe(input: string): string | null | "invalid" {
   return /^[A-Za-z0-9]{1,20}$/.test(handle) ? handle : "invalid";
 }
 
-/** "revolut.me/alex1", "@alex1" or "alex1" → "alex1". */
-export function readRevolutTag(input: string): string | null | "invalid" {
-  const value = input.trim();
-  if (!value) return null;
-  const tag = value
-    .replace(/^https?:\/\//i, "")
-    .replace(/^(www\.)?revolut\.me\//i, "")
-    .replace(/^@/, "")
-    .replace(/[/?#].*$/, "");
-  return /^[A-Za-z0-9._-]{2,32}$/.test(tag) ? tag.toLowerCase() : "invalid";
-}
-
-/** Bit takes an Israeli mobile number (kept as 05XXXXXXXX) or a payment link on bitpay.co.il. */
-export function readBit(input: string): string | null | "invalid" {
+/** An Israeli mobile number (kept as 05XXXXXXXX), or an https link on one of `hosts` or their subdomains. */
+function readPhoneOrLink(input: string, hosts: readonly string[]): string | null | "invalid" {
   const value = input.trim();
   if (!value) return null;
   if (/^https?:\/\//i.test(value)) {
     try {
       const url = new URL(value);
-      const bitHost = url.hostname === "bitpay.co.il" || url.hostname.endsWith(".bitpay.co.il");
-      return url.protocol === "https:" && bitHost && value.length <= 300 ? url.toString() : "invalid";
+      const ownHost = hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
+      return url.protocol === "https:" && ownHost && value.length <= 300 ? url.toString() : "invalid";
     } catch {
       return "invalid";
     }
@@ -47,22 +38,37 @@ export function readBit(input: string): string | null | "invalid" {
   return /^05\d{8}$/.test(digits) ? digits : "invalid";
 }
 
-export type PaymentOption =
-  | { kind: "paypal"; url: string }
-  | { kind: "revolut"; url: string }
-  | { kind: "bit"; url: string }
-  | { kind: "bitPhone"; phone: string };
+const BIT_HOSTS = ["bitpay.co.il"];
+const PAYBOX_HOSTS = ["payboxapp.com", "payboxapp.page.link"];
 
-/** Links a payer can open to send `amount` in `currency`. PayPal.me fills the amount in; the others can't. */
-export function paymentOptions(handles: PaymentHandles, amount: number, currency: string): PaymentOption[] {
+export const readBit = (input: string) => readPhoneOrLink(input, BIT_HOSTS);
+export const readPaybox = (input: string) => readPhoneOrLink(input, PAYBOX_HOSTS);
+
+/** A button on Settle up: a link that opens the service, or a phone number to copy into its app. */
+export type PaymentOption = { service: PaymentService; url: string } | { service: PaymentService; phone: string };
+
+/**
+ * What a payer can use to send `amount` in `currency`: only what the traveler saved and didn't hide.
+ * PayPal.me fills the amount in.
+ */
+export function paymentOptions(
+  handles: PaymentHandles,
+  amount: number,
+  currency: string,
+  hidden: readonly string[] = [],
+): PaymentOption[] {
   const options: PaymentOption[] = [];
-  const paypal = handles.paypalMe ? readPaypalMe(handles.paypalMe) : null;
+  const paypal = handles.paypalMe && !hidden.includes("paypal") ? readPaypalMe(handles.paypalMe) : null;
   if (paypal && paypal !== "invalid") {
-    options.push({ kind: "paypal", url: `https://paypal.me/${paypal}/${amount.toFixed(2)}${currency.toUpperCase()}` });
+    options.push({ service: "paypal", url: `https://paypal.me/${paypal}/${amount.toFixed(2)}${currency.toUpperCase()}` });
   }
-  const revolut = handles.revolutTag ? readRevolutTag(handles.revolutTag) : null;
-  if (revolut && revolut !== "invalid") options.push({ kind: "revolut", url: `https://revolut.me/${revolut}` });
-  const bit = handles.bit ? readBit(handles.bit) : null;
-  if (bit && bit !== "invalid") options.push(bit.startsWith("https://") ? { kind: "bit", url: bit } : { kind: "bitPhone", phone: bit });
+  for (const [service, read, saved] of [
+    ["bit", readBit, handles.bit],
+    ["paybox", readPaybox, handles.paybox],
+  ] as const) {
+    const value = saved && !hidden.includes(service) ? read(saved) : null;
+    if (!value || value === "invalid") continue;
+    options.push(value.startsWith("https://") ? { service, url: value } : { service, phone: value });
+  }
   return options;
 }

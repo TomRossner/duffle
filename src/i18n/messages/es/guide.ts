@@ -138,7 +138,7 @@ const guide: Translation<Messages["guide"]> = {
         p4: "Las tablas de Presupuesto cubren vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
         p5: "Divide una tabla entre todos, entre viajeros elegidos o por porcentaje, introduce filas en cualquier moneda y ve la parte de cada viajero.",
         p6: "Adjunta una foto o PDF del recibo a un gasto y Duffle rellena el comercio, el total, la moneda, la fecha y la categoría.",
-        p7: "En Saldar cuentas, paga directamente con PayPal, Revolut o Bit si el otro viajero los añadió a su perfil.",
+        p7: "En Saldar cuentas, paga directamente con PayPal, Bit o PayBox si el otro viajero los añadió a su perfil.",
       },
       documents: {
         title: "Documentos",
@@ -198,7 +198,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Tu país de residencia se usa para las banderas de destino de tus viajes.",
         p2: "Elige un tema claro, oscuro o del sistema. Cada dispositivo recuerda su propia elección.",
         p3: "Activa el calendario para ver tus viajes, vuelos y planes en Google, Apple u Outlook Calendar.",
-        p4: "Añade tus pasaportes para las normas de entrada de cada viaje, y tu PayPal.me, Revolut o Bit para que te devuelvan el dinero.",
+        p4: "Añade tus pasaportes para las normas de entrada de cada viaje, y tu PayPal.me, Bit o PayBox para que te devuelvan el dinero.",
       },
     },
     readingTitle: "Leemos los archivos por ti.",

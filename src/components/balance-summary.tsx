@@ -25,8 +25,8 @@ export async function BalanceSummary({
   people: Person[];
   balances: BalanceRow[];
   viewerId: string;
-  /** Each traveler's PayPal.me, Revolut and Bit handles, offered to whoever owes them. */
-  payments?: Record<string, PaymentHandles>;
+  /** Each traveler's PayPal.me, Bit and PayBox details, offered to whoever owes them. */
+  payments?: Record<string, PaymentHandles & { hiddenPaymentOptions: string[] }>;
 }) {
   const t = await getT("money");
   const tCommon = await getT("common");
@@ -80,7 +80,7 @@ export async function BalanceSummary({
                 </div>
                 {from.id === viewerId && payments[to.id] ? (
                   <PayButtons
-                    options={paymentOptions(payments[to.id], transfer.amount, currency)}
+                    options={paymentOptions(payments[to.id], transfer.amount, currency, payments[to.id].hiddenPaymentOptions)}
                     amountText={moneyFormat.format(transfer.amount)}
                     className="sm:order-last sm:basis-full"
                   />

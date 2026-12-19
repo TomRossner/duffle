@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useRef } from "react";
+import { requestFormReset } from "react-dom";
 
 /**
  * Keeps what was typed when a save fails. React resets a form after every `action` submit, so a rejected save
@@ -21,7 +22,9 @@ export function useKeptForm(
   useEffect(() => {
     if (!sent.current) return;
     sent.current = false;
-    if (state && typeof state === "object" && "ok" in state && state.ok) ref.current?.reset();
+    const form = ref.current;
+    // React's own reset, which also puts controlled fields back to their state.
+    if (form && state && typeof state === "object" && "ok" in state && state.ok) startTransition(() => requestFormReset(form));
   }, [state]);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {

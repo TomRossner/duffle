@@ -252,7 +252,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                   (
                     await prisma.user.findMany({
                       where: { id: { in: people.map((person) => person.id) } },
-                      select: { id: true, paypalMe: true, revolutTag: true, bit: true },
+                      select: { id: true, paypalMe: true, bit: true, paybox: true, hiddenPaymentOptions: true },
                     })
                   ).map(({ id, ...handles }) => [id, handles]),
                 )}

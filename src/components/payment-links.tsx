@@ -1,51 +1,107 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { Fragment, useState } from "react";
 import { ActionForm } from "@/components/action-form";
+import { CheckBox } from "@/components/checkbox";
 import { Field } from "@/components/fields";
+import { BRAND, PaymentLogo, PaymentMark } from "@/components/payment-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
 import { updatePaymentLinks } from "@/lib/actions/profile";
-import type { PaymentHandles, PaymentOption } from "@/lib/payment-links";
+import type {
+  PaymentHandles,
+  PaymentOption,
+  PaymentService,
+} from "@/lib/payment-links";
 import { cn } from "@/lib/utils";
 
-/** The profile's form for how others can pay this traveler back. */
-export function PaymentLinksForm({ defaults }: { defaults: PaymentHandles }) {
+const NAMES: Record<PaymentService, string> = {
+  paypal: "PayPal",
+  bit: "Bit",
+  paybox: "PayBox",
+};
+
+/** The profile's form for how others can pay this traveler back, and whether Settle up offers it. */
+export function PaymentLinksForm({
+  defaults,
+  hidden,
+}: {
+  defaults: PaymentHandles;
+  hidden: string[];
+}) {
   const t = useT("payments");
-  // Kept in state so a rejected handle doesn't clear the others when React resets the form.
+  // Kept in state so a rejected value doesn't clear the others when the form resets.
   const [values, setValues] = useState({
     paypalMe: defaults.paypalMe ?? "",
-    revolutTag: defaults.revolutTag ?? "",
     bit: defaults.bit ?? "",
+    paybox: defaults.paybox ?? "",
   });
-  const bind = (name: keyof typeof values) => ({
-    name,
-    value: values[name],
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => setValues((current) => ({ ...current, [name]: event.target.value })),
-  });
+  const field = (
+    name: keyof typeof values,
+    service: PaymentService,
+    placeholder: string,
+  ) => (
+    <Field
+      label={
+        <span className="inline-flex items-center gap-1.5">
+          <PaymentLogo service={service} className="size-4 rounded" />
+          {t(`form.${service}`)}
+        </span>
+      }
+    >
+      <Input
+        name={name}
+        value={values[name]}
+        onChange={(event) =>
+          setValues((current) => ({ ...current, [name]: event.target.value }))
+        }
+        dir="ltr"
+        placeholder={placeholder}
+        autoComplete="off"
+      />
+      <span className="text-xs text-muted-foreground">
+        {t(`form.${service}Hint`)}
+      </span>
+      {/* Uncontrolled: after a save the page sends the stored choice back as its default, and the form resets to it. */}
+      <span className="mt-1 flex items-center gap-2 text-sm">
+        <CheckBox
+          name={`show-${service}`}
+          defaultChecked={!hidden.includes(service)}
+        />
+        {t("form.show")}
+      </span>
+    </Field>
+  );
   return (
     <ActionForm action={updatePaymentLinks} submitLabel={t("form.save")}>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t("form.paypal")}>
-          <Input {...bind("paypalMe")} dir="ltr" placeholder="paypal.me/name" autoComplete="off" />
-          <span className="text-xs text-muted-foreground">{t("form.paypalHint")}</span>
-        </Field>
-        <Field label={t("form.revolut")}>
-          <Input {...bind("revolutTag")} dir="ltr" placeholder="@tag" autoComplete="off" />
-          <span className="text-xs text-muted-foreground">{t("form.revolutHint")}</span>
-        </Field>
-        <Field label={t("form.bit")}>
-          <Input {...bind("bit")} dir="ltr" placeholder="05X-XXXXXXX" autoComplete="off" />
-          <span className="text-xs text-muted-foreground">{t("form.bitHint")}</span>
-        </Field>
+        {field("paypalMe", "paypal", "paypal.me/name")}
+        {field("bit", "bit", "05X-XXXXXXX")}
+        {field("paybox", "paybox", "05X-XXXXXXX")}
       </div>
     </ActionForm>
   );
 }
 
-/** Pay buttons on a Settle up row the viewer owes: straight to the other traveler's PayPal, Revolut or Bit. */
+/**
+ * Where a Bit or PayBox button goes when the traveler saved a phone number. Neither app takes a recipient or an
+ * amount in a link, so these only open the app (or its store page when it isn't installed), and the button also
+ * copies the number to paste in.
+ */
+const BIT_ANDROID_PACKAGE = "com.bnhp.payments.paymentsapp";
+const APP_LINKS: Record<"bit" | "paybox", { href: string; android?: string }> =
+  {
+    // No documented link opens Bit on an iPhone, so the App Store page, where Open launches it.
+    bit: {
+      href: "https://apps.apple.com/app/id1182007739",
+      android: `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${BIT_ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(`https://play.google.com/store/apps/details?id=${BIT_ANDROID_PACKAGE}`)};end`,
+    },
+    // PayBox's own app link, from payboxapp.com: opens the app, or the store when it isn't installed.
+    paybox: { href: "https://payboxgen.onelink.me/oUSr/payboxwebsitedw" },
+  };
+
+/** Pay buttons on a Settle up row the viewer owes: straight to the other traveler's PayPal, Bit or PayBox. */
 export function PayButtons({
   options,
   amountText,
@@ -56,43 +112,84 @@ export function PayButtons({
   className?: string;
 }) {
   const t = useT("payments");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<PaymentService | null>(null);
   if (options.length === 0) return null;
   return (
-    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      {options.map((option) =>
-        option.kind === "bitPhone" ? (
-          <Button
-            key={option.kind}
-            type="button"
-            variant="outline"
-            size="sm"
-            className="rounded-full bg-card"
-            title={t("pay.bitPhoneHint", { amount: amountText })}
-            onClick={() => {
-              void navigator.clipboard.writeText(option.phone).then(() => {
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 2500);
-              });
-            }}
-          >
-            {copied ? <Check /> : <Copy />}
-            {copied ? t("pay.bitCopied") : t("pay.bitPhone", { phone: option.phone })}
-          </Button>
-        ) : (
-          <Button
-            key={option.kind}
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            className="rounded-full bg-card"
-            render={<a href={option.url} target="_blank" rel="noopener noreferrer" />}
-          >
-            <ExternalLink />
-            {t(`pay.${option.kind}`)}
-          </Button>
-        ),
-      )}
+    <div className={cn("grid gap-1.5", className)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">{t("pay.with")}</span>
+        {options.map((option, index) => {
+          const phone = "phone" in option ? option.phone : null;
+          const app =
+            phone && option.service !== "paypal"
+              ? APP_LINKS[option.service]
+              : null;
+          const href = "url" in option ? option.url : (app?.href ?? "#");
+          return (
+            <Fragment key={option.service}>
+              {index > 0 ? (
+                <span
+                  aria-hidden
+                  className="select-none text-muted-foreground/50"
+                >
+                  |
+                </span>
+              ) : null}
+              <Button
+                nativeButton={false}
+                variant="outline"
+                size="sm"
+                className="h-8 min-w-16 justify-center rounded-full border-0 px-4 hover:opacity-90"
+                style={{ backgroundColor: BRAND[option.service] }}
+                aria-label={NAMES[option.service]}
+                title={
+                  phone
+                    ? t("pay.phoneHint", {
+                        service: NAMES[option.service],
+                        amount: amountText,
+                      })
+                    : NAMES[option.service]
+                }
+                render={
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                      if (!phone) return;
+                      // The app can't be told who to pay, so the number goes on the clipboard on the way.
+                      void navigator.clipboard?.writeText(phone).then(() => {
+                        setCopied(option.service);
+                        window.setTimeout(
+                          () =>
+                            setCopied((current) =>
+                              current === option.service ? null : current,
+                            ),
+                          6000,
+                        );
+                      });
+                      if (
+                        app?.android &&
+                        /Android/i.test(navigator.userAgent)
+                      ) {
+                        event.preventDefault();
+                        window.location.href = app.android;
+                      }
+                    }}
+                  />
+                }
+              >
+                <PaymentMark service={option.service} />
+              </Button>
+            </Fragment>
+          );
+        })}
+      </div>
+      {copied ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t("pay.copied", { service: NAMES[copied], amount: amountText })}
+        </p>
+      ) : null}
     </div>
   );
 }

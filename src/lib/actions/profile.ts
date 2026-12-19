@@ -10,7 +10,7 @@ import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deleteObject } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
-import { readBit, readPaypalMe, readRevolutTag } from "@/lib/payment-links";
+import { PAYMENT_SERVICES, readBit, readPaybox, readPaypalMe } from "@/lib/payment-links";
 import { storeImage } from "@/lib/uploads";
 
 export async function updateProfile(_: unknown, formData: FormData) {
@@ -50,17 +50,18 @@ export async function updatePassports(_: unknown, formData: FormData) {
   return { ok: true, message: t("passports.saved") };
 }
 
-/** The PayPal.me, Revolut and Bit handles that Settle up offers to whoever owes this traveler money. */
+/** The PayPal.me, Bit and PayBox details that Settle up offers to whoever owes this traveler money, and which it shows. */
 export async function updatePaymentLinks(_: unknown, formData: FormData) {
   const sessionUser = await requireUser();
   const t = await getT("payments");
   const paypalMe = readPaypalMe(String(formData.get("paypalMe") ?? ""));
   if (paypalMe === "invalid") return { error: t("errors.paypal") };
-  const revolutTag = readRevolutTag(String(formData.get("revolutTag") ?? ""));
-  if (revolutTag === "invalid") return { error: t("errors.revolut") };
   const bit = readBit(String(formData.get("bit") ?? ""));
   if (bit === "invalid") return { error: t("errors.bit") };
-  await prisma.user.update({ where: { id: sessionUser.id }, data: { paypalMe, revolutTag, bit } });
+  const paybox = readPaybox(String(formData.get("paybox") ?? ""));
+  if (paybox === "invalid") return { error: t("errors.paybox") };
+  const hiddenPaymentOptions = PAYMENT_SERVICES.filter((service) => formData.get(`show-${service}`) !== "on");
+  await prisma.user.update({ where: { id: sessionUser.id }, data: { paypalMe, bit, paybox, hiddenPaymentOptions } });
   revalidatePath("/profile");
   revalidatePath("/trips", "layout");
   return { ok: true, message: t("saved") };

@@ -138,7 +138,7 @@ const guide: Translation<Messages["guide"]> = {
         p4: "Les tableaux du Budget prévu couvrent vols, hébergement, voitures et le reste. Importez-les depuis Excel et transformez une ligne en vraie dépense une fois payée.",
         p5: "Répartissez un tableau entre tous, entre des voyageurs choisis ou en pourcentage, saisissez des lignes dans n'importe quelle devise et voyez la part de chacun.",
         p6: "Joignez une photo ou un PDF du reçu à une dépense et Duffle remplit le commerçant, le total, la devise, la date et la catégorie.",
-        p7: "Dans Équilibrer les comptes, payez directement avec PayPal, Revolut ou Bit si l'autre voyageur les a ajoutés à son profil.",
+        p7: "Dans Équilibrer les comptes, payez directement avec PayPal, Bit ou PayBox si l'autre voyageur les a ajoutés à son profil.",
       },
       documents: {
         title: "Documents",
@@ -198,7 +198,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Votre pays de résidence sert aux drapeaux des destinations de vos voyages.",
         p2: "Choisissez un thème clair, sombre ou système. Chaque appareil retient son propre choix.",
         p3: "Activez le flux d'agenda pour voir vos voyages, vols et projets dans Google, Apple ou Outlook Agenda.",
-        p4: "Ajoutez vos passeports pour les règles d'entrée de chaque voyage, et votre PayPal.me, Revolut ou Bit pour qu'on vous rembourse.",
+        p4: "Ajoutez vos passeports pour les règles d'entrée de chaque voyage, et votre PayPal.me, Bit ou PayBox pour qu'on vous rembourse.",
       },
     },
     readingTitle: "Vos fichiers lus pour vous.",
