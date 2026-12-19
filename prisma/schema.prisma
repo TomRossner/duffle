@@ -149,6 +149,8 @@ model User {
   postalCode   String?
   /// The language the app, emails and notifications use for this person ("en", "he", ...).
   locale       String?
+  /// The IANA time zone of this person's browser ("Europe/Berlin"), so reminders arrive in the morning.
+  timeZone     String?
   emailVerified  DateTime?
   sessionVersion Int       @default(0)
   createdAt    DateTime  @default(now())
@@ -173,6 +175,9 @@ model User {
   pushSubscriptions  PushSubscription[]
   personalDocuments   PersonalDocument[]
   sharedPackingChecks SharedPackingCheck[]
+  tasksAssigned       TripTask[]         @relation("TaskAssignee")
+  tasksCreated        TripTask[]         @relation("TaskCreator")
+  taskChecks          TripTaskCheck[]
 }
 
 model AuthToken {
@@ -218,6 +223,7 @@ model Trip {
   budgetTables          BudgetTable[]
   documentAttachments   TripDocumentAttachment[]
   sharedPackingItems    SharedPackingItem[]
+  tasks                 TripTask[]
 }
 
 model Notification {
@@ -715,4 +721,43 @@ model SharedPackingCheck {
   @@unique([sharedItemId, userId])
   @@index([userId])
   @@index([luggageId])
+}
+
+/// A trip to-do, like setting up an eSIM. It is for everyone (each person ticks their own) or one person.
+model TripTask {
+  id          String          @id @default(cuid())
+  tripId      String
+  title       String
+  note        String?
+  /// True: every traveler does it. False: only the assignee does (none if they left the trip).
+  forEveryone Boolean         @default(true)
+  assigneeId  String?
+  /// Days before the trip starts that it is due, 0 for the first day. Null means no due date or reminder.
+  daysBefore  Int?
+  createdById String?
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+  trip        Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  assignee    User?           @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdBy   User?           @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  checks      TripTaskCheck[]
+
+  @@index([tripId])
+  @@index([assigneeId])
+}
+
+/// One person's state for a to-do: when they finished it, and which due date they were last reminded of.
+model TripTaskCheck {
+  id          String    @id @default(cuid())
+  taskId      String
+  userId      String
+  doneAt      DateTime?
+  /// The due date this person was reminded about. A moved trip gives a new due date, so a new reminder.
+  remindedFor DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+  task        TripTask  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
 }

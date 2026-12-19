@@ -132,6 +132,24 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Расписание обновлено",
     body: "{name}: удалено «{item}».",
   },
+  taskAdded: {
+    title: "Добавлено дело",
+    body: "{name}: добавлено «{item}».",
+  },
+  taskAssigned: {
+    title: "Новое дело для вас",
+    body: "{name} поручает вам: «{item}».",
+  },
+  taskDue: {
+    title: "{item}",
+    body: {
+      zero: "Напоминание: {trip} начинается сегодня.",
+      one: "Напоминание: до поездки {trip} остался {count} день.",
+      few: "Напоминание: до поездки {trip} осталось {count} дня.",
+      many: "Напоминание: до поездки {trip} осталось {count} дней.",
+      other: "Напоминание: до поездки {trip} осталось {count} дня.",
+    },
+  },
   bell: {
     label: "Уведомления",
     labelUnread: "Уведомления, непрочитанных: {count}",

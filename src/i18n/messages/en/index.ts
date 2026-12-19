@@ -15,6 +15,7 @@ import packing from "./packing";
 import profile from "./profile";
 import schedule from "./schedule";
 import trips from "./trips";
+import todos from "./todos";
 import ui from "./ui";
 import weather from "./weather";
 
@@ -35,6 +36,7 @@ export const messages = {
   packing,
   profile,
   schedule,
+  todos,
   trips,
   ui,
   weather,

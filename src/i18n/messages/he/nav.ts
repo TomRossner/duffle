@@ -17,6 +17,7 @@ const nav: Translation<Messages["nav"]> = {
   tripDocuments: "מסמכים",
   insurance: "ביטוח",
   packing: "אריזה",
+  todos: "משימות",
   scrollBack: "הצגת הלשוניות הקודמות",
   scrollForward: "הצגת לשוניות נוספות",
   main: "ניווט ראשי",

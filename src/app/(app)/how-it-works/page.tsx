@@ -10,6 +10,7 @@ import {
   FileText,
   House,
   IdCard,
+  ListChecks,
   Luggage,
   Map,
   MapPinned,
@@ -50,6 +51,7 @@ const tripSections: Feature[] = [
   { id: "documents", icon: FileText, points: 1, tone: "tone-orange" },
   { id: "insurance", icon: ShieldCheck, points: 1, tone: "tone-rose" },
   { id: "packing", icon: Luggage, points: 3, tone: "tone-amber" },
+  { id: "todos", icon: ListChecks, points: 3, tone: "tone-fuchsia" },
 ];
 
 const accountSections: Feature[] = [

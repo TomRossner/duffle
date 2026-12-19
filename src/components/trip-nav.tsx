@@ -10,6 +10,7 @@ import {
   CloudSun,
   FileText,
   House,
+  ListChecks,
   Luggage,
   Map,
   Grip,
@@ -39,6 +40,7 @@ const groups: { label: NavKey; sections: Section[] }[] = [
     sections: [
       { href: "/weather", label: "weather", icon: CloudSun, tone: "tone-sky" },
       { href: "/packing", label: "packing", icon: Luggage, tone: "tone-amber" },
+      { href: "/todos", label: "todos", icon: ListChecks, tone: "tone-fuchsia" },
     ],
   },
   { label: "groupMoney", sections: [{ href: "/money", label: "money", icon: Wallet, tone: "tone-lime" }] },

@@ -17,6 +17,7 @@ const nav: Translation<Messages["nav"]> = {
   tripDocuments: "Documentos",
   insurance: "Seguro",
   packing: "Equipaje",
+  todos: "Pendientes",
   scrollBack: "Ver pestañas anteriores",
   scrollForward: "Ver más pestañas",
   main: "Navegación principal",

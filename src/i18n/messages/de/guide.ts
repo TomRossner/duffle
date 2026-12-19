@@ -151,6 +151,13 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Zieh Teile zwischen Taschen und hake sie beim Packen ab.",
         p3: "Die gemeinsame Liste ist für Dinge, die alle mitbringen sollten. Alle wählen, in welche ihrer Taschen ein Gegenstand kommt, und haken ihre eigene Kopie ab.",
       },
+      todos: {
+        title: "To-dos",
+        body: "Was vor der Reise erledigt werden muss, wie eSIM oder Versicherung, mit Erinnerungen.",
+        p1: "Ein To-do gilt für alle, und jede Person hakt ihr eigenes ab, oder für eine bestimmte Person.",
+        p2: "Lege fest, wie viele Tage vor der Reise es fällig ist. Ändern sich die Reisedaten, wandert das Datum mit.",
+        p3: "Am Fälligkeitstag erinnert Duffle alle, die es noch nicht erledigt haben, um 9:00 Uhr Ortszeit, in der Glocke und als Push-Mitteilung.",
+      },
     },
     yourAccount: "In deinem Konto",
     yourAccountBody: "Diese gehören dir und begleiten dich auf jede Reise.",

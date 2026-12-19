@@ -110,6 +110,12 @@ sudo -u duffle crontab -e
 # 15 3 * * * /srv/duffle/backup.sh >> /srv/duffle/backups/backup.log 2>&1
 ```
 
+To-do reminders need a `CRON_SECRET` in `/srv/duffle/shared/.env` (generate one with `openssl rand -hex 32`, then `systemctl restart duffle`) and a second cron line in the same crontab, every 15 minutes. It reads the secret from the env file, so the secret never appears in the crontab:
+
+```bash
+*/15 * * * * set -a; . /srv/duffle/shared/.env; curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:3000/api/cron/reminders > /dev/null
+```
+
 Backups on the same disk don't survive losing the VPS. Turn on Hostinger's VPS backups or copy `/srv/duffle/backups` somewhere else.
 
 Restore:

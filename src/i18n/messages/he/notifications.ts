@@ -126,6 +126,22 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "לוח הזמנים עודכן",
     body: "{name} הסיר/ה את {item}.",
   },
+  taskAdded: {
+    title: "נוספה משימה",
+    body: "{name} הוסיף/ה את {item}.",
+  },
+  taskAssigned: {
+    title: "משימה חדשה בשבילך",
+    body: "{name} נתן/ה לך משימה: {item}.",
+  },
+  taskDue: {
+    title: "{item}",
+    body: {
+      zero: "תזכורת: {trip} מתחיל היום.",
+      one: "תזכורת: {trip} מתחיל מחר.",
+      other: "תזכורת: {trip} מתחיל בעוד {count} ימים.",
+    },
+  },
   bell: {
     label: "התראות",
     labelUnread: "התראות, {count} שלא נקראו",

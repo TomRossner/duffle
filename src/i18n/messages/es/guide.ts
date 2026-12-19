@@ -151,6 +151,13 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Arrastra prendas entre bolsas y márcalas al guardarlas.",
         p3: "La lista compartida es para lo que todos deberían llevar. Cada uno elige en cuál de sus bolsas va cada cosa y marca su propia copia.",
       },
+      todos: {
+        title: "Pendientes",
+        body: "Lo que hay que resolver antes del viaje, como la eSIM o el seguro, con recordatorios.",
+        p1: "Un pendiente puede ser para todos, y cada uno marca el suyo, o para una sola persona.",
+        p2: "Elige cuántos días antes del viaje vence. Si cambian las fechas del viaje, la fecha se mueve con ellas.",
+        p3: "El día que vence, Duffle avisa a quien aún no lo ha hecho, a las 9:00 de su hora, en la campana y con una notificación push.",
+      },
     },
     yourAccount: "En tu cuenta",
     yourAccountBody: "Esto es tuyo y te acompaña a cada viaje.",

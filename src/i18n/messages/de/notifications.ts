@@ -126,6 +126,22 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Zeitplan aktualisiert",
     body: "{name} hat {item} entfernt.",
   },
+  taskAdded: {
+    title: "To-do hinzugefügt",
+    body: "{name} hat {item} hinzugefügt.",
+  },
+  taskAssigned: {
+    title: "Neues To-do für dich",
+    body: "{name} hat dir ein To-do gegeben: {item}.",
+  },
+  taskDue: {
+    title: "{item}",
+    body: {
+      zero: "Erinnerung: {trip} beginnt heute.",
+      one: "Erinnerung: {trip} beginnt morgen.",
+      other: "Erinnerung: {trip} beginnt in {count} Tagen.",
+    },
+  },
   bell: {
     label: "Benachrichtigungen",
     labelUnread: "Benachrichtigungen, {count} ungelesen",

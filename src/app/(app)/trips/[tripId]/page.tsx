@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CloudSun, Luggage, MapPinned, Plus, UserPlus, Users, Wallet } from "lucide-react";
+import { ArrowRight, BellRing, CalendarClock, CloudSun, ListChecks, Luggage, MapPinned, Plus, UserPlus, Users, Wallet } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { DestinationRow } from "@/components/destination-card";
 import { Field } from "@/components/fields";
@@ -25,6 +25,7 @@ import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { ACTIVITY_COLORS, isActivityTag } from "@/lib/tag-meta";
+import { loadTaskViews } from "@/lib/task-views";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { createInvite, makeAdmin, removeMember } from "@/lib/actions/trips";
 import { deleteDestination } from "@/lib/actions/destinations";
@@ -75,14 +76,14 @@ function HomeCard({
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip, membership } = await requireTrip(tripId);
-  const [t, tLabels] = await Promise.all([getT("trips"), getT("labels")]);
+  const [t, tLabels, tTodos] = await Promise.all([getT("trips"), getT("labels"), getT("todos")]);
   const locale = t.locale;
   const now = new Date();
   // Plans are stored as wall-clock times, so "today" is compared by calendar day.
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
 
-  const [members, invites, destinations, expenses, plans, activities, flights, weather, bags] =
+  const [members, invites, destinations, expenses, plans, activities, flights, weather, bags, todoViews] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
@@ -127,6 +128,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         where: { tripId, userId: membership.userId },
         select: { items: { select: { packed: true } } },
       }),
+      loadTaskViews(tripId, membership.userId, locale),
     ]);
 
   // The next few things on the calendar, whatever kind they are.
@@ -186,6 +188,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           ? "later"
           : "notLoaded";
 
+  // Your own open to-dos, soonest first (loadTaskViews sorts them).
+  const myOpenTasks = todoViews.tasks.filter((task) => task.canTick && !task.done);
   const items = bags.flatMap((bag) => bag.items);
   const packed = items.filter((item) => item.packed).length;
 
@@ -264,6 +268,59 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
               </ProgressRing>
               <p className="text-sm text-muted-foreground">{t("home.packed", { done: packed, total: items.length })}</p>
             </div>
+          )}
+        </HomeCard>
+
+        <HomeCard
+          icon={<ListChecks />}
+          tone="tone-fuchsia"
+          title={tTodos("home.title")}
+          href={`${base}/todos`}
+          linkLabel={todoViews.tasks.length ? tTodos("home.seeAll") : undefined}
+        >
+          {todoViews.tasks.length === 0 ? (
+            <div className="grid place-items-start gap-3">
+              <p className="text-sm text-muted-foreground">{tTodos("home.empty")}</p>
+              <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`${base}/todos`} />}>
+                {tTodos("home.add")}
+              </Button>
+            </div>
+          ) : myOpenTasks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{tTodos("home.allDone")}</p>
+          ) : (
+            <ul className="grid gap-2">
+              {myOpenTasks.slice(0, 3).map((task) => (
+                <li key={task.id} className="flex min-w-0 items-start gap-2.5 rounded-2xl bg-surface px-3 py-2">
+                  <BellRing
+                    className={cn(
+                      "mt-0.5 size-4 shrink-0",
+                      task.status === "overdue" ? "text-destructive" : task.status === "today" ? "text-primary" : "text-muted-foreground",
+                    )}
+                    aria-hidden
+                  />
+                  <span className="grid min-w-0 flex-1">
+                    <span className="text-sm font-medium break-words">{task.title}</span>
+                    <span
+                      className={cn(
+                        "text-xs",
+                        task.status === "overdue" ? "text-destructive" : task.status === "today" ? "font-semibold text-primary" : "text-muted-foreground",
+                      )}
+                    >
+                      {task.dueLabel == null
+                        ? tTodos("status.none")
+                        : task.status === "overdue"
+                          ? tTodos("status.overdue", { date: task.dueLabel })
+                          : task.status === "today"
+                            ? tTodos("status.today")
+                            : tTodos("status.upcoming", { date: task.dueLabel })}
+                    </span>
+                  </span>
+                </li>
+              ))}
+              {myOpenTasks.length > 3 ? (
+                <li className="px-1 text-xs text-muted-foreground">{tTodos("home.more", { count: myOpenTasks.length - 3 })}</li>
+              ) : null}
+            </ul>
           )}
         </HomeCard>
 

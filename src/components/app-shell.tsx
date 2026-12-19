@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { AppNav, BottomNav } from "@/components/app-nav";
 import { BackButton } from "@/components/back-button";
 import { NotificationBell } from "@/components/notification-bell";
+import { TimeZoneSync } from "@/components/time-zone-sync";
 import { UserMenu } from "@/components/user-menu";
 import { Wordmark } from "@/components/wordmark";
 import { refreshUpcomingFlights } from "@/lib/flight-refresh";
@@ -14,7 +15,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const sessionUser = await requireUser();
   const user = await prisma.user.findUnique({
     where: { id: sessionUser.id },
-    select: { id: true, name: true, imageKey: true, country: true },
+    select: { id: true, name: true, imageKey: true, country: true, timeZone: true },
   });
   if (!user) return null;
   // Once the page is sent, check the traveler's upcoming flights for airline changes (throttled inside).
@@ -41,6 +42,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <BottomNav />
+      <TimeZoneSync saved={user.timeZone} />
     </div>
   );
 }

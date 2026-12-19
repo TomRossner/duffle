@@ -123,6 +123,22 @@ const notifications = {
     title: "Schedule updated",
     body: "{name} removed {item}.",
   },
+  taskAdded: {
+    title: "To-do added",
+    body: "{name} added {item}.",
+  },
+  taskAssigned: {
+    title: "New to-do for you",
+    body: "{name} gave you a to-do: {item}.",
+  },
+  taskDue: {
+    title: "{item}",
+    body: {
+      zero: "Reminder: {trip} starts today.",
+      one: "Reminder: {trip} starts tomorrow.",
+      other: "Reminder: {trip} starts in {count} days.",
+    },
+  },
   bell: {
     label: "Notifications",
     labelUnread: "Notifications, {count} unread",

@@ -14,6 +14,7 @@ const nav = {
   tripDocuments: "Documents",
   insurance: "Insurance",
   packing: "Packing",
+  todos: "To-dos",
   scrollBack: "Show earlier tabs",
   scrollForward: "Show more tabs",
   main: "Main",

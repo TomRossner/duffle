@@ -49,6 +49,8 @@ async function wipePrivateRows(tx: Prisma.TransactionClient, userId: string) {
   await tx.personalDocument.deleteMany({ where: { userId } });
   await tx.packingChoice.deleteMany({ where: { userId } });
   await tx.luggage.deleteMany({ where: { userId } });
+  await tx.tripTaskCheck.deleteMany({ where: { userId } });
+  await tx.tripTask.updateMany({ where: { assigneeId: userId }, data: { assigneeId: null } });
   await tx.closetItem.deleteMany({ where: { userId } });
   await tx.pushSubscription.deleteMany({ where: { userId } });
   await tx.notification.deleteMany({ where: { userId } });
@@ -78,6 +80,7 @@ export async function deleteOrAnonymizeUser(tx: Prisma.TransactionClient, userId
         address: null,
         city: null,
         postalCode: null,
+        timeZone: null,
         emailVerified: null,
         sessionVersion: { increment: 1 },
       },

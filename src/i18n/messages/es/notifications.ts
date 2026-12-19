@@ -126,6 +126,22 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Agenda actualizada",
     body: "{name} quitó {item}.",
   },
+  taskAdded: {
+    title: "Pendiente añadido",
+    body: "{name} añadió {item}.",
+  },
+  taskAssigned: {
+    title: "Tienes un pendiente nuevo",
+    body: "{name} te asignó un pendiente: {item}.",
+  },
+  taskDue: {
+    title: "{item}",
+    body: {
+      zero: "Recordatorio: {trip} empieza hoy.",
+      one: "Recordatorio: {trip} empieza mañana.",
+      other: "Recordatorio: {trip} empieza en {count} días.",
+    },
+  },
   bell: {
     label: "Notificaciones",
     labelUnread: "Notificaciones, {count} sin leer",

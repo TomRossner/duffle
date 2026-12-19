@@ -148,6 +148,13 @@ const guide = {
         p2: "Drag items between bags and tick them off as you pack.",
         p3: "The shared list is for things everyone should bring. Each person picks which of their bags an item goes in and ticks off their own copy.",
       },
+      todos: {
+        title: "To-dos",
+        body: "Things to sort out before the trip, like eSIMs or insurance, with reminders.",
+        p1: "A to-do is for everyone, where each person ticks off their own, or for one traveler.",
+        p2: "Set how many days before the trip it's due. If the trip dates change, the due date moves with them.",
+        p3: "On the due day Duffle reminds whoever hasn't done it yet, at 9:00 their time, in the bell and as a push alert.",
+      },
     },
     yourAccount: "On your account",
     yourAccountBody: "These belong to you and come with you to every trip.",
