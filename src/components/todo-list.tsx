@@ -198,19 +198,21 @@ function TaskRow({
               </span>
             ) : null}
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              <span className={cn("inline-flex items-center gap-1", STATUS_TONE[optimistic ? "done" : task.status])}>
+              <span className={cn("flex min-w-0 items-start gap-1", STATUS_TONE[optimistic ? "done" : task.status])}>
                 {task.daysBefore == null ? (
-                  <CalendarClock className="size-3.5" aria-hidden />
+                  <CalendarClock className="mt-px size-3.5 shrink-0" aria-hidden />
                 ) : (
-                  <BellRing className="size-3.5" aria-hidden />
+                  <BellRing className="mt-px size-3.5 shrink-0" aria-hidden />
                 )}
-                {statusLabel}
-                {task.daysBefore != null ? (
-                  <span className="text-muted-foreground"> · {t("when", { count: task.daysBefore })}</span>
-                ) : null}
-                {task.extraReminders > 0 ? (
-                  <span className="text-muted-foreground"> · {t("extraReminders", { count: task.extraReminders })}</span>
-                ) : null}
+                <span className="min-w-0">
+                  <span className="whitespace-nowrap">{statusLabel}</span>
+                  {task.daysBefore != null ? (
+                    <span className="whitespace-nowrap text-muted-foreground"> · {t("when", { count: task.daysBefore })}</span>
+                  ) : null}
+                  {task.extraReminders > 0 ? (
+                    <span className="whitespace-nowrap text-muted-foreground"> · {t("extraReminders", { count: task.extraReminders })}</span>
+                  ) : null}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {task.forEveryone ? <Users className="size-3.5" aria-hidden /> : <User className="size-3.5" aria-hidden />}
