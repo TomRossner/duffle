@@ -79,7 +79,7 @@ export async function TripInviteCard({
           ) : null}
           <div className="grid gap-1">
             <p className="text-sm text-muted-foreground">{eyebrow}</p>
-            <h1 className="font-heading text-3xl font-semibold tracking-tight break-words">{trip.name}</h1>
+            <h1 className="font-heading text-3xl font-semibold tracking-tight break-words"><bdi>{trip.name}</bdi></h1>
             {trip.coverNote ? <p className="text-sm text-muted-foreground">{trip.coverNote}</p> : null}
           </div>
         </div>

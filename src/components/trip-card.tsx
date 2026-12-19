@@ -64,9 +64,9 @@ export function TripCard({
         </div>
       </ViewTransition>
       <div className="flex flex-1 flex-col gap-2 p-4 pt-3.5">
-        <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight break-words">{name}</h3>
+        <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight break-words"><bdi>{name}</bdi></h3>
         <p className="text-sm text-muted-foreground">{dates}</p>
-        {note ? <p className="line-clamp-2 text-sm text-pretty text-foreground/75">{note}</p> : null}
+        {note ? <p className="line-clamp-2 text-sm text-pretty text-foreground/75"><bdi>{note}</bdi></p> : null}
         <div className="mt-auto flex items-center gap-2 pt-2">
           <span className="flex -space-x-1.5 rtl:space-x-reverse">
             {travelers.map((traveler) => (

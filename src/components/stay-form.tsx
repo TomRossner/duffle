@@ -123,7 +123,7 @@ export function StayCard({
         </span>
         <div className="grid min-w-0 flex-1 gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="min-w-0 font-heading text-lg leading-tight font-semibold tracking-tight break-words">{stay.name}</h3>
+            <h3 className="min-w-0 font-heading text-lg leading-tight font-semibold tracking-tight break-words"><bdi>{stay.name}</bdi></h3>
             {details.status === "current" ? (
               <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                 {t("stays.stayingNow")}
@@ -136,7 +136,7 @@ export function StayCard({
             <p className="flex min-w-0 items-start gap-1.5 text-sm opacity-80">
               <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span className="min-w-0 break-words">
-                {stay.address}
+                <bdi>{stay.address}</bdi>
                 {stay.address && destination ? " · " : ""}
                 {destination ? <span className="font-semibold">{destination}</span> : null}
               </span>
@@ -247,7 +247,7 @@ export function StayCard({
         {stay.notes ? (
           <p className="flex items-start gap-2 rounded-2xl border border-dashed px-3.5 py-2.5 text-sm text-muted-foreground">
             <StickyNote className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            <span className="whitespace-pre-wrap">{stay.notes}</span>
+            <span className="whitespace-pre-wrap"><bdi>{stay.notes}</bdi></span>
           </p>
         ) : null}
 

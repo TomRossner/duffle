@@ -66,7 +66,7 @@ function Endpoint({
       {airport ? (
         <p className={cn("flex max-w-full items-center gap-1.5 text-sm font-medium", align === "end" && "flex-row-reverse")}>
           <CountryFlag code={airport.country} className="shrink-0" />
-          <span className="truncate">{airport.city}</span>
+          <span className="truncate"><bdi>{airport.city}</bdi></span>
         </p>
       ) : null}
       <p className="mt-2 text-2xl font-semibold tabular-nums">
@@ -81,7 +81,7 @@ function Endpoint({
           {terminalLabel(terminal, locale)}
         </span>
       ) : null}
-      {airport ? <p className="line-clamp-2 text-xs text-muted-foreground">{airport.name}</p> : null}
+      {airport ? <p className="line-clamp-2 text-xs text-muted-foreground"><bdi>{airport.name}</bdi></p> : null}
     </div>
   );
 }

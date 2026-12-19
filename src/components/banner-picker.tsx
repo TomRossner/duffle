@@ -46,7 +46,7 @@ export function BannerPicker({
               </span>
             </span>
             <span className="truncate text-center text-xs font-medium text-muted-foreground peer-checked:text-foreground">
-              {option.label}
+              <bdi>{option.label}</bdi>
             </span>
           </label>
         ))}

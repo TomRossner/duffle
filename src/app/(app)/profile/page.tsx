@@ -117,7 +117,7 @@ export default async function ProfilePage() {
               className="-mt-14 ring-4 ring-card sm:-mt-16 sm:size-24 sm:text-3xl"
             />
             <div className="order-last grid min-w-0 basis-full gap-1 text-start sm:order-none sm:flex-1 sm:basis-auto">
-              <p className="font-heading text-2xl font-semibold tracking-tight break-words">{user.name}</p>
+              <p className="font-heading text-2xl font-semibold tracking-tight break-words"><bdi>{user.name}</bdi></p>
               <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 <span dir="ltr">{user.email}</span>
               </p>
@@ -255,7 +255,7 @@ export default async function ProfilePage() {
                       </span>
                       {/* Everything to read sits on the start side, clear of the scene. */}
                       <span className="grid min-w-0 flex-1 justify-items-start gap-1">
-                        <span className="font-heading font-semibold break-words">{membership.trip.name}</span>
+                        <span className="font-heading font-semibold break-words"><bdi>{membership.trip.name}</bdi></span>
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           {countries.length > 0 ? (
                             <FlagStack codes={countries} label={countryList(countries, locale)} size="sm" />

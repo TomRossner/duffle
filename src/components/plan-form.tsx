@@ -301,7 +301,7 @@ function LegCard({
         <p className="flex min-w-0 items-center gap-2 font-medium">
           <AirlineLogo code={airlineCodeOf(number)} className="size-6" />
           <span className="truncate">
-            {leg.airline} <span className="font-mono">{number}</span>
+            <bdi>{leg.airline}</bdi> <span className="font-mono">{number}</span>
           </span>
         </p>
         {action}

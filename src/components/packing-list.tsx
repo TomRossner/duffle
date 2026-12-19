@@ -256,7 +256,7 @@ function SharedList({
                 return (
                   <li key={traveler.id} className="grid min-w-32 flex-1 gap-1.5 rounded-2xl bg-surface px-3 py-2 sm:flex-none">
                     <span className="flex items-center justify-between gap-3 text-xs">
-                      <span className="truncate font-medium">{firstName(traveler.name)}</span>
+                      <bdi className="truncate font-medium">{firstName(traveler.name)}</bdi>
                       <span className={cn("shrink-0 text-muted-foreground tabular-nums", done && "font-semibold text-primary")}>
                         {done ? <Check className="inline size-3.5" aria-hidden /> : null} {traveler.packed}/{items.length}
                       </span>
@@ -368,13 +368,13 @@ function SharedRow({
           ) : null}
           <span className="grid min-w-0">
             <span className="flex min-w-0 items-baseline gap-1.5">
-              <span className={cn("min-w-0 break-words", optimistic && "text-muted-foreground line-through")}>{item.name}</span>
+              <span className={cn("min-w-0 break-words", optimistic && "text-muted-foreground line-through")}><bdi>{item.name}</bdi></span>
               {item.quantity > 1 ? <span className="shrink-0 text-sm text-muted-foreground">× {item.quantity}</span> : null}
             </span>
             {ownBag && bags.length > 1 ? (
               <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground" title={t("item.bag")}>
                 <Luggage className="size-3 shrink-0" aria-hidden />
-                <span className="truncate">{ownBag.name}</span>
+                <span className="truncate"><bdi>{ownBag.name}</bdi></span>
               </span>
             ) : null}
           </span>
@@ -690,7 +690,7 @@ function BagCard({
           <LuggageKindIcon kind={bag.kind} className="size-5" />
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <h3 className="font-heading text-lg leading-tight font-semibold tracking-tight break-words">{bag.name}</h3>
+          <h3 className="font-heading text-lg leading-tight font-semibold tracking-tight break-words"><bdi>{bag.name}</bdi></h3>
           <p className="text-xs text-muted-foreground">
             {labels.luggage(bag.kind)}
             {bag.items.length > 0 ? " · " : ""}
@@ -967,13 +967,13 @@ function PackedCheck({ tripId, item }: { tripId: string; item: PackingListItem }
               optimistic && "text-muted-foreground line-through",
             )}
           >
-            {item.name}
+            <bdi>{item.name}</bdi>
           </span>
           {item.quantity > 1 ? <span className="shrink-0 text-sm text-muted-foreground">× {item.quantity}</span> : null}
         </span>
         {item.note ? (
           <span className="block text-xs break-words whitespace-pre-line text-muted-foreground">
-            {item.note}
+            <bdi>{item.note}</bdi>
           </span>
         ) : null}
       </span>

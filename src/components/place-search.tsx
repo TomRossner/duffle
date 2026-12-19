@@ -67,8 +67,8 @@ export function PlaceSearch({
                   setResults([]);
                 }}
               >
-                <span className="font-medium">{place.name}</span>
-                <span className="block text-muted-foreground">{place.address}</span>
+                <span className="font-medium"><bdi>{place.name}</bdi></span>
+                <span className="block text-muted-foreground"><bdi>{place.address}</bdi></span>
               </button>
             </li>
           ))}

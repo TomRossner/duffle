@@ -239,8 +239,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                   <KindIcon kind={item.kind} />
                 </IconTile>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{item.title}</p>
-                  {item.where ? <p className="truncate text-sm text-muted-foreground">{item.where}</p> : null}
+                  <p className="truncate font-medium"><bdi>{item.title}</bdi></p>
+                  {item.where ? <p className="truncate text-sm text-muted-foreground"><bdi>{item.where}</bdi></p> : null}
                 </div>
                 <div className="shrink-0 text-end">
                   <p className={cn("text-sm font-medium", index === 0 && "text-primary")}>{dayLabel(item.at)}</p>
@@ -299,7 +299,9 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                     aria-hidden
                   />
                   <span className="grid min-w-0 flex-1">
-                    <span className="text-sm font-medium break-words">{task.title}</span>
+                    <span className="text-sm font-medium break-words">
+                      <bdi>{task.title}</bdi>
+                    </span>
                     <span
                       className={cn(
                         "text-xs",

@@ -90,7 +90,7 @@ export function CountryPicker({
                     className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:gap-2 sm:px-2 sm:py-1.5 sm:text-sm outline-none data-highlighted:bg-accent data-selected:bg-muted"
                   >
                     <CountryFlag code={country.code} />
-                    <span className="min-w-0 flex-1 truncate">{country.name}</span>
+                    <span className="min-w-0 flex-1 truncate"><bdi>{country.name}</bdi></span>
                     <Select.ItemIndicator className="text-foreground">
                       <Check className="size-4" />
                     </Select.ItemIndicator>

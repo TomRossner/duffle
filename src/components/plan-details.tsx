@@ -89,7 +89,7 @@ export function NotesRow({ notes }: { notes: string | null }) {
   if (!notes) return null;
   return (
     <DetailRow icon={StickyNote} label={t("details.notes")}>
-      <span className="whitespace-pre-wrap">{notes}</span>
+      <bdi className="whitespace-pre-wrap">{notes}</bdi>
     </DetailRow>
   );
 }
@@ -315,7 +315,7 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
       <DetailList>
         {plan.placeName ? (
           <DetailRow icon={MapPin} label={plan.toPlaceName ? t("details.from") : t("details.place")}>
-            {plan.placeName}
+            <bdi>{plan.placeName}</bdi>
           </DetailRow>
         ) : null}
         {plan.toPlaceName ? (

@@ -384,7 +384,7 @@ function TravelerBudgets({
                   <ul className="grid gap-0.5 text-xs text-muted-foreground">
                     {parts.map((part) => (
                       <li key={part.table.id} className="flex justify-between gap-2">
-                        <span className="truncate">{part.table.title}</span>
+                        <span className="truncate"><bdi>{part.table.title}</bdi></span>
                         <span>{formatMoney(part.amount, currency, locale)}</span>
                       </li>
                     ))}
@@ -527,7 +527,7 @@ export function BudgetSheets({
             return (
               <Card key={table.id}>
                 <CardHeader>
-                  <CardTitle>{table.title}</CardTitle>
+                  <CardTitle><bdi>{table.title}</bdi></CardTitle>
                   {shared && !isEveryoneEvenly(table.split) ? (
                     <CardDescription className="flex items-center gap-1.5">
                       <SplitTypeIcon splitType={table.split.type} />
@@ -594,7 +594,7 @@ export function BudgetSheets({
                               />
                             </span>
                             <div className={cn("min-w-0 flex-1", excluded.has(row.id) && "opacity-50")}>
-                              <p className="font-medium">{row.label}</p>
+                              <p className="font-medium"><bdi>{row.label}</bdi></p>
                               {rowWhen(row, locale) ? <p className="text-xs text-muted-foreground">{rowWhen(row, locale)}</p> : null}
                               {row.paidBy ? (
                                 <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -608,7 +608,7 @@ export function BudgetSheets({
                                   {describeSplit(row.split, members, row.originalCurrency ?? table.currency)}
                                 </p>
                               ) : null}
-                              {row.note ? <p className="text-xs text-muted-foreground">{row.note}</p> : null}
+                              {row.note ? <p className="text-xs text-muted-foreground"><bdi>{row.note}</bdi></p> : null}
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
                               <span className="grid justify-items-end">

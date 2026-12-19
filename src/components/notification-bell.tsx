@@ -334,12 +334,12 @@ function NoticeGroup({
               </span>
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-medium">{item.title}</span>
+                  <bdi className="text-sm font-medium">{item.title}</bdi>
                   <time dateTime={item.createdAt} className="shrink-0 pt-0.5 text-xs text-muted-foreground">
                     {timeAgo(item.createdAt, locale, t("bell.justNow"))}
                   </time>
                 </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">{item.body}</span>
+                <span className="line-clamp-2 text-sm text-muted-foreground"><bdi>{item.body}</bdi></span>
               </span>
               {fresh ? <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-label={t("bell.new")} /> : null}
             </a>

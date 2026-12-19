@@ -15,7 +15,7 @@ export function MemberTag({
   return (
     <span className={cn("inline-flex items-center gap-1.5", className)}>
       <Avatar name={name} userId={userId} imageKey={imageKey} />
-      <span>{name}</span>
+      <bdi>{name}</bdi>
     </span>
   );
 }

@@ -113,9 +113,9 @@ export function DestinationCard({
           {index + 1}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight break-words">{destination.name}</h3>
+          <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight break-words"><bdi>{destination.name}</bdi></h3>
           {destination.address && destination.address !== destination.name ? (
-            <p className="truncate text-sm text-muted-foreground">{destination.address}</p>
+            <p className="truncate text-sm text-muted-foreground"><bdi>{destination.address}</bdi></p>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -129,7 +129,7 @@ export function DestinationCard({
         {dates}
       </p>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {note ? <p className="text-sm text-pretty text-muted-foreground">{note}</p> : null}
+      {note ? <p className="text-sm text-pretty text-muted-foreground"><bdi>{note}</bdi></p> : null}
       {children}
       <EditDestination
         tripId={tripId}
@@ -164,7 +164,7 @@ export function DestinationRow({
       <div className="flex items-center justify-between gap-2">
         {/* Name above dates: side by side they wrapped mid-date on phones. */}
         <div className="grid min-w-0 gap-0.5">
-          <p className="font-medium break-words">{destination.name}</p>
+          <p className="font-medium break-words"><bdi>{destination.name}</bdi></p>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarDays className="size-3.5 shrink-0" aria-hidden />
             <span className="[text-wrap:balance]">{dates}</span>

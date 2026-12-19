@@ -187,7 +187,7 @@ export function WeatherDayDialog({
                   <Dialog.Title className="font-heading text-xl font-semibold tracking-tight text-balance">
                     {dateLabel}
                   </Dialog.Title>
-                  <Dialog.Description className="text-sm text-muted-foreground">{place}</Dialog.Description>
+                  <Dialog.Description className="text-sm text-muted-foreground"><bdi>{place}</bdi></Dialog.Description>
                 </div>
                 <Dialog.Close
                   className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "-me-2 -mt-1 shrink-0 rounded-full")}

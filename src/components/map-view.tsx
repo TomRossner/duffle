@@ -299,7 +299,7 @@ function FallbackPlot({ markers, missingKey, className }: { markers: MapMarker[]
               <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[0.6875rem] text-primary-foreground">
                 {index + 1}
               </span>
-              <span className="truncate">{marker.label}</span>
+              <span className="truncate"><bdi>{marker.label}</bdi></span>
             </span>
           );
         })}

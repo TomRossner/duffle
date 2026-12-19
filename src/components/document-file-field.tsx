@@ -239,7 +239,7 @@ export function DocumentFileField({
               )}
             </span>
             <span className="grid min-w-0 gap-0.5">
-              <span className="truncate text-sm font-medium">{file.name}</span>
+              <span className="truncate text-sm font-medium"><bdi>{file.name}</bdi></span>
               <span className="text-xs text-muted-foreground">
                 {file.isPdf ? t("file.pdf") : t("file.image")} · {formatFileSize(file.size)} · {t("file.replace")}
               </span>

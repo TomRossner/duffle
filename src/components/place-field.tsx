@@ -126,7 +126,7 @@ export function PlaceField({
                 className="w-full rounded-md px-2 py-2 text-start text-base hover:bg-muted sm:py-1.5 sm:text-sm"
                 onClick={() => pick(result)}
               >
-                <span className="font-medium">{result.name}</span>
+                <span className="font-medium"><bdi>{result.name}</bdi></span>
                 {result.address ? <span className="block text-xs text-muted-foreground">{result.address}</span> : null}
               </button>
             ))}

@@ -62,9 +62,9 @@ export function DestinationForm({
       {usingPlace ? (
         <div className="grid gap-2 rounded-lg bg-muted px-3 py-2.5">
           <div>
-            <p className="font-medium">{place.name}</p>
+            <p className="font-medium"><bdi>{place.name}</bdi></p>
             {place.address && place.address !== place.name ? (
-              <p className="text-sm text-muted-foreground">{place.address}</p>
+              <p className="text-sm text-muted-foreground"><bdi>{place.address}</bdi></p>
             ) : null}
           </div>
           <input type="hidden" name="placeId" value={place.placeId} />

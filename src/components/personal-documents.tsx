@@ -254,7 +254,7 @@ function DocumentDetails({ document }: { document: DocumentFacts }) {
     <dl className="mb-3 grid gap-1 text-sm">
       {rows.map((row) => (
         <div key={row.label} className="flex items-center justify-between gap-2">
-          <dt className="text-muted-foreground">{row.label}</dt>
+          <dt className="text-muted-foreground"><bdi>{row.label}</bdi></dt>
           <dd className="flex min-w-0 items-center gap-1 font-medium">
             <span className="truncate" dir="auto">{row.value}</span>
             <CopyButton value={row.copy} label={row.copyLabel} />
@@ -329,7 +329,7 @@ export function PersonalDocumentCard({ document }: { document: PersonalDocumentI
       <CardHeader>
         <CardTitle>
           <button type="button" className="text-start hover:underline" onClick={view}>
-            {document.title}
+            <bdi>{document.title}</bdi>
           </button>
         </CardTitle>
         <CardDescription>
@@ -377,7 +377,7 @@ export function PersonalDocumentCard({ document }: { document: PersonalDocumentI
           <Dialog.Viewport className="dialog-viewport">
             <Dialog.Popup className="dialog-popup max-w-3xl p-4">
               <div className="mb-3 flex items-start justify-between gap-3">
-                <Dialog.Title className="text-lg font-medium">{document.title}</Dialog.Title>
+                <Dialog.Title className="text-lg font-medium"><bdi>{document.title}</bdi></Dialog.Title>
                 <Dialog.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={tCommon("close")}>
                   <X />
                 </Dialog.Close>
@@ -478,7 +478,7 @@ export function AttachedPersonalDocumentCard({
       <CardHeader>
         <CardTitle>
           <button type="button" className="text-start hover:underline" onClick={view}>
-            {document.title}
+            <bdi>{document.title}</bdi>
           </button>
         </CardTitle>
         <CardDescription>
@@ -523,7 +523,7 @@ export function AttachedPersonalDocumentCard({
           <Dialog.Viewport className="dialog-viewport">
             <Dialog.Popup className="dialog-popup max-w-3xl p-4">
               <div className="mb-3 flex items-start justify-between gap-3">
-                <Dialog.Title className="text-lg font-medium">{document.title}</Dialog.Title>
+                <Dialog.Title className="text-lg font-medium"><bdi>{document.title}</bdi></Dialog.Title>
                 <Dialog.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={tCommon("close")}>
                   <X />
                 </Dialog.Close>
@@ -686,7 +686,7 @@ function DocumentRows({
       {documents.map((document) => (
         <li key={document.id} className="flex items-center justify-between gap-3 rounded-2xl bg-card/80 px-3.5 py-2.5 text-foreground">
           <span className="min-w-0">
-            <span className="block truncate text-sm font-medium">{document.title}</span>
+            <span className="block truncate text-sm font-medium"><bdi>{document.title}</bdi></span>
             <span className="text-xs text-muted-foreground">{kindLabel(document.kind)}</span>
           </span>
           <AttachButton tripId={tripId} documentId={document.id} />

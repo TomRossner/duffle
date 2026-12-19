@@ -146,7 +146,7 @@ export function DocumentCard({
       <CardHeader>
         <CardTitle>
           <button type="button" className="text-start hover:underline" onClick={view}>
-            {document.title}
+            <bdi>{document.title}</bdi>
           </button>
         </CardTitle>
         <CardDescription>
@@ -208,7 +208,7 @@ export function DocumentCard({
             <Dialog.Popup className="dialog-popup max-w-5xl p-4">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Dialog.Title className="text-lg font-medium">{document.title}</Dialog.Title>
+                  <Dialog.Title className="text-lg font-medium"><bdi>{document.title}</bdi></Dialog.Title>
                   <Dialog.Description className="text-sm text-muted-foreground">
                     {kindLabel(document.kind)} · {document.userName}
                   </Dialog.Description>

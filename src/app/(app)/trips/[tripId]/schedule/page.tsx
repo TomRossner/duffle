@@ -397,7 +397,7 @@ export default async function SchedulePage({
                               className="in-data-[layout=calendar]:hidden"
                             />
                             <span className="min-w-0 flex-1 truncate">
-                              {formatTime(flight.departAt)} {flight.airline}{" "}
+                              {formatTime(flight.departAt)} <bdi>{flight.airline}</bdi>{" "}
                               {flight.flightNumber}
                             </span>
                           </p>
@@ -596,7 +596,7 @@ export default async function SchedulePage({
                               {dateKey(stay.checkIn) === key
                                 ? t("page.checkIn")
                                 : t("page.checkOut")}{" "}
-                              · {stay.name}
+                              · <bdi>{stay.name}</bdi>
                             </span>
                           </p>
                           <p className={`text-muted-foreground ${detailClass}`}>
@@ -699,7 +699,7 @@ export default async function SchedulePage({
                                   ? `${formatTime(activity.startAt)} `
                                   : ""}
                               </span>
-                              {activity.title}
+                              <bdi>{activity.title}</bdi>
                             </span>
                           </p>
                           <p className={`text-muted-foreground ${detailClass}`}>
@@ -840,7 +840,7 @@ export default async function SchedulePage({
                               ) : (
                                 `${formatTime(item.startAt)}${item.endAt ? `–${formatTime(item.endAt)}` : ""} `
                               )}
-                              {item.title}
+                              <bdi>{item.title}</bdi>
                             </span>
                           </p>
                           {placeLine ? (

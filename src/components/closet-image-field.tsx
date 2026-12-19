@@ -187,7 +187,7 @@ export function ClosetImageField({
                 <img src={file.preview} alt="" className="size-full object-cover" />
               </span>
               <span className="grid min-w-0 gap-0.5">
-                <span className="truncate text-sm font-medium">{file.name}</span>
+                <span className="truncate text-sm font-medium"><bdi>{file.name}</bdi></span>
                 <span className="text-xs text-muted-foreground">
                   {t("image.fileMeta", { size: formatFileSize(file.size) })}
                 </span>

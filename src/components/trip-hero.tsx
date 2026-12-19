@@ -70,7 +70,7 @@ export function TripHero({
                   home ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl",
                 )}
               >
-                {name}
+                <bdi>{name}</bdi>
               </h1>
             </div>
             {/* Edit and Share live on the trip home; the other sections keep a slim banner. */}

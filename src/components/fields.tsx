@@ -123,7 +123,7 @@ export function CheckList({
             value={option.id}
             defaultChecked={checkedIds ? checkedIds.includes(option.id) : defaultChecked}
           />
-          {option.label}
+          <bdi>{option.label}</bdi>
         </label>
       ))}
     </div>

@@ -190,10 +190,12 @@ function TaskRow({
           </span>
           <span className="grid min-w-0 flex-1 gap-1">
             <span className={cn("min-w-0 font-medium break-words", optimistic && "text-muted-foreground line-through")}>
-              {task.title}
+              <bdi>{task.title}</bdi>
             </span>
             {task.note ? (
-              <span className="text-sm break-words whitespace-pre-line text-muted-foreground">{task.note}</span>
+              <span className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                <bdi>{task.note}</bdi>
+              </span>
             ) : null}
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <span className={cn("inline-flex items-center gap-1", STATUS_TONE[optimistic ? "done" : task.status])}>

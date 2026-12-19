@@ -152,7 +152,7 @@ export function ExpenseSearch({ entries }: { entries: ExpenseSearchEntry[] }) {
                 >
                   <ExpenseCategoryIcon category={entry.category} />
                   <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="truncate font-medium">{entry.title}</span>
+                    <span className="truncate font-medium"><bdi>{entry.title}</bdi></span>
                     <span className="truncate text-xs text-muted-foreground">
                       {entry.dateLabel} · {entry.categoryLabel} · {entry.paidBy}
                     </span>

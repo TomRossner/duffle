@@ -477,7 +477,7 @@ async function ExpenseItem({
             </ul>
           </details>
         )}
-        {row.notes ? <p className="text-xs text-muted-foreground">{row.notes}</p> : null}
+        {row.notes ? <p className="text-xs text-muted-foreground"><bdi>{row.notes}</bdi></p> : null}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5 pt-0.5">
         <Money amount={Number(row.amountInBase)} className="font-semibold" />

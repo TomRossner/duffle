@@ -157,7 +157,7 @@ export function ScheduleItem({
                 <div className="flex min-w-0 items-center gap-3">
                   {icon}
                   <div className="grid min-w-0 gap-0.5">
-                    <Dialog.Title className="truncate text-lg font-medium">{label}</Dialog.Title>
+                    <Dialog.Title className="truncate text-lg font-medium"><bdi>{label}</bdi></Dialog.Title>
                     {description ? (
                       <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>
                     ) : null}

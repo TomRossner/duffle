@@ -100,7 +100,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                   <WeatherArt condition={usual} animate="hover" className="size-8" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-heading text-lg font-semibold tracking-tight break-words">{destination.name}</h3>
+                  <h3 className="font-heading text-lg font-semibold tracking-tight break-words"><bdi>{destination.name}</bdi></h3>
                   <p className="text-sm text-muted-foreground">
                     {formatDateRange(destination.startDate, destination.endDate, locale)}
                   </p>
@@ -197,7 +197,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
               <li key={destination.id} className="grid min-w-0 content-start gap-2.5 rounded-2xl bg-surface px-3.5 py-3 text-sm">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate font-medium">{destination.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium"><bdi>{destination.name}</bdi></span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {formatDateRange(destination.startDate, destination.endDate, locale)}
                   </span>

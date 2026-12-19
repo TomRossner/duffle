@@ -59,7 +59,7 @@ export async function PendingInvites({ userId }: { userId: string }) {
             return (
               <li key={invite.id} className="grid gap-3 rounded-2xl bg-surface p-4">
                 <div className="grid min-w-0 gap-1">
-                  <p className="text-base font-medium break-words">{trip.name}</p>
+                  <p className="text-base font-medium break-words"><bdi>{trip.name}</bdi></p>
                   {trip.countries.length > 0 ? (
                     <div className="flex">
                       <FlagStack codes={trip.countries} label={countryList(trip.countries, locale)} size="sm" />

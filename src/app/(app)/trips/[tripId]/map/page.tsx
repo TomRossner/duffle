@@ -168,7 +168,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                           <li key={activity.id} className="flex items-start justify-between gap-3 rounded-2xl bg-surface px-3.5 py-2.5 text-sm">
                             <span className="min-w-0 flex-1">
                               <span className="inline-flex flex-wrap items-center gap-1.5">
-                                <span className="font-medium">{activity.title}</span>
+                                <span className="font-medium"><bdi>{activity.title}</bdi></span>
                                 {activity.tags.filter(isActivityTag).map((tag) => (
                                   <span
                                     key={tag}
@@ -187,7 +187,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                 </span>
                               ) : null}
                               {activity.notes && activity.notes.trim() !== activity.title.trim() ? (
-                                <span className="block text-muted-foreground">{activity.notes}</span>
+                                <span className="block text-muted-foreground"><bdi>{activity.notes}</bdi></span>
                               ) : null}
                             </span>
                             <span className="flex shrink-0 items-center gap-0.5">

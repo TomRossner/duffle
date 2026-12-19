@@ -204,7 +204,7 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
       )}
       <CardHeader>
         <CardTitle>
-          <span>{item.name}</span>
+          <span><bdi>{item.name}</bdi></span>
         </CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-2">
           <span
@@ -255,7 +255,7 @@ export function ClosetCard({ item }: { item: ClosetDraft }) {
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-2">
-        {item.description ? <p className="text-sm">{item.description}</p> : null}
+        {item.description ? <p className="text-sm"><bdi>{item.description}</bdi></p> : null}
         {item.conditions.length + item.activities.length === 0 && !item.goreTex && !item.driFit ? (
           <p className="text-sm text-muted-foreground">{t("card.noTags")}</p>
         ) : (

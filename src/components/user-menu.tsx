@@ -58,7 +58,7 @@ function AccountDropdown({ user }: { user: User }) {
           <Menu.Popup className="menu-popup min-w-60">
             <div className="flex items-center gap-3 px-3 pt-2 pb-3">
               <Avatar name={user.name} userId={user.id} imageKey={user.imageKey} size="md" className="size-10 text-sm" />
-              <p className="min-w-0 truncate font-medium">{user.name}</p>
+              <p className="min-w-0 truncate font-medium"><bdi>{user.name}</bdi></p>
             </div>
             <div className="mb-1 h-px bg-border" />
             <Menu.Item className="menu-item" render={<Link href="/profile" />}>
@@ -109,7 +109,7 @@ function AccountSheet({ user }: { user: User }) {
           >
             <div className="mb-5 flex items-center gap-3">
               <Avatar name={user.name} userId={user.id} imageKey={user.imageKey} size="md" className="size-12 text-base" />
-              <Dialog.Title className="min-w-0 truncate font-heading text-lg font-semibold">{user.name}</Dialog.Title>
+              <Dialog.Title className="min-w-0 truncate font-heading text-lg font-semibold"><bdi>{user.name}</bdi></Dialog.Title>
             </div>
             <div className="grid gap-2">
               {links.map(({ href, label, icon: Icon, tone }, index) => (

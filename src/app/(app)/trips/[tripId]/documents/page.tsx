@@ -150,7 +150,7 @@ export default async function DocumentsPage({
               className={chipClass(activeTypes.has(entry.kind))}
             >
               {activeTypes.has(entry.kind) ? <Check /> : null}
-              {entry.label}
+              <bdi>{entry.label}</bdi>
               <span className={activeTypes.has(entry.kind) ? "opacity-80" : "text-muted-foreground"}>{entry.count}</span>
             </Link>
           ))}
