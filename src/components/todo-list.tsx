@@ -162,7 +162,7 @@ function TaskRow({
     <li
       style={{ "--i": index } as React.CSSProperties}
       className={cn(
-        "stagger grid animate-fade-up gap-1 rounded-2xl bg-card py-2.5 ps-3.5 pe-1.5 shadow-soft ring-1 ring-foreground/[0.05]",
+        "stagger grid animate-fade-up grid-cols-[minmax(0,1fr)] gap-1 rounded-2xl bg-card py-2.5 ps-3.5 pe-1.5 shadow-soft ring-1 ring-foreground/[0.05]",
         optimistic && "opacity-75",
       )}
     >
@@ -206,11 +206,18 @@ function TaskRow({
                 )}
                 <span className="min-w-0">
                   <span className="whitespace-nowrap">{statusLabel}</span>
+                  {/* The spaces sit between the segments, so the line can wrap there and nowhere else. */}
                   {task.daysBefore != null ? (
-                    <span className="whitespace-nowrap text-muted-foreground"> · {t("when", { count: task.daysBefore })}</span>
+                    <>
+                      {" "}
+                      <span className="whitespace-nowrap text-muted-foreground">· {t("when", { count: task.daysBefore })}</span>
+                    </>
                   ) : null}
                   {task.extraReminders > 0 ? (
-                    <span className="whitespace-nowrap text-muted-foreground"> · {t("extraReminders", { count: task.extraReminders })}</span>
+                    <>
+                      {" "}
+                      <span className="whitespace-nowrap text-muted-foreground">· {t("extraReminders", { count: task.extraReminders })}</span>
+                    </>
                   ) : null}
                 </span>
               </span>
