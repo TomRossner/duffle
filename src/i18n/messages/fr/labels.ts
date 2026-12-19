@@ -4,7 +4,13 @@ import type { Translation } from "@/i18n/translate";
 const labels: Translation<Messages["labels"]> = {
   planKinds: {
     FLIGHT: "Vol",
-    TRANSFER: "Route / Transport",
+    TRANSFER: "Route / Transfert",
+    TRANSIT: "Train, bus ou voiture de location",
+    TRANSPORT_TRAIN: "Train",
+    TRANSPORT_BUS: "Bus",
+    TRANSPORT_FERRY: "Ferry",
+    TRANSPORT_CAR: "Voiture de location",
+    TRANSPORT_OTHER: "Autre",
     STAY: "Hébergement",
     DINNER: "Restaurant",
     MEETUP: "Rendez-vous",
@@ -125,7 +131,7 @@ const labels: Translation<Messages["labels"]> = {
     GIFTS: "Cadeaux",
     FLIGHT: "Vol",
     STAY: "Hébergement",
-    TRANSPORT: "Transport",
+    TRANSIT: "Transport",
     GAS: "Carburant",
     PARKING: "Parking",
     TAXI: "Taxi",

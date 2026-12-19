@@ -32,6 +32,11 @@ export type FileReader = {
   nothingFound: string;
   /** Also fill inputs that still hold the value the form opened with, not only empty ones. */
   replaceDefaults?: boolean;
+  /**
+   * Applies the reading itself instead of setting input values, for forms whose fields keep their own state
+   * (date and currency pickers). Returns the labels of the fields it filled.
+   */
+  apply?: (facts: Record<string, string | null>) => string[];
 };
 
 export function personalDocumentReader(t: Translator<"documents">): FileReader {
@@ -162,9 +167,9 @@ export function DocumentFileField({
     }
 
     const form = input.form;
-    const filled: string[] = [];
+    const filled: string[] = reader.apply ? reader.apply(result.facts) : [];
     const kept: string[] = [];
-    for (const field of reader.fields) {
+    for (const field of reader.apply ? [] : reader.fields) {
       const value = result.facts[field.name];
       const target = form?.elements.namedItem(field.name);
       if (!value || !isFillTarget(target)) continue;

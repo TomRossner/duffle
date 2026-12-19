@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Cake, ChevronRight, CircleHelp, Globe, Home, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { InstallApp } from "@/components/install-app";
+import { PaymentLinksForm } from "@/components/payment-links";
+import { PassportsForm } from "@/components/passports-form";
+import { CalendarFeed } from "@/components/calendar-feed";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
 import { cookies } from "next/headers";
@@ -73,6 +76,11 @@ export default async function ProfilePage() {
       address: true,
       city: true,
       postalCode: true,
+      calendarToken: true,
+      passportCountries: true,
+      paypalMe: true,
+      revolutTag: true,
+      bit: true,
       createdAt: true,
       memberships: {
         where: { status: "ACCEPTED" },
@@ -98,6 +106,12 @@ export default async function ProfilePage() {
   const joined = formatMonthYear(user.createdAt, locale);
   const notSet = t("notSet");
   const savedTheme = (await cookies()).get(THEME_COOKIE)?.value;
+  const tCalendar = await getT("calendar");
+  const tPayments = await getT("payments");
+  const tEntry = await getT("entry");
+  const calendarUrl = user.calendarToken
+    ? `${(process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/calendar/${user.calendarToken}.ics`
+    : null;
 
   return (
     <div className="grid gap-6">
@@ -201,6 +215,36 @@ export default async function ProfilePage() {
         </CardHeader>
         <CardContent>
           <ThemePicker initial={isTheme(savedTheme) ? savedTheme : "system"} />
+        </CardContent>
+      </Card>
+
+      <Card id="passports" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>{tEntry("passports.title")}</CardTitle>
+          <CardDescription>{tEntry("passports.hint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PassportsForm defaultValue={user.passportCountries.length > 0 ? user.passportCountries : user.country ? [user.country] : []} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{tPayments("profile.title")}</CardTitle>
+          <CardDescription>{tPayments("profile.hint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PaymentLinksForm defaults={{ paypalMe: user.paypalMe, revolutTag: user.revolutTag, bit: user.bit }} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{tCalendar("profile.title")}</CardTitle>
+          <CardDescription>{tCalendar("profile.hint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CalendarFeed url={calendarUrl} />
         </CardContent>
       </Card>
 

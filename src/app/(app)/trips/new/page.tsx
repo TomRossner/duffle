@@ -9,6 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { createTrip } from "@/lib/actions/trips";
+import { CopyTripDialog } from "@/components/copy-trip-dialog";
+import { formatDateRange } from "@/lib/dates";
+import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/trip-access";
 
 function FormSection({
   id,
@@ -50,6 +54,15 @@ function FormSection({
 
 export default async function NewTripPage() {
   const t = await getT("trips");
+  const tCopy = await getT("copy");
+  const user = await requireUser();
+  // Any trip can be the starting point for a new one: its places, plans, to-dos and lists at new dates.
+  const earlier = await prisma.trip.findMany({
+    where: { members: { some: { userId: user.id, status: "ACCEPTED" } } },
+    orderBy: { startDate: "desc" },
+    take: 6,
+    select: { id: true, name: true, startDate: true, endDate: true },
+  });
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
       <PageHeader title={t("newTrip.title")} description={t("newTrip.intro")} />
@@ -99,6 +112,28 @@ export default async function NewTripPage() {
           </div>
         </details>
       </ActionForm>
+
+      {earlier.length > 0 ? (
+        <section className="grid gap-3 rounded-3xl bg-card/70 p-5 ring-1 ring-foreground/[0.05]">
+          <div className="grid gap-0.5">
+            <h2 className="font-heading text-base font-semibold">{tCopy("template.title")}</h2>
+            <p className="text-sm text-muted-foreground">{tCopy("template.hint")}</p>
+          </div>
+          <ul className="grid gap-2">
+            {earlier.map((trip) => (
+              <li key={trip.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate font-medium">
+                    <bdi>{trip.name}</bdi>
+                  </span>
+                  <span className="text-xs text-muted-foreground">{formatDateRange(trip.startDate, trip.endDate, t.locale)}</span>
+                </span>
+                <CopyTripDialog trip={trip} compact />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

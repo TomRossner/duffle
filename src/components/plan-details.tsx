@@ -18,7 +18,7 @@ import { CopyButton } from "@/components/copy-button";
 import { KindIcon } from "@/components/kind-icon";
 import { PlaceLinks, RouteLink } from "@/components/place-links";
 import { StayLinkChips } from "@/components/stay-links";
-import { PLAN_COLORS, planIconColor, type PLAN_KINDS } from "@/lib/constants";
+import { planColor, planIconColor } from "@/lib/constants";
 import { dateKey, formatDateLong, formatDateShort, formatTime } from "@/lib/dates";
 import { formatMinutes } from "@/lib/flight-lookup";
 import type { PlaceTarget } from "@/lib/place-links";
@@ -32,7 +32,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The coloured tile with a plan kind's icon, for a dialog header. */
 export function PlanIconTile({ kind, className }: { kind: string; className?: string }) {
-  const color = kind in PLAN_COLORS ? PLAN_COLORS[kind as (typeof PLAN_KINDS)[number]["id"]] : "bg-muted text-foreground";
+  const color = planColor(kind) ?? "bg-muted text-foreground";
   return (
     <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", color, className)}>
       <KindIcon kind={kind} className={cn("size-5", planIconColor(kind))} />

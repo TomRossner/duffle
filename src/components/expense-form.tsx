@@ -1,6 +1,8 @@
 "use client";
 
+import { FileText, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
+import { DocumentFileField, type ScanResult } from "@/components/document-file-field";
 import { CheckBox } from "@/components/checkbox";
 import { DateRangePicker } from "@/components/date-range-picker";
 import { ExpenseCategoryPicker } from "@/components/expense-category";
@@ -33,7 +35,12 @@ export type ExpenseFormDefaults = {
   shareAmounts: Record<string, string>;
   sharePercents: Record<string, string>;
   notes: string;
+  /** The receipt already kept with the expense. */
+  receipt?: { key: string; type: string | null } | null;
 };
+
+/** Reads a receipt for the expense form; the trip is bound on the server. */
+export type ReceiptScan = (body: FormData) => Promise<ScanResult>;
 
 export function ExpenseForm({
   action,
@@ -43,6 +50,7 @@ export function ExpenseForm({
   includeCategory = true,
   defaultCategory = "OTHER",
   defaults,
+  scanReceipt,
   onSaved,
 }: {
   action: Action;
@@ -52,9 +60,17 @@ export function ExpenseForm({
   includeCategory?: boolean;
   defaultCategory?: string;
   defaults?: ExpenseFormDefaults;
+  /** Offers a receipt upload that fills the form in; leave out for settlements. */
+  scanReceipt?: ReceiptScan;
   onSaved?: () => void;
 }) {
   const t = useT("money");
+  const tReceipts = useT("receipts");
+  // A reading replaces these defaults and remounts the fields that keep their own state.
+  const [read, setRead] = useState<Partial<ExpenseFormDefaults>>({});
+  const [readCount, setReadCount] = useState(0);
+  const [removeReceipt, setRemoveReceipt] = useState(false);
+  const shown = { ...defaults, ...read };
   const tCommon = useT("common");
   const [splitType, setSplitType] = useState(defaults?.splitType ?? "EQUAL");
   const [selected, setSelected] = useState<string[]>(defaults?.participantIds ?? members.map((member) => member.id));
@@ -75,27 +91,75 @@ export function ExpenseForm({
 
   return (
     <form action={formAction} className="grid gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      {scanReceipt ? (
+        <div className="grid gap-2">
+          {defaults?.receipt && !removeReceipt ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`/api/files/${defaults.receipt.key}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tone-sky inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium"
+              >
+                <FileText className="size-4 text-[var(--tone-icon)]" />
+                {tReceipts("open")}
+              </a>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setRemoveReceipt(true)}>
+                <Trash2 />
+                {tReceipts("remove")}
+              </Button>
+            </div>
+          ) : null}
+          {removeReceipt ? <input type="hidden" name="removeReceipt" value="1" /> : null}
+          <DocumentFileField
+            label={defaults?.receipt && !removeReceipt ? tReceipts("replace") : tReceipts("label")}
+            reader={{
+              read: scanReceipt,
+              fields: [],
+              hint: tReceipts("hint"),
+              nothingFound: tReceipts("nothing"),
+              apply: (facts) => {
+                const keys: ("title" | "amount" | "currency" | "date" | "category")[] = ["title", "amount", "currency", "date"];
+                if (includeCategory) keys.push("category");
+                const next: Partial<ExpenseFormDefaults> = {};
+                const filled: string[] = [];
+                for (const key of keys) {
+                  const value = facts[key];
+                  if (!value) continue;
+                  next[key] = value;
+                  filled.push(tReceipts(`fields.${key}`));
+                }
+                if (filled.length > 0) {
+                  setRead((current) => ({ ...current, ...next }));
+                  setReadCount((count) => count + 1);
+                }
+                return filled;
+              },
+            }}
+          />
+        </div>
+      ) : null}
+      <div key={readCount} className="grid gap-3 sm:grid-cols-2">
         <Field label={t("form.title")}>
-          <Input name="title" defaultValue={defaults?.title} required />
+          <Input name="title" defaultValue={shown.title} required />
         </Field>
         <Field label={t("form.amount")}>
-          <Input name="amount" type="number" min="0.01" step="0.01" defaultValue={defaults?.amount} required />
+          <Input name="amount" type="number" min="0.01" step="0.01" defaultValue={shown.amount} required />
         </Field>
         <CurrencyRateFields
-          defaultValue={defaults?.currency ?? currency}
+          defaultValue={shown.currency ?? currency}
           baseCurrency={currency}
-          defaultRate={defaults?.manualRate}
+          defaultRate={shown.manualRate}
           withSymbols
         />
-        <DateRangePicker single label={t("form.date")} startName="date" defaultStart={defaults?.date} required />
+        <DateRangePicker single label={t("form.date")} startName="date" defaultStart={shown.date} required />
         {includeCategory ? (
-          <ExpenseCategoryPicker defaultValue={defaults?.category ?? defaultCategory} />
+          <ExpenseCategoryPicker defaultValue={shown.category ?? defaultCategory} />
         ) : (
           <input type="hidden" name="category" value={defaultCategory} />
         )}
         <Field label={t("form.paidBy")}>
-          <Select name="paidById" defaultValue={defaults?.paidById ?? members[0]?.id}>
+          <Select name="paidById" defaultValue={shown.paidById ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.name}

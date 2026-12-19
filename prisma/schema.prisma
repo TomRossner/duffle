@@ -151,6 +151,14 @@ model User {
   locale       String?
   /// The IANA time zone of this person's browser ("Europe/Berlin"), so reminders arrive in the morning.
   timeZone     String?
+  /// The countries of this person's passports (ISO codes), for visa and entry notes. Empty means their home country.
+  passportCountries String[] @default([])
+  /// Ways to be paid back, shown to whoever owes this person: a PayPal.me name, a Revolut tag, and a Bit phone number or payment link.
+  paypalMe     String?
+  revolutTag   String?
+  bit          String?
+  /// The secret in this person's calendar feed address (/api/calendar/<token>). Null until they turn the feed on.
+  calendarToken String?  @unique
   emailVerified  DateTime?
   sessionVersion Int       @default(0)
   createdAt    DateTime  @default(now())
@@ -170,6 +178,7 @@ model User {
   budgetTableShares  BudgetTableShare[]
   budgetRowShares    BudgetRowShare[]
   flightSeats        FlightTraveler[]
+  transportSeats     TransportTraveler[]
   notifications      Notification[]     @relation("NotificationRecipient")
   notificationsSent  Notification[]     @relation("NotificationActor")
   pushSubscriptions  PushSubscription[]
@@ -203,6 +212,8 @@ model Trip {
   /// The banner's season ("spring", "summer", "autumn" or "winter"), or null to follow the trip's dates and places.
   banner       String?
   joinToken    String   @unique
+  /// The secret in the trip's read-only page for family and friends (/share/<token>). Null when sharing is off.
+  shareToken   String?  @unique
   ownerId      String
   owner        User     @relation("TripOwner", fields: [ownerId], references: [id])
   createdAt    DateTime @default(now())
@@ -212,6 +223,7 @@ model Trip {
   invites        TripInvite[]
   destinations   Destination[]
   flights        Flight[]
+  transports     Transport[]
   stays          Stay[]
   scheduleItems  ScheduleItem[]
   expenses       Expense[]
@@ -386,6 +398,48 @@ model FlightTraveler {
   @@id([flightId, userId])
 }
 
+/// A train, bus, ferry or rental car: one leg from a place to another, with the travelers on it.
+model Transport {
+  id           String   @id @default(cuid())
+  tripId       String
+  /// TRAIN, BUS, FERRY, CAR (a rental car: pick-up to drop-off) or OTHER.
+  mode         String
+  /// Who runs it: "Eurostar", "FlixBus", "Hertz".
+  operator     String?
+  /// The train, bus or sailing number, or the car's booking class.
+  number       String?
+  fromName     String
+  fromPlaceId  String?
+  fromLat      Float?
+  fromLng      Float?
+  toName       String?
+  toPlaceId    String?
+  toLat        Float?
+  toLng        Float?
+  /// Local wall-clock times, like flights and stays.
+  departAt     DateTime
+  arriveAt     DateTime
+  confirmation String?
+  seats        String?
+  notes        String?
+  expenseId    String?  @unique
+  createdAt    DateTime @default(now())
+  trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  expense      Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  travelers    TransportTraveler[]
+
+  @@index([tripId])
+}
+
+model TransportTraveler {
+  transportId String
+  userId      String
+  transport   Transport @relation(fields: [transportId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([transportId, userId])
+}
+
 model Stay {
   id            String       @id @default(cuid())
   tripId        String
@@ -449,6 +503,9 @@ model Expense {
   manualRate   Boolean         @default(false)
   date         DateTime        @db.Date
   notes        String?
+  /// A photo or PDF of the receipt, in uploads storage.
+  receiptKey   String?
+  receiptType  String?
   paidById     String
   splitType    SplitType
   createdAt    DateTime        @default(now())
@@ -456,6 +513,7 @@ model Expense {
   paidBy       User            @relation("ExpensePayer", fields: [paidById], references: [id])
   shares       ExpenseShare[]
   flight       Flight?
+  transport    Transport?
   stay         Stay?
   activity     Activity?
   policy       InsurancePolicy?

@@ -4,7 +4,8 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import { SCHEDULE_KINDS } from "@/lib/constants";
+import { SCHEDULE_KINDS, TRANSPORT_MODES, type TransportMode } from "@/lib/constants";
+import { transportName } from "@/lib/transport";
 import { asDateOnly, parseDate, parseDateTime } from "@/lib/dates";
 import { createSimplePlannedExpense, deleteExpenseById } from "@/lib/expenses";
 import {
@@ -27,7 +28,7 @@ async function optionalCost(
   tripId: string,
   userId: string,
   title: string,
-  category: "FLIGHT" | "STAY",
+  category: "FLIGHT" | "STAY" | "TRAIN" | "TRANSPORT",
   date: Date,
   formData: FormData,
   notes: string | null,
@@ -277,6 +278,7 @@ export async function createPlan(tripId: string, state: unknown, formData: FormD
   const kind = String(formData.get("kind") ?? "");
   if (kind === "FLIGHT") return createFlight(tripId, state, formData);
   if (kind === "STAY") return createStay(tripId, state, formData);
+  if (kind === "TRANSIT") return createTransport(tripId, state, formData);
   return createScheduleItem(tripId, state, formData);
 }
 
@@ -575,6 +577,121 @@ export async function deleteScheduleItem(tripId: string, itemId: string) {
     kind: "SCHEDULE",
     message: "planRemoved",
     values: { name: user.name ?? "", item: item.title },
+    href: `/trips/${tripId}/schedule`,
+  });
+  return { ok: true };
+}
+
+async function readTransportInput(formData: FormData, t: Translator<"transport">, tSchedule: Translator<"schedule">) {
+  const text = (key: string, max = 200) => String(formData.get(key) ?? "").trim().slice(0, max) || null;
+  const mode = String(formData.get("mode") ?? "");
+  if (!TRANSPORT_MODES.includes(mode as TransportMode)) return { error: t("errors.mode") };
+  const departAt = parseDateTime(String(formData.get("departAt") ?? "").slice(0, 16));
+  const arriveAt = parseDateTime(String(formData.get("arriveAt") ?? "").slice(0, 16));
+  if (!departAt || !arriveAt) return { error: t("errors.times") };
+  // Local times on both ends, so a trip east can read a little earlier, but never by more than a day.
+  if (arriveAt.getTime() < departAt.getTime() - 26 * 60 * 60 * 1000) return { error: tSchedule("errors.arriveAfter") };
+  const [from, to] = await Promise.all([readPlace(formData, "place"), readPlace(formData, "to")]);
+  if (!from.name) return { error: t("errors.from") };
+  return {
+    data: {
+      mode,
+      operator: text("operator", 80),
+      number: text("number", 40),
+      fromName: from.name,
+      fromPlaceId: from.placeId,
+      fromLat: from.lat,
+      fromLng: from.lng,
+      toName: to.name,
+      toPlaceId: to.placeId,
+      toLat: to.lat,
+      toLng: to.lng,
+      departAt,
+      arriveAt,
+      confirmation: text("confirmation", 80),
+      // Free text: trains number coaches and seats ("Coach 7, 42 & 43"), unlike flight seats.
+      seats: mode === "CAR" ? null : text("seats", 80),
+      notes: text("notes", 2000),
+    },
+  };
+}
+
+export async function createTransport(tripId: string, _: unknown, formData: FormData) {
+  const [t, tSchedule] = await Promise.all([getT("transport"), getT("schedule")]);
+  const { user } = await requireTrip(tripId);
+  const parsed = await readTransportInput(formData, t, tSchedule);
+  if ("error" in parsed) return parsed;
+  const travelers = await travelerIds(tripId, formData);
+  if (travelers.length === 0) return { error: tSchedule("errors.chooseTraveler") };
+  const { data } = parsed;
+  const title = transportName(data, t);
+  const cost = await optionalCost(
+    tripId,
+    user.id,
+    title,
+    data.mode === "TRAIN" ? "TRAIN" : "TRANSPORT",
+    data.departAt,
+    formData,
+    data.notes,
+  );
+  if ("error" in cost) return cost;
+  await prisma.transport.create({
+    data: {
+      tripId,
+      ...data,
+      expenseId: cost.expenseId,
+      travelers: { create: travelers.map((userId) => ({ userId })) },
+    },
+  });
+  revalidatePath(`/trips/${tripId}`);
+  await notifyTrip(tripId, user.id, {
+    kind: "TRANSPORT",
+    message: "transportAdded",
+    values: { name: user.name ?? "", item: title },
+    href: `/trips/${tripId}/schedule`,
+  });
+  return { ok: true };
+}
+
+export async function updateTransport(tripId: string, transportId: string, _: unknown, formData: FormData) {
+  const [t, tSchedule] = await Promise.all([getT("transport"), getT("schedule")]);
+  const { user } = await requireTrip(tripId);
+  const transport = await prisma.transport.findFirst({ where: { id: transportId, tripId } });
+  if (!transport) return { error: t("errors.notFound") };
+  const parsed = await readTransportInput(formData, t, tSchedule);
+  if ("error" in parsed) return parsed;
+  const travelers = await travelerIds(tripId, formData);
+  if (travelers.length === 0) return { error: tSchedule("errors.chooseTraveler") };
+  const { data } = parsed;
+  await prisma.transport.update({
+    where: { id: transportId },
+    data: {
+      ...data,
+      travelers: { deleteMany: {}, create: travelers.map((userId) => ({ userId })) },
+    },
+  });
+  revalidatePath(`/trips/${tripId}`);
+  await notifyTrip(tripId, user.id, {
+    kind: "TRANSPORT",
+    message: "transportUpdated",
+    values: { name: user.name ?? "", item: transportName(data, t) },
+    href: `/trips/${tripId}/schedule`,
+  });
+  return { ok: true };
+}
+
+export async function deleteTransport(tripId: string, transportId: string) {
+  const t = await getT("transport");
+  const { user } = await requireTrip(tripId);
+  const transport = await prisma.transport.findFirst({ where: { id: transportId, tripId } });
+  if (!transport) return { error: t("errors.notFound") };
+  await prisma.transport.delete({ where: { id: transportId } });
+  await deleteExpenseById(transport.expenseId);
+  revalidatePath(`/trips/${tripId}`);
+  await notifyTrip(tripId, user.id, {
+    kind: "TRANSPORT",
+    message: "transportRemoved",
+    values: { name: user.name ?? "", item: transportName(transport, t) },
     href: `/trips/${tripId}/schedule`,
   });
   return { ok: true };

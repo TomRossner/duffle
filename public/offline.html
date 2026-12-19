@@ -37,6 +37,27 @@
         text-align: center;
       }
       main { max-width: 22rem; }
+      /* The saved trips, when the app left a copy on this device. */
+      body.trips { display: block; text-align: start; padding: 16px; }
+      body.trips main { max-width: 40rem; margin: 0 auto; }
+      .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      .bar img { width: 40px; height: 40px; }
+      .bar h1 { margin: 0; font-size: 1.125rem; }
+      .bar p { margin: 0; font-size: 0.8125rem; }
+      .card { background: color-mix(in srgb, var(--fg) 5%, transparent); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+      .card h2 { font-size: 1rem; margin: 0 0 4px; }
+      .card h3 { font-size: 0.8125rem; margin: 16px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .card p, .card li { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--fg); }
+      .muted { color: var(--muted) !important; }
+      .entry { display: grid; grid-template-columns: 4.5rem 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); }
+      .entry:first-of-type { border-top: 0; }
+      .time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.875rem; }
+      .entry strong { display: block; font-size: 0.9375rem; }
+      a.trip { display: block; color: inherit; text-decoration: none; }
+      a.file { color: var(--primary); font-weight: 600; font-size: 0.875rem; }
+      ul { padding-inline-start: 18px; margin: 0; }
+      .actions { display: flex; gap: 8px; margin: 8px 0 16px; flex-wrap: wrap; }
+      .ghost { background: transparent; color: var(--primary); padding: 8px 4px; }
       img { width: 88px; height: 88px; }
       h1 { font-size: 1.375rem; margin: 20px 0 8px; }
       p { margin: 0 0 24px; color: var(--muted); line-height: 1.5; }
@@ -79,6 +100,109 @@
       document.getElementById("retry").textContent = text[lang][2];
       document.getElementById("retry").addEventListener("click", function () { location.reload(); });
       window.addEventListener("online", function () { location.reload(); });
+
+      // The copy of the traveler's current and coming trips that the app keeps on this device, if any.
+      function el(tag, attrs, children) {
+        var node = document.createElement(tag);
+        for (var key in attrs || {}) {
+          if (key === "text") node.textContent = attrs[key];
+          else node.setAttribute(key, attrs[key]);
+        }
+        (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+        return node;
+      }
+      function showTrips(data) {
+        var labels = data.labels;
+        document.documentElement.lang = data.lang;
+        document.documentElement.dir = data.dir;
+        document.body.className = "trips";
+        var main = document.querySelector("main");
+        var saved = new Date(data.savedAt).toLocaleString(data.lang, { dateStyle: "medium", timeStyle: "short" });
+        function header(title, sub) {
+          return el("div", { class: "bar" }, [
+            el("img", { src: "/icons/icon-192.png", alt: "" }),
+            el("div", {}, [el("h1", { text: title }), el("p", { class: "muted", text: sub })]),
+          ]);
+        }
+        function list(trip) {
+          main.replaceChildren(
+            header(labels.title, labels.saved.replace("{time}", saved)),
+            el("p", { class: "muted", text: labels.intro }),
+            el("div", { class: "actions" }, [retryButton()]),
+          );
+          if (data.trips.length === 0) main.appendChild(el("p", { class: "muted", text: labels.nothing }));
+          data.trips.forEach(function (trip) {
+            var link = el("a", { class: "trip card", href: "#" + trip.id }, [
+              el("h2", { text: trip.name }),
+              el("p", { class: "muted", text: trip.dates }),
+            ]);
+            main.appendChild(link);
+          });
+        }
+        function retryButton() {
+          var button = el("button", { type: "button", text: labels.retry });
+          button.addEventListener("click", function () { location.reload(); });
+          return button;
+        }
+        function detail(trip) {
+          var back = el("button", { type: "button", class: "ghost", text: labels.back });
+          back.addEventListener("click", function () { location.hash = ""; });
+          main.replaceChildren(header(trip.name, trip.dates), el("div", { class: "actions" }, [back]));
+          if (trip.travelers) main.appendChild(el("p", { class: "muted", text: labels.travelers + ": " + trip.travelers }));
+          trip.days.forEach(function (day) {
+            main.appendChild(
+              el("section", { class: "card" }, [el("h2", { text: day.date })].concat(
+                day.entries.map(function (entry) {
+                  return el("div", { class: "entry" }, [
+                    el("span", { class: "time", text: entry.time }),
+                    el("div", {}, [
+                      el("strong", { text: entry.title }),
+                      entry.detail ? el("p", { class: "muted", text: entry.detail }) : null,
+                    ].concat(entry.lines.map(function (line) { return el("p", { text: line }); }))),
+                  ]);
+                }),
+              )),
+            );
+          });
+          if (trip.stays.length) {
+            main.appendChild(el("section", { class: "card" }, [el("h3", { text: labels.stays })].concat(
+              trip.stays.map(function (stay) {
+                return el("div", { class: "entry" }, [
+                  el("span", {}),
+                  el("div", {}, [
+                    el("strong", { text: stay.name }),
+                    stay.address ? el("p", { class: "muted", text: stay.address }) : null,
+                    el("p", { text: stay.dates }),
+                    stay.confirmation ? el("p", { text: stay.confirmation }) : null,
+                  ]),
+                ]);
+              }),
+            )));
+          }
+          main.appendChild(el("section", { class: "card" }, [el("h3", { text: labels.documents })].concat(
+            trip.files.length
+              ? [el("ul", {}, trip.files.map(function (file) {
+                  return el("li", {}, [el("a", { class: "file", href: file.url, target: "_blank", rel: "noreferrer", text: file.title })]);
+                }))]
+              : [el("p", { class: "muted", text: labels.none })],
+          )));
+        }
+        function route() {
+          var id = location.hash.slice(1);
+          var trip = data.trips.find(function (entry) { return entry.id === id; });
+          if (trip) detail(trip); else list();
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener("hashchange", route);
+        route();
+      }
+      if (window.caches) {
+        caches.open("duffle-offline")
+          .then(function (cache) { return cache.match("/offline-data/trips.json"); })
+          .then(function (response) { return response ? response.json() : null; })
+          .then(function (data) { if (data && data.trips && data.trips.length) showTrips(data); })
+          .catch(function () {});
+      }
     </script>
   </body>
 </html>

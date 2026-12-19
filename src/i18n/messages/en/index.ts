@@ -18,8 +18,26 @@ import trips from "./trips";
 import todos from "./todos";
 import ui from "./ui";
 import weather from "./weather";
+import transport from "./transport";
+import calendar from "./calendar";
+import today from "./today";
+import offline from "./offline";
+import receipts from "./receipts";
+import copy from "./copy";
+import share from "./share";
+import payments from "./payments";
+import entry from "./entry";
 
 export const messages = {
+  entry,
+  payments,
+  share,
+  copy,
+  receipts,
+  offline,
+  today,
+  calendar,
+  transport,
   account,
   auth,
   closet,

@@ -3,6 +3,7 @@ import { Check, ChevronDown, FileImage, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
 import { EmptyState } from "@/components/empty-state";
+import { EntryRequirements } from "@/components/entry-requirements";
 import { PageHeader } from "@/components/page-header";
 import { DocumentFormToggle } from "@/components/document-form";
 import { AttachedPersonalDocumentCard, BringDocuments } from "@/components/personal-documents";
@@ -23,7 +24,7 @@ export default async function DocumentsPage({
 }) {
   const { tripId } = await params;
   const { type } = await searchParams;
-  const { user } = await requireTrip(tripId);
+  const { user, trip } = await requireTrip(tripId);
   const t = await getT("documents");
   const tLabels = await getT("labels");
   const [members, documents, account, destinations, personalDocuments, attachments] = await Promise.all([
@@ -127,6 +128,7 @@ export default async function DocumentsPage({
         description={t("head.intro")}
         actions={<DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} />}
       />
+      <EntryRequirements tripId={tripId} trip={trip} viewerId={user.id} />
       {showPrompt ? (
         <BringDocuments
           tripId={tripId}

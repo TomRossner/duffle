@@ -1,14 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Link2, Share2, X } from "lucide-react";
+import { Check, Copy, Eye, Link2, RefreshCw, Share2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
-export function ShareTrip({ tripId, name, url }: { tripId: string; name: string; url: string }) {
+type Result = { error?: string; ok?: boolean };
+
+/** The read-only link for family at home; only admins can turn it on, change it or turn it off. */
+export type FamilyLink = {
+  url: string | null;
+  canManage: boolean;
+  reset: () => Promise<Result>;
+  turnOff: () => Promise<Result>;
+};
+
+export function ShareTrip({ tripId, name, url, family }: { tripId: string; name: string; url: string; family?: FamilyLink }) {
   const t = useT("trips");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -21,7 +31,7 @@ export function ShareTrip({ tripId, name, url }: { tripId: string; name: string;
         <Share2 />
         {t("header.share")}
       </Button>
-      <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} />
+      <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} family={family} />
     </>
   );
 }
@@ -46,11 +56,13 @@ function ShareTripDialog({
   onOpenChange,
   name,
   url,
+  family,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
   url: string;
+  family?: FamilyLink;
 }) {
   const t = useT("trips");
   const tCommon = useT("common");
@@ -111,9 +123,81 @@ function ShareTripDialog({
                 </div>
               </div>
             </div>
+            {family && (family.url || family.canManage) ? <FamilyLinkSection family={family} /> : null}
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+function FamilyLinkSection({ family }: { family: FamilyLink }) {
+  const t = useT("share");
+  const tCommon = useT("common");
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const run = (action: () => Promise<Result>) =>
+    startTransition(async () => {
+      const result = await action();
+      setError(result.error ?? null);
+    });
+
+  return (
+    <section className="mt-5 grid gap-3 border-t pt-4">
+      <div className="flex items-start gap-3">
+        <span className="tone-sky grid size-9 shrink-0 place-items-center rounded-xl">
+          <Eye className="size-4 text-[var(--tone-icon)]" />
+        </span>
+        <div className="grid gap-0.5">
+          <h3 className="font-medium">{t("dialog.title")}</h3>
+          <p className="text-sm text-muted-foreground">{t("dialog.description")}</p>
+        </div>
+      </div>
+      {family.url ? (
+        <>
+          <input
+            readOnly
+            value={family.url}
+            dir="ltr"
+            className="h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2 text-sm"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                void navigator.clipboard.writeText(family.url!).then(() => {
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2000);
+                });
+              }}
+            >
+              {copied ? <Check /> : <Copy />}
+              {copied ? tCommon("copied") : t("dialog.copy")}
+            </Button>
+            {family.canManage ? (
+              <>
+                <Button type="button" variant="ghost" disabled={pending} onClick={() => run(family.reset)}>
+                  <RefreshCw />
+                  {t("dialog.reset")}
+                </Button>
+                <Button type="button" variant="ghost" disabled={pending} onClick={() => run(family.turnOff)}>
+                  {t("dialog.turnOff")}
+                </Button>
+              </>
+            ) : null}
+          </div>
+          {family.canManage ? <p className="text-xs text-muted-foreground">{t("dialog.resetHint")}</p> : null}
+        </>
+      ) : (
+        <Button type="button" variant="outline" className="w-fit" disabled={pending} onClick={() => run(family.reset)}>
+          <Link2 />
+          {t("dialog.turnOn")}
+        </Button>
+      )}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+    </section>
   );
 }

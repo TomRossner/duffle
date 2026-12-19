@@ -1,7 +1,7 @@
 "use client";
 
 import { HandCoins, Plus, ReceiptText } from "lucide-react";
-import { ExpenseForm } from "@/components/expense-form";
+import { ExpenseForm, type ReceiptScan } from "@/components/expense-form";
 import { FormDialog } from "@/components/form-dialog";
 import { SettlementForm } from "@/components/settlement-form";
 import { useT } from "@/i18n/client";
@@ -20,6 +20,7 @@ export function ExpenseFormToggle({
   members,
   currency,
   submitLabel,
+  scanReceipt,
 }: {
   label: string;
   description: string;
@@ -27,6 +28,7 @@ export function ExpenseFormToggle({
   members: Member[];
   currency: string;
   submitLabel: string;
+  scanReceipt?: ReceiptScan;
 }) {
   return (
     <FormDialog
@@ -38,7 +40,7 @@ export function ExpenseFormToggle({
       triggerClassName="w-full sm:w-fit"
       wide
     >
-      <ExpenseForm action={action} members={members} currency={currency} submitLabel={submitLabel} />
+      <ExpenseForm action={action} members={members} currency={currency} submitLabel={submitLabel} scanReceipt={scanReceipt} />
     </FormDialog>
   );
 }

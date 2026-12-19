@@ -42,13 +42,13 @@ const steps: { id: string; icon: LucideIcon; tone: string }[] = [
 
 // The same colours as the trip menu, so each part is recognisable in both places.
 const tripSections: Feature[] = [
-  { id: "overview", icon: House, points: 3, tone: "tone-emerald" },
+  { id: "overview", icon: House, points: 6, tone: "tone-emerald" },
   { id: "map", icon: Map, points: 2, tone: "tone-teal" },
   { id: "weather", icon: CloudSun, points: 4, tone: "tone-sky" },
-  { id: "schedule", icon: CalendarDays, points: 4, tone: "tone-indigo" },
+  { id: "schedule", icon: CalendarDays, points: 5, tone: "tone-indigo" },
   { id: "stays", icon: BedDouble, points: 2, tone: "tone-violet" },
-  { id: "money", icon: Wallet, points: 5, tone: "tone-lime" },
-  { id: "documents", icon: FileText, points: 1, tone: "tone-orange" },
+  { id: "money", icon: Wallet, points: 7, tone: "tone-lime" },
+  { id: "documents", icon: FileText, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: ShieldCheck, points: 1, tone: "tone-rose" },
   { id: "packing", icon: Luggage, points: 3, tone: "tone-amber" },
   { id: "todos", icon: ListChecks, points: 3, tone: "tone-fuchsia" },
@@ -59,7 +59,7 @@ const accountSections: Feature[] = [
   { id: "documents", icon: IdCard, points: 2, tone: "tone-orange" },
   { id: "notifications", icon: Bell, points: 1, tone: "tone-sky" },
   { id: "app", icon: Smartphone, points: 2, tone: "tone-teal" },
-  { id: "profile", icon: UserRound, points: 2, tone: "tone-emerald" },
+  { id: "profile", icon: UserRound, points: 4, tone: "tone-emerald" },
 ];
 
 function FeatureCard({

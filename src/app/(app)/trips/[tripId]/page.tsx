@@ -11,6 +11,7 @@ import { MemberTag } from "@/components/member-tag";
 import { Money } from "@/components/money-view";
 import { ProgressRing } from "@/components/progress-ring";
 import { ShareJoinLinkButton } from "@/components/share-trip";
+import { TodayCard } from "@/components/today-card";
 import { WeatherArt } from "@/components/weather-art";
 import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
@@ -27,6 +28,8 @@ import { prisma } from "@/lib/prisma";
 import { ACTIVITY_COLORS, isActivityTag } from "@/lib/tag-meta";
 import { loadTaskViews } from "@/lib/task-views";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { tripTiming } from "@/lib/trip-timing";
+import { transportName } from "@/lib/transport";
 import { createInvite, makeAdmin, removeMember } from "@/lib/actions/trips";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
@@ -76,14 +79,15 @@ function HomeCard({
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip, membership } = await requireTrip(tripId);
-  const [t, tLabels, tTodos] = await Promise.all([getT("trips"), getT("labels"), getT("todos")]);
+  const [t, tLabels, tTodos, tTransport] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport")]);
+  const timing = tripTiming(trip.startDate, trip.endDate);
   const locale = t.locale;
   const now = new Date();
   // Plans are stored as wall-clock times, so "today" is compared by calendar day.
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
 
-  const [members, invites, destinations, expenses, plans, activities, flights, weather, bags, todoViews] =
+  const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
@@ -109,6 +113,12 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         orderBy: { departAt: "asc" },
         take: 4,
         select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true },
+      }),
+      prisma.transport.findMany({
+        where: { tripId, departAt: { gte: today } },
+        orderBy: { departAt: "asc" },
+        take: 4,
+        select: { id: true, mode: true, operator: true, number: true, fromName: true, toName: true, departAt: true },
       }),
       prisma.weatherDay.findMany({
         where: { destination: { tripId }, date: { gte: today > trip.startDate ? today : trip.startDate } },
@@ -163,6 +173,15 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       allDay: false,
       where: `${flight.fromAirport} → ${flight.toAirport}`,
     })),
+    ...transports.map((transport) => ({
+      id: transport.id,
+      title: transportName(transport, tTransport),
+      kind: `TRANSPORT_${transport.mode}`,
+      tone: "tone-cyan",
+      at: transport.departAt,
+      allDay: false,
+      where: [transport.fromName, transport.toName].filter(Boolean).join(" → "),
+    })),
   ]
     .sort((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, 4);
@@ -211,6 +230,9 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
+      {timing.state === "now" ? (
+        <TodayCard tripId={tripId} userId={membership.userId} day={timing.day} totalDays={timing.totalDays} />
+      ) : null}
       <HomeCard
         icon={<CalendarClock />}
         tone="tone-sky"

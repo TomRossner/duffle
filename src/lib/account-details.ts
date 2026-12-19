@@ -115,8 +115,8 @@ export type AccountDetails = {
 
 const countrySet = new Set<string>(COUNTRY_CODES);
 
-export function readTripCountries(formData: FormData) {
-  const codes = formData.getAll("countries").map((value) => String(value).trim().toUpperCase());
+export function readTripCountries(formData: FormData, name = "countries") {
+  const codes = formData.getAll(name).map((value) => String(value).trim().toUpperCase());
   return [...new Set(codes)].filter((code) => countrySet.has(code));
 }
 

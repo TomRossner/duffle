@@ -5,7 +5,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Check, EllipsisVertical, Pencil, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "@/components/delete-dialog";
-import { ExpenseForm, type ExpenseFormDefaults } from "@/components/expense-form";
+import { ExpenseForm, type ExpenseFormDefaults, type ReceiptScan } from "@/components/expense-form";
 import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
@@ -29,9 +29,11 @@ export function ExpenseRowMenu({
   defaults,
   markPaid,
   remove,
+  scanReceipt,
 }: {
   title: string;
   action: Action;
+  scanReceipt?: ReceiptScan;
   members: Member[];
   currency: string;
   defaults: ExpenseFormDefaults;
@@ -106,6 +108,7 @@ export function ExpenseRowMenu({
                 includeCategory={!settlement}
                 defaultCategory={defaults.category}
                 defaults={defaults}
+                scanReceipt={settlement ? undefined : scanReceipt}
                 onSaved={() => setEditing(false)}
               />
             </Dialog.Popup>

@@ -15,7 +15,7 @@ import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createPlan, lookupFlight, updateFlight, updateStay } from "@/lib/actions/schedule";
-import { PLAN_COLORS, PLAN_KINDS, planIconColor } from "@/lib/constants";
+import { PLAN_KINDS, planColor, planIconColor } from "@/lib/constants";
 import {
   airlineCodeOf,
   dayOffset,
@@ -29,6 +29,7 @@ import {
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { StayLinksField } from "@/components/stay-links";
+import { TransportFields } from "@/components/transport-form";
 import { cn } from "@/lib/utils";
 
 type PlanKindId = (typeof PLAN_KINDS)[number]["id"];
@@ -54,7 +55,7 @@ export type FlightDraft = {
 
 export function PlanTag({ kind }: { kind: string }) {
   const tLabels = useT("labels");
-  const color = kind in PLAN_COLORS ? PLAN_COLORS[kind as PlanKindId] : "bg-muted text-foreground";
+  const color = planColor(kind) ?? "bg-muted text-foreground";
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm max-sm:px-1.5 in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:px-1 in-data-[layout=calendar]:py-0.5 in-data-[layout=calendar]:text-xs", color)}>
       <KindIcon kind={kind} className={cn("size-4 in-data-[layout=calendar]:size-3.5", planIconColor(kind))} />
@@ -79,7 +80,7 @@ export function KindTags({
     <div className="flex flex-wrap gap-2">
       {kinds.map((kind) => {
         const selected = value === kind.id;
-        const color = kind.id in PLAN_COLORS ? PLAN_COLORS[kind.id as PlanKindId] : "bg-muted";
+        const color = planColor(kind.id) ?? "bg-muted";
         return (
           <label
             key={kind.id}
@@ -115,11 +116,16 @@ export function StayDatesFields({
   checkOutLabel,
   defaultCheckIn = "",
   defaultCheckOut = "",
+  startName = "checkIn",
+  endName = "checkOut",
 }: {
   checkInLabel: string;
   checkOutLabel: string;
   defaultCheckIn?: string;
   defaultCheckOut?: string;
+  /** The fields' names, for other start-to-end bookings such as a train. */
+  startName?: string;
+  endName?: string;
 }) {
   const [range, setRange] = useState({ start: defaultCheckIn.slice(0, 10), end: defaultCheckOut.slice(0, 10) });
   const [inTime, setInTime] = useState(defaultCheckIn.slice(11, 16));
@@ -137,8 +143,8 @@ export function StayDatesFields({
           <Input type="time" step={60} value={outTime} required onChange={(event) => setOutTime(event.target.value)} />
         </Field>
       </div>
-      <input type="hidden" name="checkIn" value={range.start && inTime ? `${range.start}T${inTime}` : ""} />
-      <input type="hidden" name="checkOut" value={outDate && outTime ? `${outDate}T${outTime}` : ""} />
+      <input type="hidden" name={startName} value={range.start && inTime ? `${range.start}T${inTime}` : ""} />
+      <input type="hidden" name={endName} value={outDate && outTime ? `${outDate}T${outTime}` : ""} />
     </>
   );
 }
@@ -173,7 +179,13 @@ export function PlanForm({
   const [kind, setKind] = useState<PlanKindId>("FLIGHT");
   const preset = defaultDate ? `${defaultDate}T` : "";
   const submitLabel =
-    kind === "FLIGHT" ? t("form.addFlight") : kind === "STAY" ? t("form.addStay") : t("form.addToSchedule");
+    kind === "FLIGHT"
+      ? t("form.addFlight")
+      : kind === "STAY"
+        ? t("form.addStay")
+        : kind === "TRANSIT"
+          ? t("form.addTransport")
+          : t("form.addToSchedule");
 
   return (
     <FormDialog
@@ -205,7 +217,10 @@ export function PlanForm({
         {kind === "STAY" ? (
           <StayFields destinations={destinations} currency={currency} checkIn={preset} checkOut={preset} showCost />
         ) : null}
-        {kind !== "FLIGHT" && kind !== "STAY" ? <ScheduleFields kind={kind} startAt={preset} tripDays={tripDays} /> : null}
+        {kind === "TRANSIT" ? (
+          <TransportFields people={people} currency={currency} departAt={preset} arriveAt={preset} showCost />
+        ) : null}
+        {kind !== "FLIGHT" && kind !== "STAY" && kind !== "TRANSIT" ? <ScheduleFields kind={kind} startAt={preset} tripDays={tripDays} /> : null}
       </ActionForm>
     </FormDialog>
   );

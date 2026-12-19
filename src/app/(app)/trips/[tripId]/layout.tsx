@@ -1,4 +1,6 @@
 import { FlagStack } from "@/components/country-flag";
+import { CopyTripDialog } from "@/components/copy-trip-dialog";
+import { resetShareLink, turnOffShareLink } from "@/lib/actions/share-link";
 import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { ShareTrip } from "@/components/share-trip";
 import { TripHero } from "@/components/trip-hero";
@@ -6,7 +8,7 @@ import { TripBottomBar, TripSidebar, TripTabs } from "@/components/trip-nav";
 import { getT } from "@/i18n/server";
 import { countryList } from "@/lib/account-details";
 import { formatDateRange } from "@/lib/dates";
-import { tripJoinUrl } from "@/lib/join-url";
+import { tripJoinUrl, tripShareUrl } from "@/lib/join-url";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { timingLabel } from "@/lib/timing-label";
@@ -58,7 +60,18 @@ export default async function TripLayout({
                 datedPlans={scheduleCount + activityCount + stayCount}
                 automaticSeason={tripSeason({ ...trip, banner: null, destinations })}
               />
-              <ShareTrip tripId={tripId} name={trip.name} url={tripJoinUrl(trip.joinToken)} />
+              <CopyTripDialog trip={trip} />
+              <ShareTrip
+                tripId={tripId}
+                name={trip.name}
+                url={tripJoinUrl(trip.joinToken)}
+                family={{
+                  url: trip.shareToken ? tripShareUrl(trip.shareToken) : null,
+                  canManage: membership.role === "ADMIN",
+                  reset: resetShareLink.bind(null, tripId),
+                  turnOff: turnOffShareLink.bind(null, tripId),
+                }}
+              />
             </>
           }
         />

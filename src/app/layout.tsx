@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
 import { ServiceWorker } from "@/components/service-worker";
+import { OfflineCopyGuard } from "@/components/offline-saver";
 import { SheetDrag } from "@/components/sheet-drag";
 import { dirOf } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
@@ -76,6 +77,9 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const theme = await getTheme();
+  // Only whether a session cookie is there (as in src/proxy.ts): without one, the offline copy is wiped.
+  const jar = await cookies();
+  const signedIn = Boolean(jar.get("authjs.session-token")?.value || jar.get("__Secure-authjs.session-token")?.value);
   return (
     <html
       lang={locale}
@@ -89,6 +93,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <CookieNotice />
           <SheetDrag />
           <ServiceWorker />
+          <OfflineCopyGuard signedIn={signedIn} />
         </I18nProvider>
       </body>
     </html>

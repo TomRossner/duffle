@@ -1,4 +1,4 @@
-import { Calculator, Check, ChevronDown, HandCoins, PieChart, ReceiptText, Scale, Wallet } from "lucide-react";
+import { Calculator, Check, ChevronDown, HandCoins, Paperclip, PieChart, ReceiptText, Scale, Wallet } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { BalanceSummary } from "@/components/balance-summary";
 import { BudgetSheets } from "@/components/budget-sheets";
@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
 import { MoneyTabs } from "@/components/money-tabs";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createExpense, deleteExpense, markExpensePaid, markExpenseUnpaid, updateExpense } from "@/lib/actions/expenses";
+import { createExpense, deleteExpense, markExpensePaid, markExpenseUnpaid, scanReceipt, updateExpense } from "@/lib/actions/expenses";
 import { cookies } from "next/headers";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
@@ -224,6 +224,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                 label={t("add.title")}
                 description={t("add.description", { currency: trip.baseCurrency })}
                 action={createExpense.bind(null, tripId, "ACTUAL")}
+                scanReceipt={scanReceipt.bind(null, tripId)}
                 members={people}
                 currency={trip.baseCurrency}
                 submitLabel={t("add.submit")}
@@ -247,6 +248,14 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                 people={people}
                 balances={balances}
                 viewerId={user.id}
+                payments={Object.fromEntries(
+                  (
+                    await prisma.user.findMany({
+                      where: { id: { in: people.map((person) => person.id) } },
+                      select: { id: true, paypalMe: true, revolutTag: true, bit: true },
+                    })
+                  ).map(({ id, ...handles }) => [id, handles]),
+                )}
               />
             </section>
 
@@ -318,6 +327,8 @@ type LedgerRow = {
   date: Date;
   createdAt: Date;
   notes: string | null;
+  receiptKey: string | null;
+  receiptType: string | null;
   splitType: string;
   paidBy: { id: string; name: string; imageKey: string | null };
   manualRate: boolean;
@@ -405,6 +416,7 @@ async function ExpenseItem({
 }) {
   const t = await getT("money");
   const tCommon = await getT("common");
+  const tReceipts = await getT("receipts");
   const settlement = row.category === "SETTLEMENT";
   const name = (person: { id: string; name: string }) =>
     person.id === viewerId ? tCommon("you") : firstName(person.name);
@@ -478,6 +490,17 @@ async function ExpenseItem({
           </details>
         )}
         {row.notes ? <p className="text-xs text-muted-foreground"><bdi>{row.notes}</bdi></p> : null}
+        {row.receiptKey ? (
+          <a
+            href={`/api/files/${row.receiptKey}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <Paperclip className="size-3.5" aria-hidden />
+            {tReceipts("open")}
+          </a>
+        ) : null}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5 pt-0.5">
         <Money amount={Number(row.amountInBase)} className="font-semibold" />
@@ -503,7 +526,9 @@ async function ExpenseItem({
             row.shares.map((share) => [share.user.id, share.percent == null ? "" : Number(share.percent).toString()]),
           ),
           notes: row.notes ?? "",
+          receipt: row.receiptKey ? { key: row.receiptKey, type: row.receiptType } : null,
         }}
+        scanReceipt={scanReceipt.bind(null, tripId)}
         markPaid={
           !settlement
             ? {

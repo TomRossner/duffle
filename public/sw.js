@@ -1,7 +1,10 @@
 // Duffle's service worker: makes the app installable, keeps built assets on the device so it opens fast,
 // shows an offline page when there's no connection, and delivers push notifications.
-// Pages and API responses are never cached, so one person's trips never linger for the next user of the device.
-const CACHE = "duffle-v1";
+// Pages and API responses are never cached here. The one exception is the offline copy of the signed-in
+// traveler's current and coming trips, which the app writes to its own cache (src/components/offline-saver.tsx)
+// and wipes on sign-out; the offline page reads it, and document files fall back to it without a connection.
+const CACHE = "duffle-v2";
+const OFFLINE_CACHE = "duffle-offline";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 
@@ -18,7 +21,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE && key !== OFFLINE_CACHE).map((key) => caches.delete(key))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -32,6 +37,16 @@ self.addEventListener("fetch", (event) => {
   // Pages: always from the network; the offline page when that fails.
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    return;
+  }
+
+  // A trip document: the network first, then the offline copy.
+  if (url.pathname.startsWith("/api/files/")) {
+    event.respondWith(
+      fetch(request).catch(() =>
+        caches.open(OFFLINE_CACHE).then((cache) => cache.match(request)).then((cached) => cached || Response.error()),
+      ),
+    );
     return;
   }
 

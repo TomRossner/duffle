@@ -73,6 +73,18 @@ const notifications = {
     title: "Insurance removed",
     body: "{name} removed {item}.",
   },
+  transportAdded: {
+    title: "Transport added",
+    body: "{name} added {item}.",
+  },
+  transportUpdated: {
+    title: "Transport updated",
+    body: "{name} updated {item}.",
+  },
+  transportRemoved: {
+    title: "Transport removed",
+    body: "{name} removed {item}.",
+  },
   flightAdded: {
     title: "Flight added",
     body: "{name} added {item}.",

@@ -1,6 +1,8 @@
 import { ArrowRight, PartyPopper } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { SettlementFormToggle } from "@/components/money-panel";
+import { PayButtons } from "@/components/payment-links";
+import { paymentOptions, type PaymentHandles } from "@/lib/payment-links";
 import { Money } from "@/components/money-view";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/lib/dates";
@@ -16,12 +18,15 @@ export async function BalanceSummary({
   people,
   balances,
   viewerId,
+  payments = {},
 }: {
   tripId: string;
   currency: string;
   people: Person[];
   balances: BalanceRow[];
   viewerId: string;
+  /** Each traveler's PayPal.me, Revolut and Bit handles, offered to whoever owes them. */
+  payments?: Record<string, PaymentHandles>;
 }) {
   const t = await getT("money");
   const tCommon = await getT("common");
@@ -29,6 +34,7 @@ export async function BalanceSummary({
   const person = (id: string) => byId.get(id) ?? { id, name: t("balance.traveler"), imageKey: null };
   const label = (id: string) => (id === viewerId ? tCommon("you") : person(id).name);
   const transfers = simplifyDebts(balances);
+  const moneyFormat = new Intl.NumberFormat(t.locale, { style: "currency", currency });
   const today = formatDate(new Date());
 
   if (balances.length === 0) {
@@ -55,7 +61,7 @@ export async function BalanceSummary({
                 key={`${transfer.fromUserId}-${transfer.toUserId}`}
                 className={cn(
                   // Stacked on phones (who pays whom, then amount and Record); one line from sm up.
-                  "grid gap-3 rounded-2xl bg-surface p-3.5 sm:flex sm:items-center sm:gap-4",
+                  "grid gap-3 rounded-2xl bg-surface p-3.5 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4",
                   involvesViewer && "ring-1 ring-primary/30",
                 )}
               >
@@ -72,6 +78,13 @@ export async function BalanceSummary({
                     <bdi className="font-medium">{to.id === viewerId ? t("balance.you") : to.name}</bdi>
                   </p>
                 </div>
+                {from.id === viewerId && payments[to.id] ? (
+                  <PayButtons
+                    options={paymentOptions(payments[to.id], transfer.amount, currency)}
+                    amountText={moneyFormat.format(transfer.amount)}
+                    className="sm:order-last sm:basis-full"
+                  />
+                ) : null}
                 <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3 sm:justify-end sm:border-0 sm:pt-0">
                   <Money amount={transfer.amount} currency={currency} className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums" />
                   <SettlementFormToggle

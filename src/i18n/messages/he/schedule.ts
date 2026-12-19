@@ -34,6 +34,7 @@ const schedule: Translation<Messages["schedule"]> = {
   form: {
     addPlan: "הוספת תוכנית",
     addFlight: "הוספת טיסה",
+    addTransport: "הוספת הזמנה",
     addStay: "הוספת לינה",
     addToSchedule: "הוספה ללוח הזמנים",
     kind: "סוג",

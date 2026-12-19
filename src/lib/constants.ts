@@ -228,8 +228,13 @@ export const INSURANCE_TYPES = ["TRAVEL", "HEALTH", "CANCEL", "OTHER"] as const;
 
 export const SCHEDULE_KINDS = ["DINNER", "TRANSFER", "MEETUP", "OTHER"] as const;
 
+/** Ground transport booked like a flight: a train, bus or ferry, or a rental car from pick-up to drop-off. */
+export const TRANSPORT_MODES = ["TRAIN", "BUS", "FERRY", "CAR", "OTHER"] as const;
+export type TransportMode = (typeof TRANSPORT_MODES)[number];
+
 export const PLAN_KINDS = [
   { id: "FLIGHT", label: "Flight" },
+  { id: "TRANSIT", label: "Train, bus or car hire" },
   { id: "TRANSFER", label: "Drive / Transport" },
   { id: "STAY", label: "Stay" },
   { id: "DINNER", label: "Dining out" },
@@ -239,6 +244,7 @@ export const PLAN_KINDS = [
 
 export const PLAN_COLORS: Record<(typeof PLAN_KINDS)[number]["id"], string> = {
   FLIGHT: "tone-sky",
+  TRANSIT: "tone-cyan",
   TRANSFER: "tone-amber",
   STAY: "tone-violet",
   DINNER: "tone-rose",
@@ -249,6 +255,7 @@ export const PLAN_COLORS: Record<(typeof PLAN_KINDS)[number]["id"], string> = {
 /** A stronger shade of each plan colour, for the plan's icon on its tinted background. */
 export const PLAN_ICON_COLORS: Record<(typeof PLAN_KINDS)[number]["id"], string> = {
   FLIGHT: "text-sky-600",
+  TRANSIT: "text-cyan-600",
   TRANSFER: "text-amber-600",
   STAY: "text-violet-600",
   DINNER: "text-rose-600",
@@ -256,9 +263,21 @@ export const PLAN_ICON_COLORS: Record<(typeof PLAN_KINDS)[number]["id"], string>
   OTHER: "text-slate-500",
 };
 
+/** A plan's kind, with each transport mode ("TRANSPORT_TRAIN") counted as booked transport (TRANSIT). */
+function baseKind(kind: string) {
+  return kind.startsWith("TRANSPORT_") ? "TRANSIT" : kind;
+}
+
+/** A plan kind's tinted colour, or null for kinds without one (activities). */
+export function planColor(kind: string) {
+  const base = baseKind(kind);
+  return base in PLAN_COLORS ? PLAN_COLORS[base as keyof typeof PLAN_COLORS] : null;
+}
+
 export function planIconColor(kind: string) {
+  const base = baseKind(kind);
   // Other kinds (activities) keep the colour of what they sit in.
-  return kind in PLAN_ICON_COLORS ? PLAN_ICON_COLORS[kind as keyof typeof PLAN_ICON_COLORS] : "";
+  return base in PLAN_ICON_COLORS ? PLAN_ICON_COLORS[base as keyof typeof PLAN_ICON_COLORS] : "";
 }
 
 export function planLabel(kind: string) {

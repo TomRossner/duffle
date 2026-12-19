@@ -78,6 +78,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Страховка удалена",
     body: "{name}: удалено «{item}».",
   },
+  transportAdded: {
+    title: "Транспорт добавлен",
+    body: "{name}: добавлен транспорт {item}.",
+  },
+  transportUpdated: {
+    title: "Транспорт изменён",
+    body: "{name}: изменён транспорт {item}.",
+  },
+  transportRemoved: {
+    title: "Транспорт удалён",
+    body: "{name}: удалён транспорт {item}.",
+  },
   flightAdded: {
     title: "Добавлен рейс",
     body: "{name}: добавлен рейс {item}.",

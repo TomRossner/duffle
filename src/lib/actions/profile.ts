@@ -1,14 +1,16 @@
 "use server";
 
+import { randomBytes } from "crypto";
 import { compare, hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { deleteOrAnonymizeUser } from "@/lib/account-deletion";
-import { readAccountDetails } from "@/lib/account-details";
+import { readAccountDetails, readTripCountries } from "@/lib/account-details";
 import { signOut } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deleteObject } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
+import { readBit, readPaypalMe, readRevolutTag } from "@/lib/payment-links";
 import { storeImage } from "@/lib/uploads";
 
 export async function updateProfile(_: unknown, formData: FormData) {
@@ -35,6 +37,33 @@ export async function updateProfile(_: unknown, formData: FormData) {
   revalidatePath("/profile");
   revalidatePath("/trips", "layout");
   return { ok: true };
+}
+
+/** The countries whose passports this traveler holds, for each trip's entry requirements. */
+export async function updatePassports(_: unknown, formData: FormData) {
+  const sessionUser = await requireUser();
+  const t = await getT("entry");
+  const passportCountries = readTripCountries(formData, "passportCountries").slice(0, 5);
+  await prisma.user.update({ where: { id: sessionUser.id }, data: { passportCountries } });
+  revalidatePath("/profile");
+  revalidatePath("/trips", "layout");
+  return { ok: true, message: t("passports.saved") };
+}
+
+/** The PayPal.me, Revolut and Bit handles that Settle up offers to whoever owes this traveler money. */
+export async function updatePaymentLinks(_: unknown, formData: FormData) {
+  const sessionUser = await requireUser();
+  const t = await getT("payments");
+  const paypalMe = readPaypalMe(String(formData.get("paypalMe") ?? ""));
+  if (paypalMe === "invalid") return { error: t("errors.paypal") };
+  const revolutTag = readRevolutTag(String(formData.get("revolutTag") ?? ""));
+  if (revolutTag === "invalid") return { error: t("errors.revolut") };
+  const bit = readBit(String(formData.get("bit") ?? ""));
+  if (bit === "invalid") return { error: t("errors.bit") };
+  await prisma.user.update({ where: { id: sessionUser.id }, data: { paypalMe, revolutTag, bit } });
+  revalidatePath("/profile");
+  revalidatePath("/trips", "layout");
+  return { ok: true, message: t("saved") };
 }
 
 export async function updatePassword(_: unknown, formData: FormData) {
@@ -82,4 +111,20 @@ export async function deleteAccount() {
 
   await Promise.all(keys.map((key) => deleteObject(key).catch(() => undefined)));
   await signOut({ redirectTo: "/" });
+}
+
+/** Turns the calendar feed on, or gives it a new address so the old one stops working. */
+export async function resetCalendarFeed() {
+  const sessionUser = await requireUser();
+  await prisma.user.update({
+    where: { id: sessionUser.id },
+    data: { calendarToken: randomBytes(24).toString("base64url") },
+  });
+  revalidatePath("/profile");
+}
+
+export async function turnOffCalendarFeed() {
+  const sessionUser = await requireUser();
+  await prisma.user.update({ where: { id: sessionUser.id }, data: { calendarToken: null } });
+  revalidatePath("/profile");
 }

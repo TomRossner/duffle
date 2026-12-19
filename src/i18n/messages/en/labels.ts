@@ -1,7 +1,13 @@
 const labels = {
   planKinds: {
     FLIGHT: "Flight",
-    TRANSFER: "Drive / Transport",
+    TRANSFER: "Drive / Transfer",
+    TRANSIT: "Train, bus or car hire",
+    TRANSPORT_TRAIN: "Train",
+    TRANSPORT_BUS: "Bus",
+    TRANSPORT_FERRY: "Ferry",
+    TRANSPORT_CAR: "Rental car",
+    TRANSPORT_OTHER: "Other",
     STAY: "Stay",
     DINNER: "Dining out",
     MEETUP: "Meetup",
@@ -122,7 +128,7 @@ const labels = {
     GIFTS: "Gifts",
     FLIGHT: "Flight",
     STAY: "Stay",
-    TRANSPORT: "Transport",
+    TRANSIT: "Transport",
     GAS: "Gas",
     PARKING: "Parking",
     TAXI: "Taxi",

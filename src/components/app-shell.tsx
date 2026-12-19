@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { AppNav, BottomNav } from "@/components/app-nav";
 import { BackButton } from "@/components/back-button";
 import { NotificationBell } from "@/components/notification-bell";
+import { OfflineSaver } from "@/components/offline-saver";
 import { TimeZoneSync } from "@/components/time-zone-sync";
 import { UserMenu } from "@/components/user-menu";
 import { Wordmark } from "@/components/wordmark";
@@ -43,6 +44,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       <BottomNav />
       <TimeZoneSync saved={user.timeZone} />
+      <OfflineSaver userId={user.id} />
     </div>
   );
 }

@@ -76,6 +76,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "ביטוח הוסר",
     body: "{name} הסיר/ה את {item}.",
   },
+  transportAdded: {
+    title: "נוספה תחבורה",
+    body: "{name} הוסיף/ה את {item}.",
+  },
+  transportUpdated: {
+    title: "תחבורה עודכנה",
+    body: "{name} עדכן/ה את {item}.",
+  },
+  transportRemoved: {
+    title: "תחבורה הוסרה",
+    body: "{name} הסיר/ה את {item}.",
+  },
   flightAdded: {
     title: "נוספה טיסה",
     body: "{name} הוסיף/ה את {item}.",

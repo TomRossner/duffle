@@ -31,6 +31,7 @@ const schedule = {
   form: {
     addPlan: "Add a plan",
     addFlight: "Add flight",
+    addTransport: "Add booking",
     addStay: "Add stay",
     addToSchedule: "Add to schedule",
     kind: "Kind",

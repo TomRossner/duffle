@@ -5,6 +5,9 @@ import { AirlineLogo } from "@/components/airline-logo";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { FlightDetails } from "@/components/flight-details";
+import { TransportDetails } from "@/components/transport-details";
+import { TransportEditor } from "@/components/transport-form";
+import { transportName } from "@/lib/transport";
 import {
   PlanDetails,
   PlanIconTile,
@@ -33,6 +36,7 @@ import {
   deleteFlight,
   deleteScheduleItem,
   deleteStay,
+  deleteTransport,
 } from "@/lib/actions/schedule";
 import { dateKey, eachDate, formatDateLong, formatTime } from "@/lib/dates";
 import {
@@ -60,8 +64,9 @@ export default async function SchedulePage({
   const t = await getT("schedule");
   const tCommon = await getT("common");
   const tLabels = await getT("labels");
+  const tTransport = await getT("transport");
   const locale = t.locale;
-  const [members, destinations, flights, stays, items, weatherDays] =
+  const [members, destinations, flights, transports, stays, items, weatherDays] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.destination.findMany({
@@ -78,6 +83,14 @@ export default async function SchedulePage({
         ],
       }),
       prisma.flight.findMany({
+        where: { tripId },
+        include: {
+          travelers: { include: { user: true } },
+          expense: { select: { amount: true, currency: true } },
+        },
+        orderBy: { departAt: "asc" },
+      }),
+      prisma.transport.findMany({
         where: { tripId },
         include: {
           travelers: { include: { user: true } },
@@ -192,6 +205,12 @@ export default async function SchedulePage({
       ),
       allDay: false,
     })),
+    ...transports.map((transport) => ({
+      id: `transport-${transport.id}`,
+      start: localTime(transport.departAt),
+      end: localTime(transport.arriveAt),
+      allDay: false,
+    })),
     ...stays.flatMap((stay) => [
       {
         id: `stay-${stay.id}-in`,
@@ -261,6 +280,7 @@ export default async function SchedulePage({
       />
 
       {flights.length +
+        transports.length +
         stays.length +
         items.length +
         destinations.reduce(
@@ -295,6 +315,9 @@ export default async function SchedulePage({
             );
             const dayFlights = flights.filter(
               (flight) => dateKey(flight.departAt) === key,
+            );
+            const dayTransports = transports.filter(
+              (transport) => dateKey(transport.departAt) === key,
             );
             const dayStays = stays.filter(
               (stay) =>
@@ -331,13 +354,14 @@ export default async function SchedulePage({
             );
             const empty =
               dayFlights.length +
+                dayTransports.length +
                 dayStays.length +
                 dayItems.length +
                 dayActivities.length ===
               0;
 
             const count =
-              dayFlights.length + dayStays.length + dayItems.length + dayActivities.length;
+              dayFlights.length + dayTransports.length + dayStays.length + dayItems.length + dayActivities.length;
             const content = (
               <>
                 {empty ? (
@@ -547,6 +571,136 @@ export default async function SchedulePage({
                                         flight.flightNumber,
                                     }
                                   : null,
+                              }}
+                            />
+                          }
+                        >
+                          {card}
+                        </ScheduleItem>
+                      ),
+                    };
+                  }),
+                  ...dayTransports.map((transport) => {
+                    const label = transportName(transport, tTransport);
+                    const from = {
+                      name: transport.fromName,
+                      placeId: transport.fromPlaceId,
+                      lat: transport.fromLat,
+                      lng: transport.fromLng,
+                    };
+                    const to = transport.toName
+                      ? {
+                          name: transport.toName,
+                          placeId: transport.toPlaceId,
+                          lat: transport.toLat,
+                          lng: transport.toLng,
+                        }
+                      : null;
+                    const menu = (
+                      <ScheduleItemMenu
+                        label={label}
+                        confirmMessage={tCommon("confirmRemove", { name: label })}
+                        remove={deleteTransport.bind(null, tripId, transport.id)}
+                      >
+                        <TransportEditor
+                          tripId={tripId}
+                          people={people}
+                          transport={{
+                            id: transport.id,
+                            mode: transport.mode as "TRAIN",
+                            operator: transport.operator ?? "",
+                            number: transport.number ?? "",
+                            from: { name: from.name, placeId: from.placeId ?? "", lat: from.lat, lng: from.lng },
+                            to: to
+                              ? { name: to.name, placeId: to.placeId ?? "", lat: to.lat, lng: to.lng }
+                              : { name: "", placeId: "", lat: null, lng: null },
+                            departAt: localTime(transport.departAt),
+                            arriveAt: localTime(transport.arriveAt),
+                            confirmation: transport.confirmation ?? "",
+                            seats: transport.seats ?? "",
+                            notes: transport.notes ?? "",
+                            travelerIds: transport.travelers.map((traveler) => traveler.userId),
+                          }}
+                        />
+                      </ScheduleItemMenu>
+                    );
+                    const card = (
+                      <div className={cardClass}>
+                        <div className="min-w-0 flex-1">
+                          <p className={titleClass}>
+                            <PlanTag kind={`TRANSPORT_${transport.mode}`} />
+                            <span className="min-w-0 flex-1 truncate">
+                              {formatTime(transport.departAt)} <bdi>{label}</bdi>
+                            </span>
+                          </p>
+                          <p className={`text-muted-foreground ${detailClass}`}>
+                            <bdi>{transport.fromName}</bdi>
+                            {transport.toName ? (
+                              <>
+                                {" → "}
+                                <bdi>{transport.toName}</bdi>
+                              </>
+                            ) : null}
+                            {t("page.arrives", { time: formatTime(transport.arriveAt) })}
+                            {transport.confirmation ? ` · ${transport.confirmation}` : ""}
+                            {transport.seats ? ` · ${t("page.seats", { seats: transport.seats })}` : ""}
+                          </p>
+                          {transport.travelers.length > 0 ? (
+                            <p className={`mt-1 flex flex-wrap gap-2 ${detailClass}`}>
+                              {transport.travelers.map((traveler) => (
+                                <MemberTag
+                                  key={traveler.userId}
+                                  userId={traveler.userId}
+                                  name={traveler.user.name}
+                                  imageKey={traveler.user.imageKey}
+                                />
+                              ))}
+                            </p>
+                          ) : null}
+                        </div>
+                        {cardActions(
+                          to
+                            ? [
+                                { label: t("details.from"), place: from },
+                                { label: t("details.to"), place: to },
+                              ]
+                            : [{ place: from }],
+                          menu,
+                          to ? { from, to } : null,
+                        )}
+                      </div>
+                    );
+                    return {
+                      at: transport.departAt.getTime(),
+                      node: (
+                        <ScheduleItem
+                          key={transport.id}
+                          timeId={`transport-${transport.id}`}
+                          label={label}
+                          opensInList
+                          wide
+                          icon={<PlanIconTile kind={`TRANSPORT_${transport.mode}`} />}
+                          description={`${tTransport.dynamic(`modes.${transport.mode}`, undefined, transport.mode)} · ${formatDateLong(transport.departAt, locale)}`}
+                          actions={menu}
+                          details={
+                            <TransportDetails
+                              transport={{
+                                mode: transport.mode as "TRAIN",
+                                operator: transport.operator,
+                                number: transport.number,
+                                from,
+                                to,
+                                departAt: transport.departAt,
+                                arriveAt: transport.arriveAt,
+                                confirmation: transport.confirmation,
+                                seats: transport.seats,
+                                notes: transport.notes,
+                                travelers: transport.travelers.map((traveler) => ({
+                                  userId: traveler.userId,
+                                  name: traveler.user.name,
+                                  imageKey: traveler.user.imageKey,
+                                })),
+                                cost: costOf(transport.expense),
                               }}
                             />
                           }
