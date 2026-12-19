@@ -13,6 +13,7 @@ const payments = {
     paybox: "PayBox",
     payboxHint: "Your mobile number or a PayBox payment link.",
     show: "Show on Settle up",
+    usePhone: "Use my number {phone}",
   },
   pay: {
     copied: "Number copied. In {service}, paste it and send {amount}.",

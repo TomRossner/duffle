@@ -18,6 +18,7 @@ const profile: Translation<Messages["profile"]> = {
   address: "Адрес",
   city: "Город",
   postalCode: "Индекс",
+  postalCodeOptional: "Индекс (необязательно)",
   choose: "Выбрать",
   searchCountries: "Поиск страны",
   noMatches: "Ничего не найдено.",

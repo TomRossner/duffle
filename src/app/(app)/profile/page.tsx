@@ -22,6 +22,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getT } from "@/i18n/server";
 import { countryList, countryName, formatPhone } from "@/lib/account-details";
 import { formatDate, formatDateRange, formatDateText, formatMonthYear } from "@/lib/dates";
+import { readBit } from "@/lib/payment-links";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { requireUser } from "@/lib/trip-access";
@@ -103,6 +104,9 @@ export default async function ProfilePage() {
     },
   });
   if (!user) notFound();
+  // Bit and PayBox take an Israeli mobile number: offer the profile's when it is one.
+  const asMobile = user.phone ? readBit(user.phone) : null;
+  const profileMobile = asMobile && asMobile !== "invalid" && !asMobile.startsWith("https://") ? asMobile : null;
 
   const joined = formatMonthYear(user.createdAt, locale);
   const notSet = t("notSet");
@@ -238,6 +242,7 @@ export default async function ProfilePage() {
           <PaymentLinksForm
             defaults={{ paypalMe: user.paypalMe, bit: user.bit, paybox: user.paybox }}
             hidden={user.hiddenPaymentOptions}
+            profilePhone={profileMobile}
           />
         </CardContent>
       </Card>
