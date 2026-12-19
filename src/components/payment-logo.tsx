@@ -81,11 +81,12 @@ const mask = (url: string) =>
  * Bit's (bitpay.co.il) in its cyan, and PayBox's white one is their own header logo (payboxapp.com).
  * Decorative: the button carries the name.
  */
+// PayPal's artwork leaves room below for the "y" tail, so it's nudged down to centre the letters themselves.
 export function PaymentMark({ service }: { service: PaymentService }) {
   if (service === "paypal") {
     return (
       <span
-        className="aspect-[167/56] h-[44%] bg-white"
+        className="aspect-[167/56] h-[44%] translate-y-[12%] bg-white"
         style={mask("/payments/paypal.svg")}
         aria-hidden
       />
