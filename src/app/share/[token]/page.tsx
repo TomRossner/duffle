@@ -104,6 +104,12 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
       add(activity.startAt, { key: `a-${activity.id}`, at: activity.allDay ? null : activity.startAt, icon: "ACTIVITY", title: activity.title });
     }
   }
+  // Flights and stays in the order they happen. On the same day a flight comes first: you land, then check in.
+  const bookings = [
+    ...trip.flights.map((flight) => ({ kind: "flight" as const, day: dateKey(flight.departAt), at: flight.departAt.getTime(), flight })),
+    ...trip.stays.map((stay) => ({ kind: "stay" as const, day: dateKey(stay.checkIn), at: stay.checkIn.getTime(), stay })),
+  ].sort((a, b) => a.day.localeCompare(b.day) || (a.kind === b.kind ? 0 : a.kind === "flight" ? -1 : 1) || a.at - b.at);
+
   const days = eachDate(trip.startDate, trip.endDate).map((day) => {
     const key = dateKey(day);
     const entries = (byDay.get(key) ?? []).sort((a, b) => (a.at?.getTime() ?? -1) - (b.at?.getTime() ?? -1));
@@ -121,7 +127,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
           <div className="atmo-hero relative isolate h-28 overflow-hidden">
             <SeasonArt season={season} className="absolute inset-0 -z-10 h-full w-full" />
           </div>
-          <div className="-mt-6 grid gap-3 p-6 pt-0 text-center">
+          <div className="relative -mt-6 grid gap-3 p-6 pt-0 text-center">
             {trip.countries.length > 0 ? (
               <div className="flex flex-wrap justify-center gap-1.5" aria-hidden>
                 {trip.countries.map((code) => (
@@ -172,30 +178,36 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
               {t("bookings")}
             </h2>
             <ul className="grid gap-2 text-sm">
-              {trip.flights.map((flight) => (
-                <li key={flight.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-                  <KindIcon kind="FLIGHT" className="mt-0.5 size-4 shrink-0 text-sky-600" />
-                  <span className="grid gap-0.5">
-                    <span className="font-medium">{t("day.flight", { from: place(flight.fromAirport), to: place(flight.toAirport) })}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatDateLong(flight.departAt, t.locale)} · {formatTime(flight.departAt)} → {formatTime(flight.arriveAt)} ·{" "}
-                      <span dir="ltr">{`${flight.airline} ${flight.flightNumber}`.trim()}</span>
+              {bookings.map((booking) => {
+                if (booking.kind === "flight") {
+                  const flight = booking.flight;
+                  return (
+                    <li key={flight.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
+                      <KindIcon kind="FLIGHT" className="mt-0.5 size-4 shrink-0 text-sky-600" />
+                      <span className="grid gap-0.5">
+                        <span className="font-medium">{t("day.flight", { from: place(flight.fromAirport), to: place(flight.toAirport) })}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatDateLong(flight.departAt, t.locale)} · {formatTime(flight.departAt)} → {formatTime(flight.arriveAt)} ·{" "}
+                          <span dir="ltr">{`${flight.airline} ${flight.flightNumber}`.trim()}</span>
+                        </span>
+                      </span>
+                    </li>
+                  );
+                }
+                const stay = booking.stay;
+                return (
+                  <li key={stay.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
+                    <BedDouble className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+                    <span className="grid gap-0.5">
+                      <span className="font-medium">
+                        <bdi>{stay.name}</bdi>
+                        {stay.destination ? <span className="text-muted-foreground"> · <bdi>{stay.destination.name}</bdi></span> : null}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{formatDateRange(stay.checkIn, stay.checkOut, t.locale)}</span>
                     </span>
-                  </span>
-                </li>
-              ))}
-              {trip.stays.map((stay) => (
-                <li key={stay.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-                  <BedDouble className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-                  <span className="grid gap-0.5">
-                    <span className="font-medium">
-                      <bdi>{stay.name}</bdi>
-                      {stay.destination ? <span className="text-muted-foreground"> · <bdi>{stay.destination.name}</bdi></span> : null}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{formatDateRange(stay.checkIn, stay.checkOut, t.locale)}</span>
-                  </span>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ) : null}
