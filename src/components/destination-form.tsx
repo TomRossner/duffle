@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createDestination } from "@/lib/actions/destinations";
 import { useT } from "@/i18n/client";
 import type { PlaceResult } from "@/lib/places";
+import { useKeptForm } from "@/lib/use-kept-form";
 
 export function DestinationForm({
   tripId,
@@ -39,6 +40,7 @@ export function DestinationForm({
     }
     return result;
   }, null);
+  const [keptRef, keptSubmit] = useKeptForm(formAction, state);
   const usingPlace = place !== null && !manual;
   const closeDialog = useCloseFormDialog();
   useEffect(() => {
@@ -46,7 +48,7 @@ export function DestinationForm({
   }, [state, closeDialog]);
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className="grid gap-3">
       <div key={formKey} className="grid gap-3">
       <div className="grid gap-1.5">
         <span className="text-sm leading-none font-medium">{t("form.place")}</span>

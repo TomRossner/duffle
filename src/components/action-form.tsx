@@ -6,6 +6,7 @@ import { DeleteDialog } from "@/components/delete-dialog";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
+import { useKeptForm } from "@/lib/use-kept-form";
 
 type ActionState = { error?: string; ok?: boolean; token?: string; message?: string; devLink?: string } | null | undefined;
 
@@ -39,6 +40,7 @@ export function ActionForm({
   const t = useT("ui");
   const tCommon = useT("common");
   const closeDialog = useCloseFormDialog();
+  const [keptRef, keptSubmit] = useKeptForm(formAction, state, onSubmit);
   useEffect(() => {
     if (!state?.ok) return;
     onSaved?.();
@@ -47,7 +49,7 @@ export function ActionForm({
   }, [state, onSaved, closeDialog]);
 
   return (
-    <form action={formAction} onSubmit={onSubmit} className={className ?? "grid gap-3"}>
+    <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className={className ?? "grid gap-3"}>
       {children}
       {state?.error ? (
         <p role="alert" className="animate-fade-in rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">

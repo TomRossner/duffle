@@ -17,6 +17,7 @@ import { DirectionsButton } from "@/components/place-links";
 import { updateDestination } from "@/lib/actions/destinations";
 import { useT } from "@/i18n/client";
 import type { PlaceResult } from "@/lib/places";
+import { useKeptForm } from "@/lib/use-kept-form";
 
 const menuItemClass =
   "menu-item";
@@ -288,6 +289,7 @@ function EditDestinationForm({
   const closeDialog = useCloseFormDialog();
   const [place, setPlace] = useState<PlaceResult | null>(null);
   const [state, formAction, pending] = useActionState(updateDestination.bind(null, tripId, destination.id), null);
+  const [keptRef, keptSubmit] = useKeptForm(formAction, state);
   const address = place ? place.address : (destination.address ?? "");
   const placeLabel = place?.name ?? destination.name;
   const placeDetail = place?.address || destination.address;
@@ -297,7 +299,7 @@ function EditDestinationForm({
   }, [state, closeDialog]);
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className="grid gap-3">
       <div className="grid gap-1.5">
         <span className="text-sm leading-none font-medium">{t("form.place")}</span>
         <PlaceSearch onPick={setPlace} />

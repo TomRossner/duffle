@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
 import { createSettlement } from "@/lib/actions/expenses";
+import { useKeptForm } from "@/lib/use-kept-form";
 
 export function SettlementForm({
   tripId,
@@ -27,6 +28,7 @@ export function SettlementForm({
   const t = useT("money");
   const tCommon = useT("common");
   const [state, formAction, pending] = useActionState(createSettlement.bind(null, tripId), null);
+  const [keptRef, keptSubmit] = useKeptForm(formAction, state);
 
   const closeDialog = useCloseFormDialog();
   useEffect(() => {
@@ -36,7 +38,7 @@ export function SettlementForm({
   }, [state, onSaved, closeDialog]);
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("form.from")}>
           <Select name="fromUserId" defaultValue={defaults?.fromUserId ?? members[0]?.id}>

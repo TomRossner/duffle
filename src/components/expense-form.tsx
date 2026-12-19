@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
+import { useKeptForm } from "@/lib/use-kept-form";
 
 type Member = { id: string; name: string; imageKey?: string | null };
 
@@ -75,6 +76,7 @@ export function ExpenseForm({
   const [splitType, setSplitType] = useState(defaults?.splitType ?? "EQUAL");
   const [selected, setSelected] = useState<string[]>(defaults?.participantIds ?? members.map((member) => member.id));
   const [state, formAction, pending] = useActionState(action, null);
+  const [keptRef, keptSubmit] = useKeptForm(formAction, state);
 
   const closeDialog = useCloseFormDialog();
   useEffect(() => {
@@ -90,7 +92,7 @@ export function ExpenseForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className="grid gap-3">
       {scanReceipt ? (
         <div className="grid gap-2">
           {defaults?.receipt && !removeReceipt ? (
