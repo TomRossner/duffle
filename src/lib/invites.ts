@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
-import { translatorFor } from "@/i18n/server";
+import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
+import { renderAll } from "@/lib/notice-texts";
 import { prisma } from "@/lib/prisma";
 
 export async function claimPendingInvites(userId: string) {
@@ -38,14 +39,15 @@ export async function claimPendingInvites(userId: string) {
     });
     if (existing) continue;
 
+    const texts = renderAll("invited", { trip: invite.trip.name });
     try {
       await prisma.notification.create({
         data: {
           userId,
           tripId: invite.tripId,
           kind: "INVITE",
-          title: translatorFor(user?.locale, "notifications")("invited.title"),
-          body: translatorFor(user?.locale, "notifications")("invited.body", { trip: invite.trip.name }),
+          ...texts[isLocale(user?.locale) ? user.locale : DEFAULT_LOCALE],
+          texts,
           href,
         },
       });

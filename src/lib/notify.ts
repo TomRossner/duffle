@@ -1,8 +1,8 @@
 import webpush from "web-push";
-import type { Locale } from "@/i18n/config";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
-import { translatorFor } from "@/i18n/server";
 import type { Values } from "@/i18n/translate";
+import { renderAll } from "@/lib/notice-texts";
 import { prisma } from "@/lib/prisma";
 
 type Notices = Messages["notifications"];
@@ -23,21 +23,7 @@ export type TripNotice = {
   values?: Values | ((locale: Locale) => Values);
 };
 
-/** The title and body in one recipient's language. Stored as text, so each person gets their own. */
-function render(notice: TripNotice, locale: string | null | undefined) {
-  const t = translatorFor(locale, "notifications");
-  const values = { ...(typeof notice.values === "function" ? notice.values(t.locale) : notice.values) };
-  if ("name" in values && !values.name) values.name = t("someone");
-  // Isolate each filled-in text, so a Hebrew name or title keeps its own direction without turning the
-  // whole sentence right to left (or an English one inside a Hebrew sentence left to right).
-  for (const [key, value] of Object.entries(values)) {
-    if (typeof value === "string" && value) values[key] = `\u2068${value}\u2069`;
-  }
-  return {
-    title: t.dynamic(`${notice.message}.title`, values),
-    body: t.dynamic(`${notice.message}.body`, values),
-  };
-}
+const localeOf = (locale: string | null | undefined): Locale => (isLocale(locale) ? locale : DEFAULT_LOCALE);
 
 async function recipients(userIds: string[]) {
   return prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, locale: true } });
@@ -69,7 +55,10 @@ async function deliver(
   notice: TripNotice,
   actorId?: string,
 ) {
-  const messages = new Map(users.map((user) => [user.id, render(notice, user.locale)]));
+  // Every language is stored, so the bell shows the notice in whatever language the app is in when it is
+  // read. The push alert goes out in the language the person has now.
+  const texts = renderAll(notice.message, notice.values);
+  const messages = new Map(users.map((user) => [user.id, texts[localeOf(user.locale)]]));
   await prisma.notification.createMany({
     data: users.map((user) => ({
       userId: user.id,
@@ -77,6 +66,7 @@ async function deliver(
       ...(actorId ? { actorId } : {}),
       kind: notice.kind,
       ...messages.get(user.id)!,
+      texts,
       href: notice.href,
     })),
   });

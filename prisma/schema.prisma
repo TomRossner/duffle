@@ -234,6 +234,8 @@ model Notification {
   kind      String
   title     String
   body      String
+  /// The title and body in every language, so the bell follows the app language. Null on older notices until read.
+  texts     Json?
   href      String
   readAt    DateTime?
   createdAt DateTime  @default(now())
