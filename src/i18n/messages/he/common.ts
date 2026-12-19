@@ -4,6 +4,7 @@ import type { Translation } from "@/i18n/translate";
 const common: Translation<Messages["common"]> = {
   save: "שמירה",
   saving: "שומר...",
+  saved: "נשמר",
   cancel: "ביטול",
   close: "סגירה",
   remove: "הסרה",

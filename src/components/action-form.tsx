@@ -19,7 +19,7 @@ export function ActionForm({
   className,
   onSaved,
   onSubmit,
-  savedInButton = false,
+  messageAsText = false,
 }: {
   // Actions declare their own state type and ignore the previous state, so accept any of them.
   action: (state: never, formData: FormData) => Promise<ActionState>;
@@ -32,8 +32,8 @@ export function ActionForm({
   onSaved?: () => void;
   /** Runs before the action; calling preventDefault() on the event keeps it from being sent. */
   onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
-  /** Show a successful save's message inside the submit button for a moment, instead of above it. */
-  savedInButton?: boolean;
+  /** Show a successful result's message as text above the button (e.g. "check your email"), not inside it. */
+  messageAsText?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     action as (state: ActionState, formData: FormData) => Promise<ActionState>,
@@ -50,14 +50,8 @@ export function ActionForm({
     // Keep the dialog open when the result has something to show (a message or a link).
     if (!state.message && !state.devLink && !state.token) closeDialog?.();
   }, [state, onSaved, closeDialog]);
-  // The result whose "saved" moment in the button has run out; a new result shows again.
-  const [savedShown, setSavedShown] = useState<ActionState>(null);
-  useEffect(() => {
-    if (!savedInButton || !state?.ok) return;
-    const timer = window.setTimeout(() => setSavedShown(state), 2500);
-    return () => window.clearTimeout(timer);
-  }, [savedInButton, state]);
-  const savedText = savedInButton && state?.ok && state.message && state !== savedShown ? state.message.replace(/\.$/, "") : null;
+  const flashed = useSavedFlash(state, tCommon("saved"));
+  const savedText = messageAsText || state?.devLink || state?.token ? null : flashed;
 
   return (
     <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className={className ?? "grid gap-3"}>
@@ -67,7 +61,9 @@ export function ActionForm({
           {state.error}
         </p>
       ) : null}
-      {state?.message && !savedInButton ? <p className="text-sm">{state.message}</p> : null}
+      {state?.message && !savedText && (messageAsText || state.devLink || state.token) ? (
+        <p className="text-sm">{state.message}</p>
+      ) : null}
       {state?.devLink ? (
         <p className="text-sm">
           <a href={state.devLink} className="underline">
@@ -81,10 +77,7 @@ export function ActionForm({
         {pending ? (
           tCommon("saving")
         ) : savedText ? (
-          <span role="status" className="inline-flex items-center gap-1.5 animate-fade-in">
-            <Check />
-            {savedText}
-          </span>
+          <SavedLabel text={savedText} />
         ) : (
           <>
             {submitIcon}
@@ -93,6 +86,32 @@ export function ActionForm({
         )}
       </Button>
     </form>
+  );
+}
+
+/**
+ * After a successful save, the text a submit button shows for a moment: the result's own message, or "Saved".
+ * Returns null otherwise, and again 2.5 s later. Every form's save button uses it.
+ */
+export function useSavedFlash(state: { ok?: boolean; message?: string } | null | undefined, fallback: string) {
+  // The result whose moment has run out; a new result shows again.
+  const [expired, setExpired] = useState<typeof state>(null);
+  useEffect(() => {
+    if (!state?.ok) return;
+    const timer = window.setTimeout(() => setExpired(state), 2500);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  if (!state?.ok || state === expired) return null;
+  return (state.message ?? fallback).replace(/\.$/, "");
+}
+
+/** "Saved" with a tick, inside a submit button. */
+export function SavedLabel({ text }: { text: string }) {
+  return (
+    <span role="status" className="inline-flex animate-fade-in items-center gap-1.5">
+      <Check />
+      {text}
+    </span>
   );
 }
 

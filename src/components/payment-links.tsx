@@ -74,7 +74,7 @@ export function PaymentLinksForm({
     </Field>
   );
   return (
-    <ActionForm action={updatePaymentLinks} submitLabel={t("form.save")} savedInButton>
+    <ActionForm action={updatePaymentLinks} submitLabel={t("form.save")}>
       <div className="grid divide-y divide-border sm:grid-cols-3 sm:gap-4 sm:divide-y-0 [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 sm:[&>*]:py-0">
         {field("paypalMe", "paypal", "paypal.me/name")}
         {field("bit", "bit", "05X-XXXXXXX")}

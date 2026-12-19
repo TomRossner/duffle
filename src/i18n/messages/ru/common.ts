@@ -4,6 +4,7 @@ import type { Translation } from "@/i18n/translate";
 const common: Translation<Messages["common"]> = {
   save: "Сохранить",
   saving: "Сохранение...",
+  saved: "Сохранено",
   cancel: "Отмена",
   close: "Закрыть",
   remove: "Удалить",

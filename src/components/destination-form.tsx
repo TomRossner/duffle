@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedLabel, useSavedFlash } from "@/components/action-form";
 import { useActionState, useEffect, useState } from "react";
 import { PlaceSearch } from "@/components/place-search";
 import { Field } from "@/components/fields";
@@ -41,6 +42,7 @@ export function DestinationForm({
     return result;
   }, null);
   const [keptRef, keptSubmit] = useKeptForm(formAction, state);
+  const savedText = useSavedFlash(state, tCommon("saved"));
   const usingPlace = place !== null && !manual;
   const closeDialog = useCloseFormDialog();
   useEffect(() => {
@@ -138,7 +140,7 @@ export function DestinationForm({
       </div>
       {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
-        {pending ? tCommon("saving") : t("form.addDestination")}
+        {pending ? tCommon("saving") : savedText ? <SavedLabel text={savedText} /> : t("form.addDestination")}
       </Button>
     </form>
   );

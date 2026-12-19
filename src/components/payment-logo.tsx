@@ -55,8 +55,8 @@ export function PaymentLogo({
     );
   }
   // PayBox's own app icon, from payboxapp.com.
-  // eslint-disable-next-line @next/next/no-img-element
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/payments/paybox.png"
       alt=""
@@ -101,8 +101,8 @@ export function PaymentMark({ service }: { service: PaymentService }) {
       />
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/payments/paybox-logo.png"
       alt=""

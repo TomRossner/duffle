@@ -17,7 +17,7 @@ export default async function RegisterPage() {
         <>{t.rich("register.haveAccount", { link: (chunks) => <AuthLink href="/login">{chunks}</AuthLink> })}</>
       }
     >
-      <ActionForm action={register} submitLabel={t("register.submit")} className="grid gap-6">
+      <ActionForm action={register} messageAsText submitLabel={t("register.submit")} className="grid gap-6">
         <AuthSection title={t("register.account")}>
           <Field label={t("name")}>
             <Input name="name" autoComplete="name" required />

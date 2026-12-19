@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedLabel, useSavedFlash } from "@/components/action-form";
 import { useActionState, useEffect } from "react";
 import { CurrencyRateFields } from "@/components/currency-rate-fields";
 import { DateRangePicker } from "@/components/date-range-picker";
@@ -29,6 +30,7 @@ export function SettlementForm({
   const tCommon = useT("common");
   const [state, formAction, pending] = useActionState(createSettlement.bind(null, tripId), null);
   const [keptRef, keptSubmit] = useKeptForm(formAction, state);
+  const savedText = useSavedFlash(state, tCommon("saved"));
 
   const closeDialog = useCloseFormDialog();
   useEffect(() => {
@@ -66,7 +68,7 @@ export function SettlementForm({
       </div>
       {state && "error" in state ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
-        {pending ? tCommon("saving") : t("form.recordPayment")}
+        {pending ? tCommon("saving") : savedText ? <SavedLabel text={savedText} /> : t("form.recordPayment")}
       </Button>
     </form>
   );

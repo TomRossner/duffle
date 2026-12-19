@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedLabel, useSavedFlash } from "@/components/action-form";
 import { Menu } from "@base-ui/react/menu";
 import { CalendarDays, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -290,6 +291,7 @@ function EditDestinationForm({
   const [place, setPlace] = useState<PlaceResult | null>(null);
   const [state, formAction, pending] = useActionState(updateDestination.bind(null, tripId, destination.id), null);
   const [keptRef, keptSubmit] = useKeptForm(formAction, state);
+  const savedText = useSavedFlash(state, tCommon("saved"));
   const address = place ? place.address : (destination.address ?? "");
   const placeLabel = place?.name ?? destination.name;
   const placeDetail = place?.address || destination.address;
@@ -322,7 +324,7 @@ function EditDestinationForm({
       </Field>
       {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
-        {pending ? tCommon("saving") : tCommon("save")}
+        {pending ? tCommon("saving") : savedText ? <SavedLabel text={savedText} /> : tCommon("save")}
       </Button>
     </form>
   );

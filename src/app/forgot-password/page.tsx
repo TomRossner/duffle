@@ -14,7 +14,7 @@ export default async function ForgotPasswordPage() {
       google={false}
       footer={<AuthLink href="/login">{t("forgot.backToSignIn")}</AuthLink>}
     >
-      <ActionForm action={requestPasswordReset} submitLabel={t("forgot.submit")}>
+      <ActionForm action={requestPasswordReset} messageAsText submitLabel={t("forgot.submit")}>
         <Field label={t("email")}>
           <Input name="email" type="email" autoComplete="email" required />
         </Field>

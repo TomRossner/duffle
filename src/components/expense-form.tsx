@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedLabel, useSavedFlash } from "@/components/action-form";
 import { FileText, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { DocumentFileField, type ScanResult } from "@/components/document-file-field";
@@ -77,6 +78,7 @@ export function ExpenseForm({
   const [selected, setSelected] = useState<string[]>(defaults?.participantIds ?? members.map((member) => member.id));
   const [state, formAction, pending] = useActionState(action, null);
   const [keptRef, keptSubmit] = useKeptForm(formAction, state);
+  const savedText = useSavedFlash(state, tCommon("saved"));
 
   const closeDialog = useCloseFormDialog();
   useEffect(() => {
@@ -217,7 +219,7 @@ export function ExpenseForm({
       </Field>
       {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
-        {pending ? tCommon("saving") : submitLabel}
+        {pending ? tCommon("saving") : savedText ? <SavedLabel text={savedText} /> : submitLabel}
       </Button>
     </form>
   );

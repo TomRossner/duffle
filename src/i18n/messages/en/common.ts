@@ -1,6 +1,7 @@
 const common = {
   save: "Save",
   saving: "Saving...",
+  saved: "Saved",
   cancel: "Cancel",
   close: "Close",
   remove: "Remove",
