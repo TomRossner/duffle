@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { BedDouble, CalendarDays, Eye, MapPin, Plane } from "lucide-react";
 import { CountryFlag } from "@/components/country-flag";
 import { KindIcon } from "@/components/kind-icon";
+import { LanguagePicker } from "@/components/language-picker";
 import { SeasonArt } from "@/components/season-art";
 import { Wordmark } from "@/components/wordmark";
 import { getT } from "@/i18n/server";
@@ -120,9 +121,12 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
   return (
     <main data-season={season} className="atmo-wash min-h-dvh w-full px-4 py-8">
       <div className="mx-auto grid w-full max-w-2xl gap-5">
-        <Link href="/" aria-label="Duffle" className="justify-self-center">
-          <Wordmark />
-        </Link>
+        <header className="flex items-center justify-between gap-3">
+          <Link href="/" aria-label="Duffle">
+            <Wordmark />
+          </Link>
+          <LanguagePicker compact />
+        </header>
         <section className="overflow-hidden rounded-[1.75rem] bg-card shadow-lift ring-1 ring-foreground/[0.05]">
           <div className="atmo-hero relative isolate h-28 overflow-hidden">
             <SeasonArt season={season} className="absolute inset-0 -z-10 h-full w-full" />
