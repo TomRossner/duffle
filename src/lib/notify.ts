@@ -28,6 +28,11 @@ function render(notice: TripNotice, locale: string | null | undefined) {
   const t = translatorFor(locale, "notifications");
   const values = { ...(typeof notice.values === "function" ? notice.values(t.locale) : notice.values) };
   if ("name" in values && !values.name) values.name = t("someone");
+  // Isolate each filled-in text, so a Hebrew name or title keeps its own direction without turning the
+  // whole sentence right to left (or an English one inside a Hebrew sentence left to right).
+  for (const [key, value] of Object.entries(values)) {
+    if (typeof value === "string" && value) values[key] = `\u2068${value}\u2069`;
+  }
   return {
     title: t.dynamic(`${notice.message}.title`, values),
     body: t.dynamic(`${notice.message}.body`, values),
