@@ -277,26 +277,66 @@ async function bagForSharedCheck(tripId: string, userId: string, luggageId: stri
   });
 }
 
+/**
+ * Reads the optional "luggageId" field of a shared-item form: the bag this
+ * person wants their own copy in. "" means the list's default bag; undefined
+ * means the form had no bag field, so nothing changes.
+ */
+async function readSharedBag(tripId: string, userId: string, formData: FormData) {
+  if (!formData.has("luggageId")) return { luggageId: undefined };
+  const luggageId = String(formData.get("luggageId") ?? "");
+  if (!luggageId) return { luggageId: null };
+  const luggage = await ownedLuggage(tripId, userId, luggageId);
+  if (!luggage) return { error: true as const };
+  return { luggageId: luggage.id };
+}
+
+/** Saves one person's bag for a shared item, moving their copy if it is already in a bag. */
+async function setSharedBag(sharedItemId: string, userId: string, luggageId: string | null) {
+  const existing = await prisma.sharedPackingCheck.findUnique({
+    where: { sharedItemId_userId: { sharedItemId, userId } },
+    include: { packingItem: { select: { id: true, luggageId: true } } },
+  });
+  if (existing?.packingItem) {
+    if (luggageId && existing.packingItem.luggageId !== luggageId) {
+      const count = await prisma.packingItem.count({ where: { luggageId } });
+      await prisma.packingItem.update({
+        where: { id: existing.packingItem.id },
+        data: { luggageId, sortOrder: count },
+      });
+    }
+    return;
+  }
+  if (existing) {
+    await prisma.sharedPackingCheck.update({ where: { id: existing.id }, data: { luggageId } });
+  } else if (luggageId) {
+    await prisma.sharedPackingCheck.create({ data: { sharedItemId, userId, luggageId } });
+  }
+}
+
 export async function createSharedPackingItem(tripId: string, _state: ActionState, formData: FormData) {
   const t = await getT("packing");
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const name = cleanName(formData.get("name"));
   const category = String(formData.get("category") ?? "");
   const quantity = readQuantity(formData.get("quantity"));
   if (!name) return { error: t("errors.nameItem") };
   if (!isPackingCategory(category)) return { error: t("errors.chooseCategory") };
   if (quantity == null) return { error: t("errors.quantity") };
+  const bag = await readSharedBag(tripId, user.id, formData);
+  if ("error" in bag) return { error: t("errors.chooseBag") };
   const count = await prisma.sharedPackingItem.count({ where: { tripId } });
-  await prisma.sharedPackingItem.create({
+  const created = await prisma.sharedPackingItem.create({
     data: { tripId, name, category: category as PrismaCategory, quantity, sortOrder: count },
   });
+  if (bag.luggageId) await setSharedBag(created.id, user.id, bag.luggageId);
   revalidatePath(`/trips/${tripId}/packing`);
   return { ok: true };
 }
 
 export async function updateSharedPackingItem(tripId: string, itemId: string, _state: ActionState, formData: FormData) {
   const t = await getT("packing");
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const item = await prisma.sharedPackingItem.findFirst({ where: { id: itemId, tripId } });
   if (!item) return { error: t("errors.notShared") };
   const name = cleanName(formData.get("name"));
@@ -305,6 +345,9 @@ export async function updateSharedPackingItem(tripId: string, itemId: string, _s
   if (!name) return { error: t("errors.nameItem") };
   if (!isPackingCategory(category)) return { error: t("errors.chooseCategory") };
   if (quantity == null) return { error: t("errors.quantity") };
+  const bag = await readSharedBag(tripId, user.id, formData);
+  if ("error" in bag) return { error: t("errors.chooseBag") };
+  if (bag.luggageId !== undefined) await setSharedBag(item.id, user.id, bag.luggageId);
   const checks = await prisma.sharedPackingCheck.findMany({
     where: { sharedItemId: item.id, packingItemId: { not: null } },
     select: { packingItemId: true },
@@ -363,7 +406,7 @@ export async function setSharedPackingChecked(tripId: string, itemId: string, ch
     return { ok: true };
   }
 
-  const luggage = await bagForSharedCheck(tripId, user.id, luggageId);
+  const luggage = await bagForSharedCheck(tripId, user.id, existing?.luggageId || luggageId);
   const count = await prisma.packingItem.count({ where: { luggageId: luggage.id } });
   const packingItem = await prisma.packingItem.create({
     data: {

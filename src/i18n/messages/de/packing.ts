@@ -15,7 +15,7 @@ const packing: Translation<Messages["packing"]> = {
     descNew: "Eine Erinnerung für die ganze Reise. Alle können etwas hinzufügen. Abhaken packt deine eigene Kopie in einen neuen Tagesrucksack, bei den anderen bleibt es offen.",
     addItem: "Gegenstand hinzufügen",
     progress: "Packfortschritt",
-    addCheckedTo: "Abgehakte Gegenstände in",
+    addCheckedTo: "Standardtasche",
     empty: "Noch nichts. Füge Reisepass, Regenjacke, Ladegerät oder alles andere hinzu, das jede Person einpacken sollte.",
     addTitle: "Zur gemeinsamen Liste hinzufügen",
     addDescription: "Alle auf der Reise sehen das, und jede Person hakt ihre eigene Kopie ab.",
@@ -23,6 +23,8 @@ const packing: Translation<Messages["packing"]> = {
     travelersPacked: "{count} von {total} Reisenden haben es eingepackt",
     editDescription: "Das aktualisiert die Erinnerung und alle Kopien, die schon in Taschen sind.",
     confirmDelete: "Möchtest du „{name}“ wirklich von der gemeinsamen Liste löschen? Kopien in Taschen bleiben dort.",
+    defaultBag: "Standardtasche",
+    bagHint: "Nur für dich. Alle wählen ihre eigene Tasche für diesen Gegenstand.",
   },
   suggest: {
     failed: "Es konnte keine Kleidung vorgeschlagen werden.",
@@ -103,7 +105,7 @@ const packing: Translation<Messages["packing"]> = {
     overall: "{packed} von {total} Sachen gepackt",
     suggestTitle: "Unsicher, was du anziehen sollst?",
     suggestBody: "Duffle wählt Kleidung aus deinem Schrank passend zur Vorhersage und deinen Plänen.",
-    sharedHint: "Alle können etwas hinzufügen. Ein Häkchen legt deine eigene Kopie in eine Tasche; die anderen haken ihre selbst ab.",
+    sharedHint: "Alle können etwas auf diese Liste setzen. Wenn du etwas abhakst, kommt deine eigene Kopie in die Tasche, die du dafür gewählt hast, sonst in deine Standardtasche; alle anderen wählen und haken ihre eigene ab.",
   },
 };
 

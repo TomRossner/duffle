@@ -15,7 +15,7 @@ const packing: Translation<Messages["packing"]> = {
     descNew: "Un rappel pour tout le voyage. Chacun peut ajouter un objet. En cocher un range votre copie dans un nouveau sac de jour, sans cocher pour les autres.",
     addItem: "Ajouter un objet",
     progress: "Avancement des bagages",
-    addCheckedTo: "Ranger les objets cochés dans",
+    addCheckedTo: "Bagage par défaut",
     empty: "Rien pour l'instant. Ajoutez un passeport, un imperméable, un chargeur ou tout ce que chacun doit emporter.",
     addTitle: "Ajouter à la liste commune",
     addDescription: "Tous les participants le voient, et chacun coche sa propre copie.",
@@ -23,6 +23,8 @@ const packing: Translation<Messages["packing"]> = {
     travelersPacked: "{count} voyageurs sur {total} l'ont rangé",
     editDescription: "Cela met à jour le rappel et les copies déjà dans les bagages.",
     confirmDelete: "Voulez-vous vraiment supprimer « {name} » de la liste commune ? Les copies déjà dans les bagages y restent.",
+    defaultBag: "Bagage par défaut",
+    bagHint: "Rien que pour vous. Chacun choisit son propre bagage pour cet objet.",
   },
   suggest: {
     failed: "Impossible de suggérer des vêtements.",
@@ -103,7 +105,7 @@ const packing: Translation<Messages["packing"]> = {
     overall: "{packed} sur {total} objets rangés",
     suggestTitle: "Vous ne savez pas quoi porter ?",
     suggestBody: "Duffle choisit des vêtements de votre penderie selon la météo et vos projets.",
-    sharedHint: "Tout le monde peut ajouter à cette liste. Cocher un objet met votre propre exemplaire dans un sac ; chacun coche le sien.",
+    sharedHint: "Tout le monde peut ajouter à cette liste. Cocher un objet range votre copie dans le bagage choisi pour lui, sinon dans votre bagage par défaut ; chacun choisit et coche le sien.",
   },
 };
 

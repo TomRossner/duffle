@@ -146,7 +146,7 @@ const guide = {
         body: "Your bags and what goes in each one, plus a shared list for the group.",
         p1: "Suggest clothes picks items from your closet that fit the forecast and the plans for each day, and explains why.",
         p2: "Drag items between bags and tick them off as you pack.",
-        p3: "The shared list is for things the group brings together. Everyone ticks off their own copy.",
+        p3: "The shared list is for things everyone should bring. Each person picks which of their bags an item goes in and ticks off their own copy.",
       },
     },
     yourAccount: "On your account",

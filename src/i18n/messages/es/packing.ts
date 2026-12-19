@@ -15,7 +15,7 @@ const packing: Translation<Messages["packing"]> = {
     descNew: "Un recordatorio para todo el viaje. Cualquiera puede añadir algo. Al marcarlo, tu copia va a una mochila nueva y los demás siguen sin marcar.",
     addItem: "Añadir un artículo",
     progress: "Progreso del equipaje",
-    addCheckedTo: "Añadir lo marcado a",
+    addCheckedTo: "Bolsa predeterminada",
     empty: "Nada todavía. Añade un pasaporte, un chubasquero, un cargador o cualquier cosa que cada persona deba llevar.",
     addTitle: "Añadir a la lista compartida",
     addDescription: "Todo el grupo lo ve y cada persona marca su propia copia.",
@@ -23,6 +23,8 @@ const packing: Translation<Messages["packing"]> = {
     travelersPacked: "{count} de {total} viajeros lo llevan",
     editDescription: "Actualiza el recordatorio y las copias que ya están en las bolsas.",
     confirmDelete: "¿Seguro que quieres eliminar \"{name}\" de la lista compartida? Las copias que ya están en las bolsas se quedan.",
+    defaultBag: "Bolsa predeterminada",
+    bagHint: "Solo para ti. Cada persona elige su propia bolsa para este artículo.",
   },
   suggest: {
     failed: "No se pudo sugerir ropa.",
@@ -103,7 +105,7 @@ const packing: Translation<Messages["packing"]> = {
     overall: "{packed} de {total} cosas guardadas",
     suggestTitle: "¿No sabes qué ponerte?",
     suggestBody: "Duffle elige ropa de tu armario según el pronóstico y tus planes.",
-    sharedHint: "Cualquiera puede añadir a esta lista. Al marcar algo, tu copia va a una bolsa; cada uno marca la suya.",
+    sharedHint: "Cualquiera puede añadir a esta lista. Al marcar algo, tu copia va a la bolsa que elegiste para ello o a tu bolsa predeterminada; los demás eligen y marcan la suya.",
   },
 };
 

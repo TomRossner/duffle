@@ -149,7 +149,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Deine Taschen und was hineinkommt, dazu eine gemeinsame Liste für die Gruppe.",
         p1: "Kleidungsvorschläge wählen Teile aus deinem Schrank passend zu Vorhersage und Tagesplänen und erklären, warum.",
         p2: "Zieh Teile zwischen Taschen und hake sie beim Packen ab.",
-        p3: "Die gemeinsame Liste ist für Dinge, die die Gruppe zusammen mitbringt. Alle haken ihre eigene Kopie ab.",
+        p3: "Die gemeinsame Liste ist für Dinge, die alle mitbringen sollten. Alle wählen, in welche ihrer Taschen ein Gegenstand kommt, und haken ihre eigene Kopie ab.",
       },
     },
     yourAccount: "In deinem Konto",

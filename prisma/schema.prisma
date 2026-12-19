@@ -661,6 +661,7 @@ model Luggage {
   trip      Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   items     PackingItem[]
+  sharedPicks SharedPackingCheck[]
 
   @@index([tripId, userId])
 }
@@ -703,11 +704,15 @@ model SharedPackingCheck {
   sharedItemId  String
   userId        String
   packingItemId String?           @unique
+  /// The bag this person wants their copy in, used when they check the item. Null means the list's default bag.
+  luggageId     String?
   createdAt     DateTime          @default(now())
   sharedItem    SharedPackingItem @relation(fields: [sharedItemId], references: [id], onDelete: Cascade)
   user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   packingItem   PackingItem?      @relation(fields: [packingItemId], references: [id], onDelete: SetNull)
+  luggage       Luggage?          @relation(fields: [luggageId], references: [id], onDelete: SetNull)
 
   @@unique([sharedItemId, userId])
   @@index([userId])
+  @@index([luggageId])
 }

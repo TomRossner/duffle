@@ -12,7 +12,7 @@ const packing = {
     descNew: "A reminder for the whole trip. Anyone can add an item. Checking one packs your own copy into a new day pack and leaves everyone else unchecked.",
     addItem: "Add an item",
     progress: "Packing progress",
-    addCheckedTo: "Add checked items to",
+    addCheckedTo: "Default bag",
     empty: "Nothing yet. Add a passport, rain jacket, charger, or anything else each person should pack.",
     addTitle: "Add to the shared list",
     addDescription: "Everyone on the trip sees this, and each person checks off their own copy.",
@@ -20,6 +20,8 @@ const packing = {
     travelersPacked: "{count} of {total} travelers packed",
     editDescription: "This updates the reminder and any copies already in bags.",
     confirmDelete: "Are you sure you want to delete \"{name}\" from the shared list? Copies already in bags stay there.",
+    defaultBag: "Default bag",
+    bagHint: "Only for you. Everyone picks their own bag for this item.",
   },
   suggest: {
     failed: "Could not suggest clothes.",
@@ -100,7 +102,7 @@ const packing = {
     overall: "{packed} of {total} items packed",
     suggestTitle: "Not sure what to wear?",
     suggestBody: "Duffle picks clothes from your closet for the forecast and your plans.",
-    sharedHint: "Anyone can add to this list. Checking an item puts your own copy in a bag; everyone else checks theirs.",
+    sharedHint: "Anyone can add to this list. Checking an item puts your own copy in the bag you picked for it, or your default bag; everyone else picks and checks their own.",
   },
 };
 

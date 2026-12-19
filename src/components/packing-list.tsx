@@ -92,6 +92,10 @@ export type SharedListItem = {
   quantity: number;
   packed: boolean;
   packedCount: number;
+  /** Your own bag for this item, or null for the list's default bag. */
+  bagId: string | null;
+  /** Whether your copy is already in a bag. */
+  inBag: boolean;
 };
 
 export type SharedTraveler = {
@@ -288,7 +292,14 @@ function SharedList({
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
           {items.map((item) => (
-            <SharedRow key={item.id} tripId={tripId} item={item} bagId={selectedBagId} travelerCount={travelers.length} />
+            <SharedRow
+              key={item.id}
+              tripId={tripId}
+              item={item}
+              bags={bags}
+              defaultBagId={selectedBagId}
+              travelerCount={travelers.length}
+            />
           ))}
         </ul>
       )}
@@ -299,7 +310,7 @@ function SharedList({
         description={t("shared.addDescription")}
       >
         <ActionForm action={createSharedPackingItem.bind(null, tripId)} submitLabel={t("bag.addItem")} onSaved={() => setAdding(false)}>
-          <ItemFields category="OTHER" quantity={1} />
+          <ItemFields category="OTHER" quantity={1} luggageId="" bags={bags} defaultBagOption bagHint={t("shared.bagHint")} />
         </ActionForm>
       </EditorDialog>
     </section>
@@ -309,14 +320,17 @@ function SharedList({
 function SharedRow({
   tripId,
   item,
-  bagId,
+  bags,
+  defaultBagId,
   travelerCount,
 }: {
   tripId: string;
   item: SharedListItem;
-  bagId: string;
+  bags: PackingBag[];
+  defaultBagId: string;
   travelerCount: number;
 }) {
+  const ownBag = item.bagId ? bags.find((bag) => bag.id === item.bagId) : undefined;
   const t = useT("packing");
   const tCommon = useT("common");
   const [editing, setEditing] = useState(false);
@@ -342,7 +356,7 @@ function SharedRow({
               setError(null);
               startTransition(async () => {
                 setOptimistic(next);
-                const result = await setSharedPackingChecked(tripId, item.id, next, bagId);
+                const result = await setSharedPackingChecked(tripId, item.id, next, defaultBagId);
                 if (result && "error" in result && result.error) setError(result.error);
               });
             }}
@@ -352,8 +366,18 @@ function SharedRow({
               <PackingCategoryIcon category={item.category} className="size-4" />
             </span>
           ) : null}
-          <span className={cn("min-w-0 break-words", optimistic && "text-muted-foreground line-through")}>{item.name}</span>
-          {item.quantity > 1 ? <span className="shrink-0 text-sm text-muted-foreground">× {item.quantity}</span> : null}
+          <span className="grid min-w-0">
+            <span className="flex min-w-0 items-baseline gap-1.5">
+              <span className={cn("min-w-0 break-words", optimistic && "text-muted-foreground line-through")}>{item.name}</span>
+              {item.quantity > 1 ? <span className="shrink-0 text-sm text-muted-foreground">× {item.quantity}</span> : null}
+            </span>
+            {ownBag && bags.length > 1 ? (
+              <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground" title={t("item.bag")}>
+                <Luggage className="size-3 shrink-0" aria-hidden />
+                <span className="truncate">{ownBag.name}</span>
+              </span>
+            ) : null}
+          </span>
         </label>
         {travelerCount > 1 ? (
           <span
@@ -389,7 +413,15 @@ function SharedRow({
           submitLabel={tCommon("save")}
           onSaved={() => setEditing(false)}
         >
-          <ItemFields name={item.name} category={item.category} quantity={item.quantity} />
+          <ItemFields
+            name={item.name}
+            category={item.category}
+            quantity={item.quantity}
+            luggageId={ownBag?.id ?? ""}
+            bags={bags}
+            defaultBagOption={!item.inBag}
+            bagHint={t("shared.bagHint")}
+          />
         </ActionForm>
       </EditorDialog>
       <DeleteDialog
@@ -1016,12 +1048,17 @@ function ItemFields({
   quantity = 1,
   luggageId,
   bags,
+  defaultBagOption = false,
+  bagHint,
 }: {
   name?: string;
   category?: string;
   quantity?: number;
   luggageId?: string;
   bags?: PackingBag[];
+  /** Offer "Default bag" (value "") for a shared item that has no copy in a bag yet. */
+  defaultBagOption?: boolean;
+  bagHint?: string;
 }) {
   const t = useT("packing");
   const labels = useLabels();
@@ -1042,15 +1079,17 @@ function ItemFields({
       <Field label={t("item.quantity")}>
         <Input name="quantity" type="number" min={1} max={99} step={1} defaultValue={quantity} />
       </Field>
-      {bags && luggageId ? (
+      {bags && bags.length > 0 && luggageId !== undefined ? (
         <Field label={t("item.bag")} className="sm:col-span-2">
-          <Select name="luggageId" defaultValue={luggageId}>
+          <Select name="luggageId" defaultValue={luggageId || (defaultBagOption ? "" : bags[0].id)}>
+            {defaultBagOption ? <option value="">{t("shared.defaultBag")}</option> : null}
             {bags.map((bag) => (
               <option key={bag.id} value={bag.id}>
                 {bag.name}
               </option>
             ))}
           </Select>
+          {bagHint ? <span className="text-xs text-muted-foreground">{bagHint}</span> : null}
         </Field>
       ) : null}
     </div>

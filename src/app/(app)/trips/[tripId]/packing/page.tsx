@@ -32,7 +32,7 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
         checks: {
           include: {
             user: { select: { id: true } },
-            packingItem: { select: { packed: true } },
+            packingItem: { select: { packed: true, luggageId: true } },
           },
         },
       },
@@ -71,14 +71,20 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
         })),
       }))}
       closet={closet}
-      sharedItems={shared.map((item) => ({
-        id: item.id,
-        name: item.name,
-        category: item.category,
-        quantity: item.quantity,
-        packed: item.checks.some((check) => check.user.id === user.id && check.packingItem?.packed),
-        packedCount: item.checks.filter((check) => check.packingItem?.packed).length,
-      }))}
+      sharedItems={shared.map((item) => {
+        const mine = item.checks.find((check) => check.user.id === user.id);
+        return {
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          quantity: item.quantity,
+          packed: Boolean(mine?.packingItem?.packed),
+          packedCount: item.checks.filter((check) => check.packingItem?.packed).length,
+          // Your own bag for this item: where your copy is, or the bag you picked for it.
+          bagId: mine?.packingItem?.luggageId ?? mine?.luggageId ?? null,
+          inBag: Boolean(mine?.packingItem),
+        };
+      })}
       travelers={members.map((member) => ({
         id: member.user.id,
         name: member.user.name ?? tMoney("balance.traveler"),

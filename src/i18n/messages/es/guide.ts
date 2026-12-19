@@ -149,7 +149,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Tus bolsas y lo que va en cada una, más una lista compartida para el grupo.",
         p1: "Sugerir ropa elige prendas de tu armario según la previsión y los planes de cada día, y explica por qué.",
         p2: "Arrastra prendas entre bolsas y márcalas al guardarlas.",
-        p3: "La lista compartida es para lo que el grupo lleva en común. Cada uno marca su propia copia.",
+        p3: "La lista compartida es para lo que todos deberían llevar. Cada uno elige en cuál de sus bolsas va cada cosa y marca su propia copia.",
       },
     },
     yourAccount: "En tu cuenta",
