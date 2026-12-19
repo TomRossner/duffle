@@ -44,8 +44,8 @@ export function PaymentLinksForm({
   ) => (
     <Field
       label={
-        <span className="inline-flex items-center gap-1.5">
-          <PaymentLogo service={service} className="size-4 rounded" />
+        <span className="inline-flex items-center gap-2">
+          <PaymentLogo service={service} className="size-7 rounded-lg" />
           {t(`form.${service}`)}
         </span>
       }
@@ -74,7 +74,7 @@ export function PaymentLinksForm({
     </Field>
   );
   return (
-    <ActionForm action={updatePaymentLinks} submitLabel={t("form.save")}>
+    <ActionForm action={updatePaymentLinks} submitLabel={t("form.save")} savedInButton>
       <div className="grid divide-y divide-border sm:grid-cols-3 sm:gap-4 sm:divide-y-0 [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 sm:[&>*]:py-0">
         {field("paypalMe", "paypal", "paypal.me/name")}
         {field("bit", "bit", "05X-XXXXXXX")}

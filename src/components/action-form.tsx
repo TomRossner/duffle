@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ export function ActionForm({
   className,
   onSaved,
   onSubmit,
+  savedInButton = false,
 }: {
   // Actions declare their own state type and ignore the previous state, so accept any of them.
   action: (state: never, formData: FormData) => Promise<ActionState>;
@@ -31,6 +32,8 @@ export function ActionForm({
   onSaved?: () => void;
   /** Runs before the action; calling preventDefault() on the event keeps it from being sent. */
   onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
+  /** Show a successful save's message inside the submit button for a moment, instead of above it. */
+  savedInButton?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     action as (state: ActionState, formData: FormData) => Promise<ActionState>,
@@ -47,6 +50,14 @@ export function ActionForm({
     // Keep the dialog open when the result has something to show (a message or a link).
     if (!state.message && !state.devLink && !state.token) closeDialog?.();
   }, [state, onSaved, closeDialog]);
+  // The result whose "saved" moment in the button has run out; a new result shows again.
+  const [savedShown, setSavedShown] = useState<ActionState>(null);
+  useEffect(() => {
+    if (!savedInButton || !state?.ok) return;
+    const timer = window.setTimeout(() => setSavedShown(state), 2500);
+    return () => window.clearTimeout(timer);
+  }, [savedInButton, state]);
+  const savedText = savedInButton && state?.ok && state.message && state !== savedShown ? state.message.replace(/\.$/, "") : null;
 
   return (
     <form ref={keptRef} action={formAction} onSubmit={keptSubmit} className={className ?? "grid gap-3"}>
@@ -56,7 +67,7 @@ export function ActionForm({
           {state.error}
         </p>
       ) : null}
-      {state?.message ? <p className="text-sm">{state.message}</p> : null}
+      {state?.message && !savedInButton ? <p className="text-sm">{state.message}</p> : null}
       {state?.devLink ? (
         <p className="text-sm">
           <a href={state.devLink} className="underline">
@@ -67,8 +78,19 @@ export function ActionForm({
       ) : null}
       {state?.token ? <CopyInvite token={state.token} /> : null}
       <Button type="submit" variant={submitVariant} size="lg" disabled={pending} className="mt-1">
-        {submitIcon}
-        {pending ? tCommon("saving") : submitLabel}
+        {pending ? (
+          tCommon("saving")
+        ) : savedText ? (
+          <span role="status" className="inline-flex items-center gap-1.5 animate-fade-in">
+            <Check />
+            {savedText}
+          </span>
+        ) : (
+          <>
+            {submitIcon}
+            {submitLabel}
+          </>
+        )}
       </Button>
     </form>
   );
