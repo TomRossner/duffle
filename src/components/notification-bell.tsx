@@ -59,6 +59,7 @@ async function readPushState(): Promise<"off" | "ready" | "unsupported" | "denie
 
 export function NotificationBell() {
   const t = useT("notifications");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notice[]>([]);
   const [unread, setUnread] = useState(0);
@@ -83,7 +84,10 @@ export function NotificationBell() {
 
     const unchanged = (current: Notice[], incoming: Notice[]) =>
       current.length === incoming.length &&
-      current.every((item, index) => item.id === incoming[index]?.id && item.readAt === incoming[index]?.readAt);
+      current.every((item, index) => {
+        const next = incoming[index];
+        return item.id === next?.id && item.readAt === next.readAt && item.title === next.title && item.body === next.body;
+      });
 
     const load = async () => {
       try {
@@ -104,7 +108,8 @@ export function NotificationBell() {
       stopped = true;
       window.clearInterval(timer);
     };
-  }, []);
+    // The server translates notices into the app's language, so load them again when it changes.
+  }, [locale]);
 
   async function markRead() {
     await fetch("/api/notifications", { method: "POST" });
