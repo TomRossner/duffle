@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-import { isValidTimeZone, readDaysBefore } from "@/lib/trip-tasks";
+import { isValidTimeZone, readDaysBefore, readEarlyReminders } from "@/lib/trip-tasks";
 
 type ActionState = { error?: string; ok?: boolean } | null;
 
@@ -24,10 +24,14 @@ async function readTaskForm(tripId: string, formData: FormData) {
   const daysBefore = readDaysBefore(formData.get("daysBefore"));
   if (!title) return { error: t("errors.title") };
   if (daysBefore === undefined) return { error: t("errors.daysBefore") };
-  if (who === "everyone") return { data: { title, note, daysBefore, forEveryone: true, assigneeId: null } };
+  // Early nudges count back from the due date, so a to-do without one has none.
+  const earlyReminders = daysBefore == null ? [] : readEarlyReminders(formData.getAll("early"));
+  const dayOneNudge = formData.get("dayOne") === "on";
+  const reminders = { daysBefore, earlyReminders, dayOneNudge };
+  if (who === "everyone") return { data: { title, note, ...reminders, forEveryone: true, assigneeId: null } };
   const member = await prisma.tripMember.findFirst({ where: { tripId, userId: who, status: "ACCEPTED" } });
   if (!member) return { error: t("errors.who") };
-  return { data: { title, note, daysBefore, forEveryone: false, assigneeId: member.userId } };
+  return { data: { title, note, ...reminders, forEveryone: false, assigneeId: member.userId } };
 }
 
 export async function createTask(tripId: string, _state: ActionState, formData: FormData) {

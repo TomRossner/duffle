@@ -63,29 +63,80 @@ function reached(local: { date: string; hour: number }, dueKey: string) {
   return local.date > dueKey || (local.date === dueKey && local.hour >= REMINDER_HOUR);
 }
 
+/** The early nudges a to-do can have: this many days before its due date. */
+export const EARLY_REMINDERS = [7, 14, 30] as const;
+
+/** Reads the checked early nudges from a form, keeping only the offered ones. */
+export function readEarlyReminders(values: unknown[]) {
+  const allowed = new Set<number>(EARLY_REMINDERS);
+  return [...new Set(values.map((value) => Number(value)).filter((days) => allowed.has(days)))].sort((a, b) => a - b);
+}
+
+export type ReminderKind = "early" | "due" | "dayOne";
+export type Reminder = { date: Date; kind: ReminderKind };
+
+const KIND_RANK: Record<ReminderKind, number> = { early: 0, due: 1, dayOne: 2 };
+
 /**
- * Whether a reminder should go out now. It goes out from REMINDER_HOUR on the due day until the trip is
- * over, so a missed run catches up. A to-do added after its reminder time never sends one: whoever added
- * it already sees it is due.
+ * Every reminder a to-do sends, oldest first: the early nudges, the due date, and a nudge on the trip's
+ * first day when it is due before then. Two on the same day count once, as the later kind.
  */
-export function reminderDue({
-  due,
+export function reminderSchedule({
+  startDate,
+  daysBefore,
+  earlyReminders,
+  dayOneNudge,
+}: {
+  startDate: Date;
+  daysBefore: number | null;
+  earlyReminders: number[];
+  dayOneNudge: boolean;
+}): Reminder[] {
+  if (daysBefore == null) return [];
+  const due = taskDueDate(startDate, daysBefore);
+  const all: Reminder[] = [
+    ...earlyReminders.map((days) => ({ date: taskDueDate(due, days), kind: "early" as const })),
+    { date: due, kind: "due" },
+    ...(dayOneNudge && daysBefore > 0 ? [{ date: taskDueDate(startDate, 0), kind: "dayOne" as const }] : []),
+  ];
+  const byDay = new Map<string, Reminder>();
+  for (const reminder of all) {
+    const current = byDay.get(key(reminder.date));
+    if (!current || KIND_RANK[reminder.kind] > KIND_RANK[current.kind]) byDay.set(key(reminder.date), reminder);
+  }
+  return [...byDay.values()].sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/**
+ * The reminder to send one person now, if any. A reminder is ready from REMINDER_HOUR on its day, in
+ * their time zone, until the trip is over; one whose time had passed when the to-do was added never
+ * counts. When several are ready, only the latest goes out and the older ones are marked sent with it,
+ * so a missed run or a late to-do sends one reminder, not a burst. `markSent` is every ready date.
+ */
+export function pickReminder({
+  schedule,
+  sent,
   tripEnd,
   createdAt,
   now,
   timeZone,
 }: {
-  due: Date;
+  schedule: Reminder[];
+  sent: Date[];
   tripEnd: Date;
   createdAt: Date;
   now: Date;
   timeZone: string | null | undefined;
-}) {
-  const dueKey = key(due);
+}): { reminder: Reminder; markSent: Date[] } | null {
   const local = localDateAndHour(now, timeZone);
-  if (!reached(local, dueKey)) return false;
-  if (local.date > key(tripEnd)) return false;
-  return !reached(localDateAndHour(createdAt, timeZone), dueKey);
+  if (local.date > key(tripEnd)) return null;
+  const created = localDateAndHour(createdAt, timeZone);
+  const ready = schedule.filter((reminder) => reached(local, key(reminder.date)) && !reached(created, key(reminder.date)));
+  const latest = ready.at(-1);
+  if (!latest) return null;
+  const sentKeys = new Set(sent.map(key));
+  if (sentKeys.has(key(latest.date))) return null;
+  return { reminder: latest, markSent: ready.map((reminder) => reminder.date) };
 }
 
 export type TaskStatus = "done" | "overdue" | "today" | "soon" | "later" | "none";

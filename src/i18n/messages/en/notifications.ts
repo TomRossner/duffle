@@ -139,6 +139,17 @@ const notifications = {
       other: "Reminder: {trip} starts in {count} days.",
     },
   },
+  taskEarly: {
+    title: "{item}",
+    body: {
+      one: "Due {date}. {trip} starts tomorrow.",
+      other: "Due {date}. {trip} starts in {count} days.",
+    },
+  },
+  taskDayOne: {
+    title: "Still to do: {item}",
+    body: "{trip} starts today.",
+  },
   bell: {
     label: "Notifications",
     labelUnread: "Notifications, {count} unread",

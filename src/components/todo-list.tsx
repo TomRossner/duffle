@@ -7,7 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { CheckBox } from "@/components/checkbox";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { EmptyState } from "@/components/empty-state";
-import { Field, Select } from "@/components/fields";
+import { Field, FieldGroup, Select } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { ProgressRing } from "@/components/progress-ring";
@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import { createTask, deleteTask, setTaskDone, updateTask } from "@/lib/actions/tasks";
 import type { TaskMember, TaskView } from "@/lib/task-views";
-import { DAYS_BEFORE_PRESETS } from "@/lib/trip-tasks";
+import { DAYS_BEFORE_PRESETS, EARLY_REMINDERS } from "@/lib/trip-tasks";
 import { cn } from "@/lib/utils";
 
 export function TodoBoard({
@@ -208,6 +208,9 @@ function TaskRow({
                 {task.daysBefore != null ? (
                   <span className="text-muted-foreground"> · {t("when", { count: task.daysBefore })}</span>
                 ) : null}
+                {task.extraReminders > 0 ? (
+                  <span className="text-muted-foreground"> · {t("extraReminders", { count: task.extraReminders })}</span>
+                ) : null}
               </span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {task.forEveryone ? <Users className="size-3.5" aria-hidden /> : <User className="size-3.5" aria-hidden />}
@@ -281,7 +284,9 @@ function TaskRow({
 function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: string; task?: TaskView }) {
   const t = useT("todos");
   const who = task ? (task.forEveryone ? "everyone" : (task.assigneeId ?? "")) : "everyone";
-  const daysBefore = task ? (task.daysBefore == null ? "none" : String(task.daysBefore)) : "3";
+  const [daysBefore, setDaysBefore] = useState(task ? (task.daysBefore == null ? "none" : String(task.daysBefore)) : "3");
+  const noDueDate = daysBefore === "none";
+  const early = new Set(task?.earlyReminders ?? []);
   // Keep a custom number from an older to-do selectable.
   const presets: number[] = [...DAYS_BEFORE_PRESETS];
   if (task?.daysBefore != null && !presets.includes(task.daysBefore)) {
@@ -310,7 +315,7 @@ function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: 
         </Select>
       </Field>
       <Field label={t("fields.due")}>
-        <Select name="daysBefore" defaultValue={daysBefore}>
+        <Select name="daysBefore" value={daysBefore} onChange={(event) => setDaysBefore(event.target.value)}>
           <option value="none">{t("fields.none")}</option>
           {presets.map((days) => (
             <option key={days} value={days}>
@@ -319,6 +324,23 @@ function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: 
           ))}
         </Select>
       </Field>
+      <FieldGroup label={t("fields.alsoRemind")} className="sm:col-span-2">
+        <div className={cn("flex flex-wrap gap-x-4 gap-y-2", noDueDate && "opacity-50")}>
+          {EARLY_REMINDERS.map((days) => (
+            <label key={days} className="inline-flex items-center gap-2 text-sm">
+              <CheckBox name="early" value={days} defaultChecked={early.has(days)} disabled={noDueDate} />
+              {t(`fields.early.${days === 7 ? "week" : days === 14 ? "twoWeeks" : "month"}`)}
+            </label>
+          ))}
+        </div>
+        <label className={cn("inline-flex items-center gap-2 text-sm", (noDueDate || daysBefore === "0") && "opacity-50")}>
+          <CheckBox name="dayOne" defaultChecked={task?.dayOneNudge ?? true} disabled={noDueDate || daysBefore === "0"} />
+          {t("fields.dayOne")}
+        </label>
+        {/* A disabled box isn't sent, so keep the setting for when the due date moves earlier again. */}
+        {(noDueDate || daysBefore === "0") && (task?.dayOneNudge ?? true) ? <input type="hidden" name="dayOne" value="on" /> : null}
+        <span className="text-xs text-muted-foreground">{noDueDate ? t("fields.alsoRemindNeedsDue") : t("fields.alsoRemindHint")}</span>
+      </FieldGroup>
       <Field label={t("fields.note")} className="sm:col-span-2">
         <Textarea name="note" defaultValue={task?.note ?? ""} placeholder={t("fields.notePlaceholder")} maxLength={500} rows={2} />
       </Field>

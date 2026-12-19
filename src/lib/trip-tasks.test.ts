@@ -5,7 +5,9 @@ import {
   isValidTimeZone,
   localDateAndHour,
   readDaysBefore,
-  reminderDue,
+  pickReminder,
+  readEarlyReminders,
+  reminderSchedule,
   taskDueDate,
   taskStatus,
 } from "./trip-tasks.ts";
@@ -44,22 +46,65 @@ test("daysBetween counts whole days to a stored date", () => {
   assert.equal(daysBetween("2027-01-06", day("2027-01-05")), -1);
 });
 
-test("reminderDue fires from 9:00 local on the due day until the trip ends", () => {
-  const base = { due: day("2027-01-02"), tripEnd: day("2027-01-11"), createdAt: new Date("2026-12-01T10:00:00Z") };
-  // 08:59 in Jerusalem (UTC+2) on the due day: not yet.
-  assert.equal(reminderDue({ ...base, now: new Date("2027-01-02T06:59:00Z"), timeZone: "Asia/Jerusalem" }), false);
-  // 09:00 in Jerusalem.
-  assert.equal(reminderDue({ ...base, now: new Date("2027-01-02T07:00:00Z"), timeZone: "Asia/Jerusalem" }), true);
-  // A missed run catches up later.
-  assert.equal(reminderDue({ ...base, now: new Date("2027-01-04T12:00:00Z"), timeZone: null }), true);
-  // Not after the trip is over.
-  assert.equal(reminderDue({ ...base, now: new Date("2027-01-12T12:00:00Z"), timeZone: null }), false);
+const iso = (reminders: { date: Date; kind: string }[]) => reminders.map((r) => `${r.date.toISOString().slice(0, 10)} ${r.kind}`);
+
+test("readEarlyReminders keeps only the offered offsets", () => {
+  assert.deepEqual(readEarlyReminders(["30", "7", "7", "5", "x"]), [7, 30]);
+  assert.deepEqual(readEarlyReminders([]), []);
 });
 
-test("reminderDue skips a to-do added after its reminder time", () => {
-  const base = { due: day("2027-01-02"), tripEnd: day("2027-01-11"), now: new Date("2027-01-03T12:00:00Z"), timeZone: "UTC" };
-  assert.equal(reminderDue({ ...base, createdAt: new Date("2027-01-02T10:00:00Z") }), false);
-  assert.equal(reminderDue({ ...base, createdAt: new Date("2027-01-02T08:00:00Z") }), true);
+test("reminderSchedule lists early nudges, the due date and the day-one nudge", () => {
+  const startDate = day("2027-03-13");
+  assert.deepEqual(iso(reminderSchedule({ startDate, daysBefore: 1, earlyReminders: [7, 30], dayOneNudge: true })), [
+    "2027-02-10 early",
+    "2027-03-05 early",
+    "2027-03-12 due",
+    "2027-03-13 dayOne",
+  ]);
+  // Due on day one: no separate nudge. No due date: nothing.
+  assert.deepEqual(iso(reminderSchedule({ startDate, daysBefore: 0, earlyReminders: [], dayOneNudge: true })), ["2027-03-13 due"]);
+  assert.deepEqual(reminderSchedule({ startDate, daysBefore: null, earlyReminders: [7], dayOneNudge: true }), []);
+  assert.deepEqual(iso(reminderSchedule({ startDate, daysBefore: 3, earlyReminders: [], dayOneNudge: false })), ["2027-03-10 due"]);
+});
+
+const schedule = reminderSchedule({ startDate: day("2027-01-05"), daysBefore: 1, earlyReminders: [7], dayOneNudge: true });
+const base = { schedule, tripEnd: day("2027-01-11"), createdAt: new Date("2026-12-01T10:00:00Z"), timeZone: "UTC" };
+
+test("pickReminder sends each reminder from 9:00 on its day, once", () => {
+  assert.equal(pickReminder({ ...base, sent: [], now: new Date("2026-12-28T08:59:00Z") }), null);
+  const early = pickReminder({ ...base, sent: [], now: new Date("2026-12-28T09:00:00Z") });
+  assert.equal(early?.reminder.kind, "early");
+  assert.equal(pickReminder({ ...base, sent: early!.markSent, now: new Date("2026-12-29T12:00:00Z") }), null);
+  const due = pickReminder({ ...base, sent: early!.markSent, now: new Date("2027-01-04T09:30:00Z") });
+  assert.equal(due?.reminder.kind, "due");
+  const dayOne = pickReminder({ ...base, sent: due!.markSent, now: new Date("2027-01-05T10:00:00Z") });
+  assert.equal(dayOne?.reminder.kind, "dayOne");
+  assert.equal(pickReminder({ ...base, sent: dayOne!.markSent, now: new Date("2027-01-06T10:00:00Z") }), null);
+});
+
+test("pickReminder follows the person's time zone", () => {
+  // 09:00 in Jerusalem is 07:00 UTC.
+  assert.equal(pickReminder({ ...base, sent: [], timeZone: "Asia/Jerusalem", now: new Date("2026-12-28T06:59:00Z") }), null);
+  assert.equal(pickReminder({ ...base, sent: [], timeZone: "Asia/Jerusalem", now: new Date("2026-12-28T07:00:00Z") })?.reminder.kind, "early");
+});
+
+test("pickReminder catches up with only the latest missed reminder", () => {
+  const caughtUp = pickReminder({ ...base, sent: [], now: new Date("2027-01-04T12:00:00Z") });
+  assert.equal(caughtUp?.reminder.kind, "due");
+  assert.deepEqual(caughtUp?.markSent.map((date) => date.toISOString().slice(0, 10)), ["2026-12-28", "2027-01-04"]);
+});
+
+test("pickReminder skips reminders whose time passed before the to-do was added", () => {
+  const late = { ...base, createdAt: new Date("2027-01-01T10:00:00Z") };
+  assert.equal(pickReminder({ ...late, sent: [], now: new Date("2027-01-02T12:00:00Z") }), null);
+  assert.equal(pickReminder({ ...late, sent: [], now: new Date("2027-01-04T09:00:00Z") })?.reminder.kind, "due");
+});
+
+test("pickReminder stops after the trip and starts over when the trip moves", () => {
+  assert.equal(pickReminder({ ...base, sent: [], now: new Date("2027-01-12T12:00:00Z") }), null);
+  const sentBefore = [day("2026-12-28"), day("2027-01-04")];
+  const moved = reminderSchedule({ startDate: day("2027-01-13"), daysBefore: 1, earlyReminders: [7], dayOneNudge: true });
+  assert.equal(pickReminder({ ...base, schedule: moved, tripEnd: day("2027-01-19"), sent: sentBefore, now: new Date("2027-01-05T12:00:00Z") })?.reminder.kind, "early");
 });
 
 test("taskStatus groups by how close the due day is", () => {

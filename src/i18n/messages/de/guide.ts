@@ -156,7 +156,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Was vor der Reise erledigt werden muss, wie eSIM oder Versicherung, mit Erinnerungen.",
         p1: "Ein To-do gilt für alle, und jede Person hakt ihr eigenes ab, oder für eine bestimmte Person.",
         p2: "Lege fest, wie viele Tage vor der Reise es fällig ist. Ändern sich die Reisedaten, wandert das Datum mit.",
-        p3: "Am Fälligkeitstag erinnert Duffle alle, die es noch nicht erledigt haben, um 9:00 Uhr Ortszeit, in der Glocke und als Push-Mitteilung.",
+        p3: "Duffle erinnert alle, die es noch nicht erledigt haben, am Fälligkeitstag und mit zusätzlichen Erinnerungen auch früher, um 9:00 Uhr Ortszeit. Wer dann noch nicht fertig ist, bekommt am ersten Reisetag eine letzte Erinnerung.",
       },
     },
     yourAccount: "In deinem Konto",

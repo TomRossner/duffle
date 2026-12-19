@@ -153,7 +153,7 @@ const guide = {
         body: "Things to sort out before the trip, like eSIMs or insurance, with reminders.",
         p1: "A to-do is for everyone, where each person ticks off their own, or for one traveler.",
         p2: "Set how many days before the trip it's due. If the trip dates change, the due date moves with them.",
-        p3: "On the due day Duffle reminds whoever hasn't done it yet, at 9:00 their time, in the bell and as a push alert.",
+        p3: "Duffle reminds whoever hasn't done it yet on the due day, and earlier if you add nudges, at 9:00 their time. Anyone still not done gets one last nudge on the first day of the trip.",
       },
     },
     yourAccount: "On your account",

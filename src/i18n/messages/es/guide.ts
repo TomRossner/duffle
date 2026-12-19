@@ -156,7 +156,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Lo que hay que resolver antes del viaje, como la eSIM o el seguro, con recordatorios.",
         p1: "Un pendiente puede ser para todos, y cada uno marca el suyo, o para una sola persona.",
         p2: "Elige cuántos días antes del viaje vence. Si cambian las fechas del viaje, la fecha se mueve con ellas.",
-        p3: "El día que vence, Duffle avisa a quien aún no lo ha hecho, a las 9:00 de su hora, en la campana y con una notificación push.",
+        p3: "Duffle avisa a quien aún no lo ha hecho el día que vence, y antes si añades recordatorios, a las 9:00 de su hora. Quien siga sin hacerlo recibe un último aviso el primer día del viaje.",
       },
     },
     yourAccount: "En tu cuenta",

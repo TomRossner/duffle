@@ -5,7 +5,7 @@ const todos: Translation<Messages["todos"]> = {
   head: {
     title: "Дела",
     intro: "Что нужно успеть до отъезда, с напоминанием в нужный день.",
-    reminderHint: "Напоминания приходят в 9:00 по вашему времени в день срока, в колокольчике и push-уведомлением, где они включены.",
+    reminderHint: "Напоминания приходят в 9:00 по вашему времени, в колокольчике и push-уведомлением, где они включены. Отметка о выполнении их останавливает.",
     progress: "Сделано {done} из {total}",
   },
   add: "Добавить дело",
@@ -24,8 +24,8 @@ const todos: Translation<Messages["todos"]> = {
     notePlaceholder: "Подробности или ссылка, по желанию",
     who: "Кто делает",
     everyone: "Все, каждый сам",
-    due: "Напомнить",
-    none: "Без напоминания",
+    due: "Срок",
+    none: "Без срока",
     onTheDay: "В первый день поездки",
     daysBefore: {
       one: "За {count} день до поездки",
@@ -33,6 +33,15 @@ const todos: Translation<Messages["todos"]> = {
       many: "За {count} дней до поездки",
       other: "За {count} дня до поездки",
     },
+    alsoRemind: "Напомнить ещё",
+    early: {
+      week: "За неделю до срока",
+      twoWeeks: "За 2 недели до срока",
+      month: "За месяц до срока",
+    },
+    dayOne: "Напомнить в первый день поездки, если ещё не сделано",
+    alsoRemindHint: "Ранние напоминания отсчитываются от срока.",
+    alsoRemindNeedsDue: "Укажите срок, чтобы добавить напоминания.",
   },
   sections: {
     open: "Сделать",
@@ -47,7 +56,7 @@ const todos: Translation<Messages["todos"]> = {
     overdue: "Просрочено с {date}",
     today: "Срок сегодня",
     upcoming: "Срок {date}",
-    none: "Без напоминания",
+    none: "Без срока",
   },
   when: {
     zero: "в первый день",
@@ -55,6 +64,12 @@ const todos: Translation<Messages["todos"]> = {
     few: "за {count} дня",
     many: "за {count} дней",
     other: "за {count} дня",
+  },
+  extraReminders: {
+    one: "+{count} напоминание",
+    few: "+{count} напоминания",
+    many: "+{count} напоминаний",
+    other: "+{count} напоминания",
   },
   mark: "Отметить «{name}» как сделанное",
   travelersDone: "Сделали {count} из {total}",

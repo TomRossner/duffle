@@ -156,7 +156,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Ce qu’il faut régler avant le voyage, comme l’eSIM ou l’assurance, avec des rappels.",
         p1: "Une tâche est pour tout le monde, chacun cochant la sienne, ou pour une seule personne.",
         p2: "Choisissez combien de jours avant le voyage elle est due. Si les dates du voyage changent, l’échéance suit.",
-        p3: "Le jour J, Duffle rappelle la tâche à ceux qui ne l’ont pas encore faite, à 9 h heure locale, dans la cloche et par notification push.",
+        p3: "Duffle rappelle la tâche à ceux qui ne l’ont pas faite le jour de l’échéance, et plus tôt si vous ajoutez des rappels, à 9 h heure locale. Ceux qui ne l’ont toujours pas faite reçoivent une dernière relance le premier jour du voyage.",
       },
     },
     yourAccount: "Sur votre compte",

@@ -12,6 +12,10 @@ export type TaskView = {
   assigneeId: string | null;
   assigneeName: string | null;
   daysBefore: number | null;
+  earlyReminders: number[];
+  dayOneNudge: boolean;
+  /** Reminders besides the due date: early nudges and the day-one nudge. */
+  extraReminders: number;
   /** The due day, formatted for the reader, or null with no reminder. */
   dueLabel: string | null;
   dueTime: number | null;
@@ -63,6 +67,10 @@ export async function loadTaskViews(tripId: string, userId: string, locale: Loca
       assigneeId,
       assigneeName: assigneeId ? (names.get(assigneeId) ?? null) : null,
       daysBefore: task.daysBefore,
+      earlyReminders: task.earlyReminders,
+      dayOneNudge: task.dayOneNudge,
+      extraReminders:
+        task.daysBefore == null ? 0 : task.earlyReminders.length + (task.dayOneNudge && task.daysBefore > 0 ? 1 : 0),
       dueLabel: due ? formatDateShort(due, locale) : null,
       dueTime: due ? due.getTime() : null,
       status: taskStatus(due, done, todayKey),

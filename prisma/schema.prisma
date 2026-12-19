@@ -734,6 +734,10 @@ model TripTask {
   assigneeId  String?
   /// Days before the trip starts that it is due, 0 for the first day. Null means no due date or reminder.
   daysBefore  Int?
+  /// Extra nudges this many days before the due date (7, 14 or 30), so they move with it.
+  earlyReminders Int[]      @default([])
+  /// A last nudge on the trip's first morning for anyone still not done (when it is due before then).
+  dayOneNudge Boolean       @default(true)
   createdById String?
   sortOrder   Int             @default(0)
   createdAt   DateTime        @default(now())
@@ -746,14 +750,14 @@ model TripTask {
   @@index([assigneeId])
 }
 
-/// One person's state for a to-do: when they finished it, and which due date they were last reminded of.
+/// One person's state for a to-do: when they finished it, and which reminders they have been sent.
 model TripTaskCheck {
   id          String    @id @default(cuid())
   taskId      String
   userId      String
   doneAt      DateTime?
-  /// The due date this person was reminded about. A moved trip gives a new due date, so a new reminder.
-  remindedFor DateTime? @db.Date
+  /// The dates of the reminders already sent. A moved trip gives new dates, so new reminders.
+  remindersSent DateTime[] @default([]) @db.Date
   createdAt   DateTime  @default(now())
   task        TripTask  @relation(fields: [taskId], references: [id], onDelete: Cascade)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -142,6 +142,17 @@ const notifications: Translation<Messages["notifications"]> = {
       other: "Rappel : {trip} commence dans {count} jours.",
     },
   },
+  taskEarly: {
+    title: "{item}",
+    body: {
+      one: "Pour le {date}. {trip} commence demain.",
+      other: "Pour le {date}. {trip} commence dans {count} jours.",
+    },
+  },
+  taskDayOne: {
+    title: "Toujours à faire : {item}",
+    body: "{trip} commence aujourd’hui.",
+  },
   bell: {
     label: "Notifications",
     labelUnread: "Notifications, {count} non lues",
