@@ -11,7 +11,7 @@ function Step({ state, title, children }: { state: StepState; title: React.React
     <li className="flex gap-3">
       <span
         className={cn(
-          "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full",
+          "grid size-6 shrink-0 place-items-center rounded-full",
           state === "done" && "bg-primary text-primary-foreground",
           state === "now" && "bg-secondary text-primary",
           state === "later" && "text-muted-foreground/50",
@@ -21,7 +21,7 @@ function Step({ state, title, children }: { state: StepState; title: React.React
         {state === "done" ? <Check className="size-3.5" /> : state === "now" ? <Loader2 className="size-3.5 animate-spin" /> : <Circle className="size-3" />}
       </span>
       <div className={cn("grid min-w-0 gap-1.5 pb-1", state === "later" && "text-muted-foreground")}>
-        <span className={cn("text-sm", state === "now" && "font-semibold")}>{title}</span>
+        <span className={cn("text-sm leading-6", state === "now" && "font-semibold")}>{title}</span>
         {children}
       </div>
     </li>
