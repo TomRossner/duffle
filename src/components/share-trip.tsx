@@ -163,30 +163,33 @@ function FamilyLinkSection({ family }: { family: FamilyLink }) {
             className="h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2 text-sm"
             onFocus={(event) => event.currentTarget.select()}
           />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard.writeText(family.url!).then(() => {
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                });
-              }}
-            >
-              {copied ? <Check /> : <Copy />}
-              {copied ? tCommon("copied") : t("dialog.copy")}
-            </Button>
-            {family.canManage ? (
-              <>
+          {/* On a phone: Copy and New link side by side, Turn off centered under them. Wider: all three in a row. */}
+          <div className="grid gap-2 sm:flex sm:flex-wrap">
+            <div className="flex flex-wrap justify-center gap-2 sm:contents">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  void navigator.clipboard.writeText(family.url!).then(() => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2000);
+                  });
+                }}
+              >
+                {copied ? <Check /> : <Copy />}
+                {copied ? tCommon("copied") : t("dialog.copy")}
+              </Button>
+              {family.canManage ? (
                 <Button type="button" variant="ghost" disabled={pending} onClick={() => run(family.reset)}>
                   <RefreshCw />
                   {t("dialog.reset")}
                 </Button>
-                <Button type="button" variant="ghost" disabled={pending} onClick={() => run(family.turnOff)}>
-                  {t("dialog.turnOff")}
-                </Button>
-              </>
+              ) : null}
+            </div>
+            {family.canManage ? (
+              <Button type="button" variant="ghost" className="justify-self-center" disabled={pending} onClick={() => run(family.turnOff)}>
+                {t("dialog.turnOff")}
+              </Button>
             ) : null}
           </div>
           {family.canManage ? <p className="text-xs text-muted-foreground">{t("dialog.resetHint")}</p> : null}

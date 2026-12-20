@@ -114,6 +114,8 @@ export function TodoBoard({
   );
 }
 
+const SEGMENT = "whitespace-nowrap before:inline-block before:w-3 before:text-center before:content-['·']";
+
 const STATUS_TONE = {
   overdue: "text-destructive",
   today: "text-primary font-semibold",
@@ -158,11 +160,19 @@ function TaskRow({
           ? t("status.today")
           : t("status.upcoming", { date: task.dueLabel });
 
+  // How far ahead it reminds, kept together so a narrow line breaks only between it and the due date.
+  const schedule = [
+    task.daysBefore != null ? t("when", { count: task.daysBefore }) : null,
+    task.extraReminders > 0 ? t("extraReminders", { count: task.extraReminders }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <li
       style={{ "--i": index } as React.CSSProperties}
       className={cn(
-        "stagger grid animate-fade-up gap-1 rounded-2xl bg-card py-2.5 ps-3.5 pe-1.5 shadow-soft ring-1 ring-foreground/[0.05]",
+        "stagger grid animate-fade-up grid-cols-[minmax(0,1fr)] gap-1 rounded-2xl bg-card py-2.5 ps-3.5 pe-1.5 shadow-soft ring-1 ring-foreground/[0.05]",
         optimistic && "opacity-75",
       )}
     >
@@ -197,39 +207,40 @@ function TaskRow({
                 <bdi>{task.note}</bdi>
               </span>
             ) : null}
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              <span className={cn("inline-flex items-center gap-1", STATUS_TONE[optimistic ? "done" : task.status])}>
+            <span className="flex flex-wrap items-start gap-x-3 gap-y-1 text-xs">
+              <span className={cn("flex min-w-0 items-start gap-1", STATUS_TONE[optimistic ? "done" : task.status])}>
                 {task.daysBefore == null ? (
-                  <CalendarClock className="size-3.5" aria-hidden />
+                  <CalendarClock className="mt-px size-3.5 shrink-0" aria-hidden />
                 ) : (
-                  <BellRing className="size-3.5" aria-hidden />
+                  <BellRing className="mt-px size-3.5 shrink-0" aria-hidden />
                 )}
-                {statusLabel}
-                {task.daysBefore != null ? (
-                  <span className="text-muted-foreground"> · {t("when", { count: task.daysBefore })}</span>
-                ) : null}
-                {task.extraReminders > 0 ? (
-                  <span className="text-muted-foreground"> · {t("extraReminders", { count: task.extraReminders })}</span>
-                ) : null}
+                {/* Each segment opens with a "·" in the start margin, clipped away on the first segment of every line,
+                    so a wrapped line starts flush under the one above with no stray dot. */}
+                <span className="min-w-0 overflow-hidden">
+                  <span className="-ms-3 flex flex-wrap gap-y-0.5">
+                    <span className={SEGMENT}>{statusLabel}</span>
+                    {schedule ? <span className={cn(SEGMENT, "text-muted-foreground")}>{schedule}</span> : null}
+                  </span>
+                </span>
               </span>
-              <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 {task.forEveryone ? <Users className="size-3.5" aria-hidden /> : <User className="size-3.5" aria-hidden />}
                 {whoLabel}
+                {task.forEveryone && task.total > 1 ? (
+                  <span
+                    className={cn(
+                      "rounded-full bg-muted px-1.5 tabular-nums",
+                      task.doneCount >= task.total && "bg-primary/10 text-primary",
+                    )}
+                    title={t("travelersDone", { count: task.doneCount, total: task.total })}
+                  >
+                    {task.doneCount}/{task.total}
+                  </span>
+                ) : null}
               </span>
             </span>
           </span>
         </label>
-        {task.forEveryone && task.total > 1 ? (
-          <span
-            className={cn(
-              "mt-0.5 shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums",
-              task.doneCount >= task.total && "bg-primary/10 text-primary",
-            )}
-            title={t("travelersDone", { count: task.doneCount, total: task.total })}
-          >
-            {task.doneCount}/{task.total}
-          </span>
-        ) : null}
         <Menu.Root>
           <Menu.Trigger
             className={buttonVariants({ variant: "ghost", size: "icon-sm" })}

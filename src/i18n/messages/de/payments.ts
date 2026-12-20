@@ -16,6 +16,7 @@ const payments: Translation<Messages["payments"]> = {
     paybox: "PayBox",
     payboxHint: "Deine Handynummer oder ein PayBox-Zahlungslink.",
     show: "Unter „Abrechnen“ anzeigen",
+    usePhone: "Meine Nummer {phone} verwenden",
   },
   pay: {
     copied: "Nummer kopiert. Füge sie in {service} ein und sende {amount}.",

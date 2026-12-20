@@ -18,6 +18,7 @@ const profile: Translation<Messages["profile"]> = {
   address: "כתובת",
   city: "עיר",
   postalCode: "מיקוד",
+  postalCodeOptional: "מיקוד (לא חובה)",
   choose: "בחירה",
   searchCountries: "חיפוש מדינות",
   noMatches: "אין תוצאות.",

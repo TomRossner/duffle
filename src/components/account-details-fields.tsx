@@ -78,8 +78,8 @@ export function AccountDetailsFields({
         <Field label={t("city")}>
           <Input name="city" autoComplete="address-level2" required defaultValue={defaults?.city ?? ""} />
         </Field>
-        <Field label={t("postalCode")}>
-          <Input name="postalCode" autoComplete="postal-code" required defaultValue={defaults?.postalCode ?? ""} />
+        <Field label={t("postalCodeOptional")}>
+          <Input name="postalCode" autoComplete="postal-code" defaultValue={defaults?.postalCode ?? ""} />
         </Field>
       </div>
     </>

@@ -18,6 +18,7 @@ const profile: Translation<Messages["profile"]> = {
   address: "Adresse",
   city: "Stadt",
   postalCode: "Postleitzahl",
+  postalCodeOptional: "Postleitzahl (optional)",
   choose: "Auswählen",
   searchCountries: "Länder suchen",
   noMatches: "Keine Treffer.",

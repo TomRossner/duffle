@@ -110,7 +110,7 @@ export type AccountDetails = {
   country: string;
   address: string;
   city: string;
-  postalCode: string;
+  postalCode: string | null;
 };
 
 const countrySet = new Set<string>(COUNTRY_CODES);
@@ -148,8 +148,9 @@ export function readAccountDetails(
   const city = String(formData.get("city") ?? "").trim();
   if (city.length < 2 || city.length > 80) return { error: t("errors.city") };
 
-  const postalCode = String(formData.get("postalCode") ?? "").trim();
-  if (postalCode.length < 2 || postalCode.length > 12) return { error: t("errors.postalCode") };
+  // Optional: not every country uses one.
+  const postalCode = String(formData.get("postalCode") ?? "").trim() || null;
+  if (postalCode && (postalCode.length < 2 || postalCode.length > 12)) return { error: t("errors.postalCode") };
 
   return {
     data: {

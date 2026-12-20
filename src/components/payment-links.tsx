@@ -26,9 +26,12 @@ const NAMES: Record<PaymentService, string> = {
 export function PaymentLinksForm({
   defaults,
   hidden,
+  profilePhone,
 }: {
   defaults: PaymentHandles;
   hidden: string[];
+  /** The profile's phone as an Israeli mobile (05XXXXXXXX), offered for Bit and PayBox while they are empty. */
+  profilePhone?: string | null;
 }) {
   const t = useT("payments");
   // Kept in state so a rejected value doesn't clear the others when the form resets.
@@ -63,6 +66,15 @@ export function PaymentLinksForm({
       <span className="text-xs text-muted-foreground">
         {t(`form.${service}Hint`)}
       </span>
+      {profilePhone && service !== "paypal" && !values[name].trim() ? (
+        <button
+          type="button"
+          className="w-fit text-start text-xs font-medium text-primary underline-offset-2 hover:underline"
+          onClick={() => setValues((current) => ({ ...current, [name]: profilePhone }))}
+        >
+          {t("form.usePhone", { phone: `${profilePhone.slice(0, 3)}-${profilePhone.slice(3)}` })}
+        </button>
+      ) : null}
       {/* Uncontrolled: after a save the page sends the stored choice back as its default, and the form resets to it. */}
       <span className="mt-1 flex items-center gap-2 text-sm">
         <CheckBox

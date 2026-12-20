@@ -15,6 +15,7 @@ const profile = {
   address: "Address",
   city: "City",
   postalCode: "Postal code",
+  postalCodeOptional: "Postal code (optional)",
   choose: "Choose",
   searchCountries: "Search countries",
   noMatches: "No matches.",
