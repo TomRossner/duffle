@@ -11,6 +11,7 @@ import { searchPlaces } from "@/lib/places";
 import { prisma } from "@/lib/prisma";
 import { planSeries, readScheduleWhen, repeatTimes } from "@/lib/schedule-when";
 import { acceptedMembers, currentUser, requireTrip } from "@/lib/trip-access";
+import { addTripCountries } from "@/lib/trip-countries";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 export async function searchPlacesAction(query: string) {
@@ -62,6 +63,8 @@ export async function createDestination(tripId: string, _: unknown, formData: Fo
       sortOrder: (last?.sortOrder ?? 0) + 1,
     },
   });
+  // A new place brings its country to the trip's flags.
+  await addTripCountries(tripId, trip.countries, [parsed.data]);
 
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/map`);
@@ -82,6 +85,7 @@ export async function updateDestination(tripId: string, destinationId: string, _
     // A new place makes its whole forecast wrong; new dates only the days it no longer covers.
     moved ? prisma.weatherDay.deleteMany({ where: { destinationId } }) : deleteStaleWeather(tripId),
   ]);
+  if (moved) await addTripCountries(tripId, trip.countries, [parsed.data]);
 
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/map`);

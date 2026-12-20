@@ -96,3 +96,25 @@ export async function geocodeAddress(address: string) {
   const country = data.results?.[0]?.address_components?.find((part) => part.types?.includes("country"))?.short_name?.toUpperCase();
   return { lat: location.lat, lng: location.lng, country: country && /^[A-Z]{2}$/.test(country) ? country : null };
 }
+
+/** The country (ISO code) a point is in, from Google's reverse geocoding, or null. A point's country doesn't change, so it's cached. */
+export async function countryAt(lat: number, lng: number) {
+  const key = serverKey();
+  if (!key || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const params = new URLSearchParams({ latlng: `${lat.toFixed(4)},${lng.toFixed(4)}`, result_type: "country", key });
+  try {
+    const response = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${params.toString()}`, {
+      next: { revalidate: 60 * 60 * 24 * 30 },
+      signal: AbortSignal.timeout(4_000),
+    });
+    if (!response.ok) {
+      await logGoogleError("Reverse geocoding", response);
+      return null;
+    }
+    const data = (await response.json()) as { results?: { address_components?: { short_name?: string; types?: string[] }[] }[] };
+    const code = data.results?.[0]?.address_components?.find((part) => part.types?.includes("country"))?.short_name?.toUpperCase();
+    return code && /^[A-Z]{2}$/.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}

@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { timingLabel } from "@/lib/timing-label";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { addTripCountries } from "@/lib/trip-countries";
 import { tripTiming } from "@/lib/trip-timing";
 
 export default async function TripLayout({
@@ -23,15 +24,20 @@ export default async function TripLayout({
   params: Promise<{ tripId: string }>;
 }) {
   const { tripId } = await params;
-  const { trip, membership } = await requireTrip(tripId);
+  const { trip: stored, membership } = await requireTrip(tripId);
   const [t, destinations, members, scheduleCount, activityCount, stayCount] = await Promise.all([
     getT("trips"),
-    prisma.destination.findMany({ where: { tripId }, select: { lat: true } }),
+    prisma.destination.findMany({ where: { tripId }, select: { lat: true, lng: true } }),
     acceptedMembers(tripId),
     prisma.scheduleItem.count({ where: { tripId } }),
     prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
     prisma.stay.count({ where: { tripId } }),
   ]);
+  // A trip with places but no countries (made before places brought theirs, or by the planner) gets them once.
+  const trip =
+    stored.countries.length === 0 && destinations.length > 0
+      ? { ...stored, countries: await addTripCountries(tripId, [], destinations) }
+      : stored;
   const season = tripSeason({ ...trip, destinations });
   const timing = tripTiming(trip.startDate, trip.endDate);
 
