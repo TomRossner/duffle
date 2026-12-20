@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BedDouble, Car, ExternalLink, Loader2, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, CalendarSearch, Car, ExternalLink, Loader2, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -11,7 +11,7 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDateLong, formatDateRange } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
-import { legDirections, isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
+import { bookingSearchUrl, legDirections, isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 import { airlineHost } from "@/lib/airline-sites";
@@ -193,7 +193,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
                     block.kind === "legs" ? (
                       <LegsCard key={blockIndex} category={block.category} legs={block.legs} travelers={travelers} t={t} />
                     ) : (
-                      <PlanLineRow key={blockIndex} line={block.line} travelers={travelers} t={t} />
+                      <PlanLineRow key={blockIndex} line={block.line} travelers={travelers} group={brief.data} t={t} />
                     ),
                   )}
                 </ul>
@@ -270,21 +270,28 @@ function LegsCard({ category, legs, travelers, t }: { category: LegKind; legs: L
   );
 }
 
-function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number; t: Translator<"planner"> }) {
+type Group = Pick<TripBrief, "adults" | "childAges">;
+
+function PlanLineRow({ line, travelers, group, t }: { line: PlanLine; travelers: number; group?: Group; t: Translator<"planner"> }) {
   const Icon = ICONS[line.category];
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES[line.category])} title={t(`plan.categories.${line.category === "other" ? "misc" : line.category}`)}>
         <Icon className="size-4" />
       </span>
-      <LineDetails line={line} travelers={travelers} t={t} />
+      <LineDetails line={line} travelers={travelers} group={group} t={t} />
     </li>
   );
 }
 
 /** A line's title and price, why it was picked, and its links. */
-function LineDetails({ line, travelers, t }: { line: PlanLine; travelers: number; t: Translator<"planner"> }) {
+function LineDetails({ line, travelers, group, t }: { line: PlanLine; travelers: number; group?: Group; t: Translator<"planner"> }) {
   const amount = lineTotal(line, travelers);
+  // Nothing here checks a stay's rooms, so a stay says so and offers the place's other stays for the same nights.
+  const otherStays =
+    line.category === "stay" && group && line.place && line.start && line.end
+      ? bookingSearchUrl(line.place, line.start.slice(0, 10), line.end.slice(0, 10), group.adults, group.childAges)
+      : null;
   // A flight shows its airline's logo even when the link is a flight search; anything else, its site's.
   const logoHost = (line.category === "flight" ? airlineHost(line) : null) ?? siteHost(line.url);
   return (
@@ -320,6 +327,16 @@ function LineDetails({ line, travelers, t }: { line: PlanLine; travelers: number
           ) : null}
           {isKnownHost(line.url) ? null : <span>{t("plan.unverified")}</span>}
         </div>
+        {otherStays ? (
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <CalendarSearch className="size-3.5 shrink-0" aria-hidden />
+            <span>{t("plan.availability")}</span>
+            <a href={otherStays} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+              {t("plan.otherStays", { place: line.place ?? "" })}
+              <ExternalLink className="size-3" />
+            </a>
+          </p>
+        ) : null}
       </div>
   );
 }

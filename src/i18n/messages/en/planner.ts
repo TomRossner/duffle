@@ -83,6 +83,8 @@ const planner = {
     outboundRide: "Outbound",
     returnRide: "Return",
     included: "In the fare above",
+    availability: "Rooms not checked for your dates.",
+    otherStays: "Other stays in {place}",
     about: "about",
     unverified: "Unverified link",
     source: "Source",

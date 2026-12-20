@@ -85,6 +85,8 @@ const planner: Translation<Messages["planner"]> = {
     outboundRide: "Aller",
     returnRide: "Retour",
     included: "Compris dans le tarif ci-dessus",
+    availability: "Disponibilité non vérifiée pour vos dates.",
+    otherStays: "Autres hébergements à {place}",
     about: "environ",
     unverified: "Lien non vérifié",
     source: "Source",
