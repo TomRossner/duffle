@@ -548,3 +548,23 @@ export function withPropertyLinks(option: PlanOption, brief: TripBrief): PlanOpt
     }),
   };
 }
+
+/* ----------------------------------------------------------------------------------------------------
+ * Live progress, read from the plan options while the agent is still writing them.
+ * -------------------------------------------------------------------------------------------------- */
+
+export type PlanProgress = {
+  /** thinking: weighing options before any output; searching; writing the next plan; fixing one the check sent back. */
+  stage: "thinking" | "searching" | "writing" | "fixing";
+  /** The latest web searches, newest last. */
+  searches: string[];
+  /** Each plan saved so far: its tier, title and the kinds of part it has. */
+  plans: { tier: string; title: string; parts: LineCategory[] }[];
+};
+
+export const EMPTY_PROGRESS: PlanProgress = { stage: "thinking", searches: [], plans: [] };
+
+/** A saved plan as the waiting screen lists it. */
+export function planSummary(option: PlanOption): PlanProgress["plans"][number] {
+  return { tier: option.tier, title: option.title, parts: [...new Set(option.lines.map((line) => line.category))] };
+}

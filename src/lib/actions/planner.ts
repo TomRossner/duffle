@@ -17,9 +17,11 @@ import {
   PlanOption,
   PURPOSES,
   TripBrief,
+  type PlanProgress,
   type PriceEstimate,
 } from "@/lib/planner";
 import { plannerConfigured, plannerModel, runPlanner } from "@/lib/planner-agent";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 
@@ -97,9 +99,22 @@ export async function startPlan(_: unknown, formData: FormData) {
 /** Runs the agent, or the links-only plan without a gateway or when the agent fails, and saves the result. */
 async function finishRun(planId: string, runId: string, brief: TripBrief, locale: Locale) {
   const started = Date.now();
+  // Progress for the waiting screen: saved at most every 1.5s, and the last one once the run ends.
+  let latest: PlanProgress | null = null;
+  let saved: PlanProgress | null = null;
+  let saving: Promise<unknown> = Promise.resolve();
+  const save = () => {
+    if (!latest || latest === saved) return;
+    saved = latest;
+    const progress = latest;
+    saving = saving.then(() => prisma.planRun.update({ where: { id: runId }, data: { progress } }).catch(() => null));
+  };
+  const timer = setInterval(save, 1500);
   const result = plannerConfigured()
-    ? await runPlanner(brief, locale)
+    ? await runPlanner(brief, locale, (progress) => (latest = progress)).finally(() => clearInterval(timer))
     : { options: [], toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "AI gateway not configured" };
+  clearInterval(timer);
+  await saving;
   const options = result.options.length > 0 ? result.options : linksOnlyOptions(brief, locale);
   await prisma.tripPlan.update({ where: { id: planId }, data: { options } });
   await prisma.planRun.update({
@@ -111,6 +126,7 @@ async function finishRun(planId: string, runId: string, brief: TripBrief, locale
       // ms > 0 marks the run finished, even when it took under a millisecond.
       ms: Math.max(1, Date.now() - started),
       error: result.error,
+      progress: Prisma.DbNull,
     },
   });
 }

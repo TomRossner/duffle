@@ -11,7 +11,7 @@ import { createTripFromPlan, retryPlan } from "@/lib/actions/planner";
 export function PlanPoller() {
   const router = useRouter();
   useEffect(() => {
-    const timer = window.setInterval(() => router.refresh(), 4000);
+    const timer = window.setInterval(() => router.refresh(), 2000);
     return () => window.clearInterval(timer);
   }, [router]);
   return null;

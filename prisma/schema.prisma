@@ -908,6 +908,8 @@ model PlanRun {
   outputTokens Int       @default(0)
   ms           Int       @default(0)
   error        String?
+  /// What the agent is doing now, for the waiting screen (PlanProgress). Null once finished.
+  progress     Json?
   createdAt    DateTime  @default(now())
   plan         TripPlan? @relation(fields: [planId], references: [id], onDelete: Cascade)
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,0 +1,1 @@
+ALTER TABLE "PlanRun" ADD COLUMN "progress" JSONB;

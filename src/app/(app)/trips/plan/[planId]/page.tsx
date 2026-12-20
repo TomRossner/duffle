@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { CreateTripFromPlanButton, PlanPoller, RetryPlanButton } from "@/components/plan-actions";
 import { PlanCarousel } from "@/components/plan-carousel";
+import { PlanProgressSteps } from "@/components/plan-progress";
+import { webSearchConfigured } from "@/lib/planner-agent";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDateRange } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
-import { isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine } from "@/lib/planner";
+import { isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 import { formatMoney } from "@/lib/utils";
@@ -92,6 +94,12 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="font-heading text-lg font-semibold">{t("plan.planning")}</p>
           <p className="max-w-md text-sm text-muted-foreground">{t("plan.planningHint")}</p>
+          <PlanProgressSteps
+            progress={(run?.progress as PlanProgress | null) ?? null}
+            brief={brief.data}
+            searchOn={webSearchConfigured()}
+            t={t}
+          />
         </div>
       ) : null}
 

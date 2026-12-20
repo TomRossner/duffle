@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   bookingSearchUrl,
+  planSummary,
   isKnownHost,
   lineTotal,
   linksOnlyOptions,
@@ -167,4 +168,9 @@ test("a priced stay needs its property, and links to a search for it with the da
   // The property's own Booking.com page, found by search, is kept.
   const found = { ...named, lines: [named.lines[0], { ...named.lines[1], url: "https://www.booking.com/hotel/bg/strazhite.html" }] };
   assert.equal(withPropertyLinks(found, brief).lines[1].url, "https://www.booking.com/hotel/bg/strazhite.html");
+});
+
+test("a saved plan is summed up by its tier, title and kinds of part", () => {
+  const summary = planSummary(option([flight("2027-01-10T07:00", "2027-01-10T09:30"), stay("2027-01-10T15:00", "2027-01-17T11:00"), flight("2027-01-17T10:00", "2027-01-17T13:00")]));
+  assert.deepEqual(summary, { tier: "budget", title: "Bansko ski week", parts: ["flight", "stay"] });
 });
