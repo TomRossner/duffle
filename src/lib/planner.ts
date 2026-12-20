@@ -626,11 +626,11 @@ export function planSummary(option: PlanOption): PlanProgress["plans"][number] {
 }
 
 /**
- * Each flight line's direction, in order: "outbound" if it leaves in the first half of the trip, else
- * "return". A flight with no time counts by its place among the flights (first half out, rest back).
+ * The direction of each line of one kind (flights, or transfers), in order: "outbound" if it leaves in the
+ * first half of the trip, else "return". One with no time counts by its place among them (first half out).
  */
-export function flightDirections(option: PlanOption): ("outbound" | "return")[] {
-  const flights = option.lines.filter((line) => line.category === "flight");
+export function legDirections(option: PlanOption, category: LineCategory = "flight"): ("outbound" | "return")[] {
+  const flights = option.lines.filter((line) => line.category === category);
   const start = Date.parse(`${option.startDate.slice(0, 10)}T00:00:00Z`);
   const end = Date.parse(`${option.endDate.slice(0, 10)}T00:00:00Z`);
   const middle = (start + end) / 2;

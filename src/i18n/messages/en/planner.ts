@@ -80,6 +80,8 @@ const planner = {
     estimate: "Estimate",
     outbound: "Outbound",
     return: "Return",
+    outboundRide: "Outbound",
+    returnRide: "Return",
     included: "In the fare above",
     about: "about",
     unverified: "Unverified link",

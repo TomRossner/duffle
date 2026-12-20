@@ -14,7 +14,7 @@ import {
   type PlanLine,
   withPropertyLinks,
   pickBookingPage,
-  flightDirections,
+  legDirections,
 } from "./planner.ts";
 
 const brief = TripBrief.parse({
@@ -198,7 +198,8 @@ test("flights in the first half of the trip go there, the rest come back", () =>
     stay("2027-01-10T15:00", "2027-01-17T11:00"),
     flight("2027-01-17T12:00", "2027-01-17T15:00"),
   ]);
-  assert.deepEqual(flightDirections(trip), ["outbound", "return"]);
+  assert.deepEqual(legDirections(trip), ["outbound", "return"]);
   const untimed = { ...trip, lines: trip.lines.map((line) => ({ ...line, start: undefined })) };
-  assert.deepEqual(flightDirections(untimed), ["outbound", "return"]);
+  assert.deepEqual(legDirections(untimed), ["outbound", "return"]);
+  assert.deepEqual(legDirections(trip, "transfer"), []);
 });

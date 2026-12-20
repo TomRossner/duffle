@@ -1,4 +1,4 @@
-import { ArrowLeft, BedDouble, Car, ExternalLink, Loader2, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, Car, ExternalLink, Loader2, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -11,7 +11,7 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDateLong, formatDateRange } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
-import { flightDirections, isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
+import { legDirections, isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 import { airlineHost } from "@/lib/airline-sites";
@@ -190,8 +190,8 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
                 </header>
                 <ul className="grid gap-2">
                   {planBlocks(option).map((block, blockIndex) =>
-                    block.kind === "flights" ? (
-                      <FlightsCard key={blockIndex} legs={block.legs} travelers={travelers} t={t} />
+                    block.kind === "legs" ? (
+                      <LegsCard key={blockIndex} category={block.category} legs={block.legs} travelers={travelers} t={t} />
                     ) : (
                       <PlanLineRow key={blockIndex} line={block.line} travelers={travelers} t={t} />
                     ),
@@ -215,42 +215,50 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   );
 }
 
-type FlightLeg = { line: PlanLine; direction: "outbound" | "return" };
-type PlanBlock = { kind: "line"; line: PlanLine } | { kind: "flights"; legs: FlightLeg[] };
+/** Kinds of line that go there and back, so they share one card. */
+const LEG_KINDS = ["flight", "transfer"] as const;
+type LegKind = (typeof LEG_KINDS)[number];
+type Leg = { line: PlanLine; direction: "outbound" | "return" };
+type PlanBlock = { kind: "line"; line: PlanLine } | { kind: "legs"; category: LegKind; legs: Leg[] };
 
-/** The plan's lines as shown: every flight together in one card where the first flight was, the rest as they are. */
+const isLegKind = (category: LineCategory): category is LegKind => (LEG_KINDS as readonly string[]).includes(category);
+
+/** The plan's lines as shown: all flights in one card, all transfers in another, each where its first line was. */
 function planBlocks(option: PlanOption): PlanBlock[] {
-  const directions = flightDirections(option);
-  const legs: FlightLeg[] = [];
+  const groups = new Map(LEG_KINDS.map((category) => [category, { directions: legDirections(option, category), legs: [] as Leg[] }]));
   const blocks: PlanBlock[] = [];
   for (const line of option.lines) {
-    if (line.category !== "flight") {
+    if (!isLegKind(line.category)) {
       blocks.push({ kind: "line", line });
       continue;
     }
-    if (legs.length === 0) blocks.push({ kind: "flights", legs });
-    legs.push({ line, direction: directions[legs.length] });
+    const group = groups.get(line.category)!;
+    if (group.legs.length === 0) blocks.push({ kind: "legs", category: line.category, legs: group.legs });
+    group.legs.push({ line, direction: group.directions[group.legs.length] });
   }
   // Way there first, then the way back, each in time order.
-  legs.sort((a, b) => (a.direction === b.direction ? (a.line.start ?? "").localeCompare(b.line.start ?? "") : a.direction === "outbound" ? -1 : 1));
+  for (const { legs } of groups.values()) {
+    legs.sort((a, b) => (a.direction === b.direction ? (a.line.start ?? "").localeCompare(b.line.start ?? "") : a.direction === "outbound" ? -1 : 1));
+  }
   return blocks;
 }
 
-/** All of a plan's flights in one card: the way there, a divider, then the way back. */
-function FlightsCard({ legs, travelers, t }: { legs: FlightLeg[]; travelers: number; t: Translator<"planner"> }) {
+/** One kind's lines there and back in one card: the way there, a divider, then the way back. */
+function LegsCard({ category, legs, travelers, t }: { category: LegKind; legs: Leg[]; travelers: number; t: Translator<"planner"> }) {
+  const Icon = ICONS[category];
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES.flight)} title={t("plan.categories.flight")}>
-        <Plane className="size-4 rtl:-scale-x-100" />
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES[category])} title={t(`plan.categories.${category}`)}>
+        <Icon className={cn("size-4", category === "flight" && "rtl:-scale-x-100")} />
       </span>
       <div className="grid min-w-0 flex-1 divide-y divide-foreground/10">
         {legs.map(({ line, direction }, index) => {
-          const DirectionIcon = direction === "outbound" ? PlaneTakeoff : PlaneLanding;
+          const DirectionIcon = category === "flight" ? (direction === "outbound" ? PlaneTakeoff : PlaneLanding) : direction === "outbound" ? ArrowRight : ArrowLeft;
           return (
             <div key={index} className="grid gap-1 py-3 first:pt-0 last:pb-0">
               <span className={cn("inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase", direction === "outbound" ? "text-primary" : "text-info")}>
                 <DirectionIcon className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                {t(`plan.${direction}`)}
+                {t(category === "flight" ? `plan.${direction}` : `plan.${direction}Ride`)}
                 {line.start ? <span className="font-normal tracking-normal normal-case text-muted-foreground">· {formatDateLong(day(line.start), t.locale)}</span> : null}
               </span>
               <LineDetails line={line} travelers={travelers} t={t} />

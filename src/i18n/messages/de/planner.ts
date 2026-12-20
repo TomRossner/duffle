@@ -82,6 +82,8 @@ const planner: Translation<Messages["planner"]> = {
     estimate: "Schätzung",
     outbound: "Hinflug",
     return: "Rückflug",
+    outboundRide: "Hinfahrt",
+    returnRide: "Rückfahrt",
     included: "Im Preis oben enthalten",
     about: "ca.",
     unverified: "Ungeprüfter Link",
