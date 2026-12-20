@@ -624,3 +624,19 @@ export function planSummary(option: PlanOption): PlanProgress["plans"][number] {
     ...(option.forPlace ? { place: option.forPlace } : {}),
   };
 }
+
+/**
+ * Each flight line's direction, in order: "outbound" if it leaves in the first half of the trip, else
+ * "return". A flight with no time counts by its place among the flights (first half out, rest back).
+ */
+export function flightDirections(option: PlanOption): ("outbound" | "return")[] {
+  const flights = option.lines.filter((line) => line.category === "flight");
+  const start = Date.parse(`${option.startDate.slice(0, 10)}T00:00:00Z`);
+  const end = Date.parse(`${option.endDate.slice(0, 10)}T00:00:00Z`);
+  const middle = (start + end) / 2;
+  return flights.map((line, index) => {
+    const leaves = line.start ? Date.parse(`${line.start.slice(0, 10)}T00:00:00Z`) : NaN;
+    if (Number.isNaN(leaves) || Number.isNaN(middle)) return index < flights.length / 2 ? "outbound" : "return";
+    return leaves <= middle ? "outbound" : "return";
+  });
+}

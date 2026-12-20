@@ -1,4 +1,4 @@
-import { ArrowLeft, BedDouble, Car, ExternalLink, Loader2, Plane, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
+import { ArrowLeft, BedDouble, Car, ExternalLink, Loader2, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -9,12 +9,13 @@ import { webSearchConfigured } from "@/lib/planner-agent";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import { formatDateRange } from "@/lib/dates";
+import { formatDateLong, formatDateRange } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
-import { isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
+import { flightDirections, isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
-import { formatMoney } from "@/lib/utils";
+import { airlineHost } from "@/lib/airline-sites";
+import { cn, formatMoney } from "@/lib/utils";
 
 const ICONS: Record<LineCategory, React.ComponentType<{ className?: string }>> = {
   flight: Plane,
@@ -25,6 +26,26 @@ const ICONS: Record<LineCategory, React.ComponentType<{ className?: string }>> =
   extra: Ticket,
   other: Sparkles,
 };
+
+/** Each kind of line in the colour it has on the trip's schedule: flights sky, stays violet, transfers amber. */
+const TONES: Record<LineCategory, string> = {
+  flight: "tone-sky",
+  stay: "tone-violet",
+  transfer: "tone-amber",
+  car: "tone-orange",
+  train: "tone-cyan",
+  extra: "tone-emerald",
+  other: "tone-slate",
+};
+
+/** The site a link goes to, for its icon: "booking.com" from "https://www.booking.com/hotel/…". */
+function siteHost(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
 
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
@@ -168,9 +189,13 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
                   </div>
                 </header>
                 <ul className="grid gap-2">
-                  {option.lines.map((line, lineIndex) => (
-                    <PlanLineRow key={lineIndex} line={line} travelers={travelers} t={t} />
-                  ))}
+                  {planBlocks(option).map((block, blockIndex) =>
+                    block.kind === "flights" ? (
+                      <FlightsCard key={blockIndex} legs={block.legs} travelers={travelers} t={t} />
+                    ) : (
+                      <PlanLineRow key={blockIndex} line={block.line} travelers={travelers} t={t} />
+                    ),
+                  )}
                 </ul>
                 {plan.tripId ? null : (
                   <div className="flex justify-end">
@@ -190,14 +215,71 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   );
 }
 
-function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number; t: Translator<"planner"> }) {
-  const Icon = ICONS[line.category];
-  const amount = lineTotal(line, travelers);
+type FlightLeg = { line: PlanLine; direction: "outbound" | "return" };
+type PlanBlock = { kind: "line"; line: PlanLine } | { kind: "flights"; legs: FlightLeg[] };
+
+/** The plan's lines as shown: every flight together in one card where the first flight was, the rest as they are. */
+function planBlocks(option: PlanOption): PlanBlock[] {
+  const directions = flightDirections(option);
+  const legs: FlightLeg[] = [];
+  const blocks: PlanBlock[] = [];
+  for (const line of option.lines) {
+    if (line.category !== "flight") {
+      blocks.push({ kind: "line", line });
+      continue;
+    }
+    if (legs.length === 0) blocks.push({ kind: "flights", legs });
+    legs.push({ line, direction: directions[legs.length] });
+  }
+  // Way there first, then the way back, each in time order.
+  legs.sort((a, b) => (a.direction === b.direction ? (a.line.start ?? "").localeCompare(b.line.start ?? "") : a.direction === "outbound" ? -1 : 1));
+  return blocks;
+}
+
+/** All of a plan's flights in one card: the way there, a divider, then the way back. */
+function FlightsCard({ legs, travelers, t }: { legs: FlightLeg[]; travelers: number; t: Translator<"planner"> }) {
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary" title={t(`plan.categories.${line.category === "other" ? "misc" : line.category}`)}>
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES.flight)} title={t("plan.categories.flight")}>
+        <Plane className="size-4 rtl:-scale-x-100" />
+      </span>
+      <div className="grid min-w-0 flex-1 divide-y divide-foreground/10">
+        {legs.map(({ line, direction }, index) => {
+          const DirectionIcon = direction === "outbound" ? PlaneTakeoff : PlaneLanding;
+          return (
+            <div key={index} className="grid gap-1 py-3 first:pt-0 last:pb-0">
+              <span className={cn("inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase", direction === "outbound" ? "text-primary" : "text-info")}>
+                <DirectionIcon className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                {t(`plan.${direction}`)}
+                {line.start ? <span className="font-normal tracking-normal normal-case text-muted-foreground">· {formatDateLong(day(line.start), t.locale)}</span> : null}
+              </span>
+              <LineDetails line={line} travelers={travelers} t={t} />
+            </div>
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number; t: Translator<"planner"> }) {
+  const Icon = ICONS[line.category];
+  return (
+    <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES[line.category])} title={t(`plan.categories.${line.category === "other" ? "misc" : line.category}`)}>
         <Icon className="size-4" />
       </span>
+      <LineDetails line={line} travelers={travelers} t={t} />
+    </li>
+  );
+}
+
+/** A line's title and price, why it was picked, and its links. */
+function LineDetails({ line, travelers, t }: { line: PlanLine; travelers: number; t: Translator<"planner"> }) {
+  const amount = lineTotal(line, travelers);
+  // A flight shows its airline's logo even when the link is a flight search; anything else, its site's.
+  const logoHost = (line.category === "flight" ? airlineHost(line) : null) ?? siteHost(line.url);
+  return (
       <div className="grid min-w-0 flex-1 gap-0.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <span className="font-medium">
@@ -208,11 +290,17 @@ function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number
               <Approx show={line.price.kind === "estimate"} />
               {formatMoney(amount, line.price.currency, t.locale)}
             </span>
+          ) : line.priceIncluded ? (
+            <span className="text-xs text-muted-foreground">{t("plan.included")}</span>
           ) : null}
         </div>
         <p className="text-sm text-muted-foreground">{line.why}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <a href={line.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <a href={line.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
+            {logoHost ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a 16px icon from our own route; next/image adds nothing here
+              <img src={`/api/site-icon?host=${encodeURIComponent(logoHost)}`} alt="" width={16} height={16} loading="lazy" className="size-4 shrink-0 rounded-[3px] bg-white object-contain" />
+            ) : null}
             {line.provider}
             <ExternalLink className="size-3" />
           </a>
@@ -225,6 +313,5 @@ function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number
           {isKnownHost(line.url) ? null : <span>{t("plan.unverified")}</span>}
         </div>
       </div>
-    </li>
   );
 }

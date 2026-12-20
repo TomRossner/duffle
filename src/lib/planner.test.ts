@@ -14,6 +14,7 @@ import {
   type PlanLine,
   withPropertyLinks,
   pickBookingPage,
+  flightDirections,
 } from "./planner.ts";
 
 const brief = TripBrief.parse({
@@ -189,4 +190,15 @@ test("a stay's Booking.com page is only taken from a result that names the prope
 test("a saved plan is summed up by its tier, title and kinds of part", () => {
   const summary = planSummary(option([flight("2027-01-10T07:00", "2027-01-10T09:30"), stay("2027-01-10T15:00", "2027-01-17T11:00"), flight("2027-01-17T10:00", "2027-01-17T13:00")]));
   assert.deepEqual(summary, { tier: "budget", title: "Bansko ski week", parts: ["flight", "stay"] });
+});
+
+test("flights in the first half of the trip go there, the rest come back", () => {
+  const trip = option([
+    flight("2027-01-10T07:00", "2027-01-10T09:30"),
+    stay("2027-01-10T15:00", "2027-01-17T11:00"),
+    flight("2027-01-17T12:00", "2027-01-17T15:00"),
+  ]);
+  assert.deepEqual(flightDirections(trip), ["outbound", "return"]);
+  const untimed = { ...trip, lines: trip.lines.map((line) => ({ ...line, start: undefined })) };
+  assert.deepEqual(flightDirections(untimed), ["outbound", "return"]);
 });
