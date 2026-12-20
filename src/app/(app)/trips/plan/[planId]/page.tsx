@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { CreateTripFromPlanButton, PlanPoller, RetryPlanButton } from "@/components/plan-actions";
+import { PlanCarousel } from "@/components/plan-carousel";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
@@ -69,6 +70,8 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   const travelers = travelerCount(brief.data);
   const currency = brief.data.budget.currency;
   const money = (amount: number) => formatMoney(amount, currency, t.locale);
+  // Whole amounts for the plan switcher, where space is tight on a phone.
+  const roundMoney = new Intl.NumberFormat(t.locale, { style: "currency", currency, maximumFractionDigits: 0 });
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6">
@@ -110,8 +113,14 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
         </div>
       ) : null}
 
-      {!running
-        ? options.map((option, index) => {
+      {!running && options.length > 0 ? (
+        <PlanCarousel
+          labels={options.map((option, index) => ({
+            tier: t(`plan.tiers.${option.tier}`),
+            title: option.title,
+            total: totals[index].priced > 0 ? roundMoney.format(totals[index].total) : null,
+          }))}
+          slides={options.map((option, index) => {
             const { total, partial, priced } = totals[index];
             const nights = nightsBetween(option.startDate, option.endDate);
             return (
@@ -151,8 +160,9 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
                 )}
               </section>
             );
-          })
-        : null}
+          })}
+        />
+      ) : null}
 
       {options.length > 0 && !running ? <p className="text-xs text-muted-foreground">{t("plan.disclaimer")}</p> : null}
 

@@ -91,6 +91,9 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "Los precios son estimaciones y pueden cambiar. No se reserva nada: reserva cada parte en la web del proveedor y luego pulsa Ya reservado en tu viaje.",
     summary: "{travelers} viajeros desde {origin}",
     back: "Cambiar la descripción",
+    previous: "Plan anterior",
+    next: "Plan siguiente",
+    position: "Plan {current} de {count}",
   },
   tasks: {
     flights: "Reservar los vuelos",

@@ -91,6 +91,9 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "המחירים הם הערכות ועשויים להשתנות. שום דבר לא מוזמן: הזמינו כל חלק באתר של הספק, ואז לחצו על \"הזמנתי\" בטיול.",
     summary: "{travelers} מטיילים מ{origin}",
     back: "שינוי הבקשה",
+    previous: "התוכנית הקודמת",
+    next: "התוכנית הבאה",
+    position: "תוכנית {current} מתוך {count}",
   },
   tasks: {
     flights: "הזמנת הטיסות",

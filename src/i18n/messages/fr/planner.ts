@@ -91,6 +91,9 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "Les prix sont des estimations et peuvent changer. Rien n'est réservé : réservez chaque élément sur le site du prestataire, puis touchez « C'est réservé » dans votre voyage.",
     summary: "{travelers} voyageurs au départ de {origin}",
     back: "Modifier la demande",
+    previous: "Plan précédent",
+    next: "Plan suivant",
+    position: "Plan {current} sur {count}",
   },
   tasks: {
     flights: "Réserver les vols",

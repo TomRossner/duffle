@@ -91,6 +91,9 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "Die Preise sind Schätzungen und können sich ändern. Gebucht ist nichts: Buche jeden Teil auf der Seite des Anbieters und tippe dann in deiner Reise auf „Gebucht“.",
     summary: "{travelers} Reisende ab {origin}",
     back: "Angaben ändern",
+    previous: "Vorheriger Plan",
+    next: "Nächster Plan",
+    position: "Plan {current} von {count}",
   },
   tasks: {
     flights: "Flüge buchen",

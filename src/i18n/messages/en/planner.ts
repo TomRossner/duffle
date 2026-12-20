@@ -89,6 +89,9 @@ const planner = {
     disclaimer: "Prices are estimates and can change. Nothing is booked: book each part on the provider's site, then tap Booked it in your trip.",
     summary: "{travelers} travelers from {origin}",
     back: "Change the brief",
+    previous: "Previous plan",
+    next: "Next plan",
+    position: "Plan {current} of {count}",
   },
   tasks: {
     flights: "Book the flights",
