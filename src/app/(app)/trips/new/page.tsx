@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { createTrip } from "@/lib/actions/trips";
 import { CopyTripDialog } from "@/components/copy-trip-dialog";
+import { FocusOnWideScreens } from "@/components/focus-on-wide-screens";
 import { formatDateRange } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
@@ -93,7 +94,8 @@ export default async function NewTripPage() {
         <SeasonPreview />
         <FormSection id="trip-basics" step={1} icon={Sparkles} title={t("newTrip.basics")} hint={t("newTrip.basicsHint")}>
           <Field label={t("newTrip.tripName")}>
-            <Input name="name" placeholder={t("newTrip.namePlaceholder")} minLength={2} autoComplete="off" autoFocus required />
+            <Input id="trip-name" name="name" placeholder={t("newTrip.namePlaceholder")} minLength={2} autoComplete="off" required />
+            <FocusOnWideScreens id="trip-name" />
           </Field>
           <TripDatesFields />
         </FormSection>
