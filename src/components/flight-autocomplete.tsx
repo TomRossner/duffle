@@ -1,7 +1,7 @@
 "use client";
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AirlineLogo } from "@/components/airline-logo";
 import { CountryFlag } from "@/components/country-flag";
 import { Input } from "@/components/ui/input";
@@ -118,6 +118,11 @@ function SuggestInput<T>({
   const [later, setLater] = useState<{ query: string; items: T[] } | null>(null);
   const local = items ? match(items, value) : [];
   const suggestions = local.length > 0 ? local : later?.query === value ? later.items : [];
+  // The suggestion the list has highlighted: it looks chosen, so leaving the field with Tab takes it.
+  const highlighted = useRef<T | undefined>(undefined);
+  const choose = (item: T | undefined) => {
+    if (item !== undefined && toValue(item) !== value) setValue(toValue(item));
+  };
 
   useEffect(() => {
     if (!items || !fallback || match(items, value).length > 0) return;
@@ -161,6 +166,9 @@ function SuggestInput<T>({
       filteredItems={suggestions}
       itemToStringValue={toValue}
       autoHighlight
+      onItemHighlighted={(item) => {
+        highlighted.current = item;
+      }}
     >
       <div className="relative">
         <Autocomplete.Input
@@ -170,6 +178,13 @@ function SuggestInput<T>({
           title={end ? value : undefined}
           onFocus={() => {
             if (!items) void load().then(setItems);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Tab" && !event.shiftKey && suggestions.length > 0) choose(highlighted.current ?? suggestions[0]);
+          }}
+          onBlur={() => {
+            // Typed "tel a" and clicked away with one airport suggested: that airport is what was meant.
+            if (suggestions.length === 1) choose(suggestions[0]);
           }}
         />
         {end ? (
