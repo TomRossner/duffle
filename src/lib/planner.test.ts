@@ -13,6 +13,7 @@ import {
   TripBrief,
   type PlanLine,
   withPropertyLinks,
+  pickBookingPage,
 } from "./planner.ts";
 
 const brief = TripBrief.parse({
@@ -165,9 +166,24 @@ test("a priced stay needs its property, and links to a search for it with the da
   assert.equal(url.searchParams.get("checkout"), "2027-01-17");
   assert.equal(url.searchParams.get("group_adults"), "4");
 
-  // The property's own Booking.com page, found by search, is kept.
-  const found = { ...named, lines: [named.lines[0], { ...named.lines[1], url: "https://www.booking.com/hotel/bg/strazhite.html" }] };
-  assert.equal(withPropertyLinks(found, brief).lines[1].url, "https://www.booking.com/hotel/bg/strazhite.html");
+  // The property's own Booking.com page is kept, in the default language, with the dates added.
+  const found = { ...named, lines: [named.lines[0], { ...named.lines[1], url: "https://www.booking.com/hotel/bg/strazhite.en-gb.html?aid=1" }] };
+  const page = new URL(withPropertyLinks(found, brief).lines[1].url);
+  assert.equal(page.origin + page.pathname, "https://www.booking.com/hotel/bg/strazhite.html");
+  assert.equal(page.searchParams.get("checkin"), "2027-01-10");
+  assert.equal(page.searchParams.get("group_adults"), "4");
+  assert.equal(page.searchParams.get("ss"), null);
+});
+
+test("a stay's Booking.com page is only taken from a result that names the property", () => {
+  const results = [
+    { url: "https://www.booking.com/searchresults.html?ss=Val+Thorens", title: "Hotels in Val Thorens" },
+    { url: "https://www.booking.com/hotel/fr/le-val-thorens.html", title: "Le Val Thorens, Val Thorens – Updated prices" },
+    { url: "https://www.booking.com/hotel/fr/fitz-roy.en-gb.html", title: "Hôtel Fitz Roy, Val Thorens – Updated 2027 Prices" },
+  ];
+  assert.equal(pickBookingPage(results, "Hôtel Fitz Roy"), "https://www.booking.com/hotel/fr/fitz-roy.en-gb.html");
+  assert.equal(pickBookingPage(results, "Hotel Le Sherpa"), null);
+  assert.equal(pickBookingPage([{ url: "https://www.booking.com/hotel/fr/fitz-roy-evil.html.example.com/x" }], "Fitz Roy"), null);
 });
 
 test("a saved plan is summed up by its tier, title and kinds of part", () => {

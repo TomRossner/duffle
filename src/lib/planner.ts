@@ -530,8 +530,52 @@ function isBookingUrl(url: string) {
 }
 
 /** Is this a Booking.com page for one property (booking.com/hotel/...), rather than a search? */
-function isBookingPropertyPage(url: string) {
-  return isBookingUrl(url) && new URL(url).pathname.startsWith("/hotel/");
+/** A property's own Booking.com page: /hotel/<country>/<name>.html, maybe with a language (.en-gb.html). */
+const BOOKING_PAGE = /^\/hotel\/([a-z]{2})\/([a-z0-9-]+)(?:\.[a-z]{2}(?:-[a-z]{2})?)?\.html$/i;
+
+export function isBookingPropertyPage(url: string) {
+  return isBookingUrl(url) && BOOKING_PAGE.test(new URL(url).pathname);
+}
+
+/** A property's Booking.com page, in the site's default language, with the stay's dates and group filled in. */
+export function bookingPropertyUrl(pageUrl: string, checkIn: string, checkOut: string, adults: number, childAges: number[]) {
+  const match = new URL(pageUrl).pathname.match(BOOKING_PAGE);
+  if (!match) return pageUrl;
+  const search = new URL(bookingSearchUrl("x", checkIn, checkOut, adults, childAges)).searchParams;
+  search.delete("ss");
+  return `https://www.booking.com/hotel/${match[1].toLowerCase()}/${match[2].toLowerCase()}.html?${search.toString()}`;
+}
+
+const nameWords = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length > 2 && !["hotel", "the", "and", "residence", "apartments", "chalet", "resort", "spa"].includes(word));
+
+/**
+ * The search result that is this property's own Booking.com page, or null. It must be a property page
+ * whose title or address names the property (most of its distinctive words), so a page for another
+ * hotel in the same town isn't taken for it.
+ */
+export function pickBookingPage(results: { url?: string; title?: string }[], property: string) {
+  const wanted = nameWords(property);
+  if (wanted.length === 0) return null;
+  for (const result of results) {
+    if (!result.url) continue;
+    let page: boolean;
+    try {
+      page = isBookingPropertyPage(result.url);
+    } catch {
+      continue;
+    }
+    if (!page) continue;
+    const seen = new Set(nameWords(`${result.title ?? ""} ${new URL(result.url).pathname.replace(/[-/.]/g, " ")}`));
+    const matched = wanted.filter((word) => seen.has(word)).length;
+    if (matched >= Math.ceil(wanted.length * 0.6)) return result.url;
+  }
+  return null;
 }
 
 /**
@@ -545,9 +589,11 @@ export function withPropertyLinks(option: PlanOption, brief: TripBrief): PlanOpt
     lines: option.lines.map((line) => {
       if (line.category !== "stay" || !line.property || !line.start || !line.end) return line;
       if (!/booking/i.test(line.provider) && !isBookingUrl(line.url)) return line;
-      if (isBookingPropertyPage(line.url)) return line;
+      const checkIn = line.start.slice(0, 10);
+      const checkOut = line.end.slice(0, 10);
+      if (isBookingPropertyPage(line.url)) return { ...line, url: bookingPropertyUrl(line.url, checkIn, checkOut, brief.adults, brief.childAges) };
       const search = line.place && !line.property.toLowerCase().includes(line.place.toLowerCase()) ? `${line.property}, ${line.place}` : line.property;
-      return { ...line, url: bookingSearchUrl(search, line.start.slice(0, 10), line.end.slice(0, 10), brief.adults, brief.childAges) };
+      return { ...line, url: bookingSearchUrl(search, checkIn, checkOut, brief.adults, brief.childAges) };
     }),
   };
 }

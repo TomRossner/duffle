@@ -4,11 +4,14 @@ import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { convertToBase } from "@/lib/fx";
 import {
+  bookingPropertyUrl,
   briefWindow,
   EMPTY_PROGRESS,
   isKnownHost,
   lineTotal,
+  isBookingPropertyPage,
   optionProblems,
+  pickBookingPage,
   planSummary,
   PlanOption,
   travelerCount,
@@ -128,6 +131,8 @@ async function runForPlace(
   let searches = 0;
   const canSearch = webSearchConfigured();
   let done = false;
+  // Each stay's Booking.com page, looked up once per run.
+  const pages = new Map<string, Promise<string | null>>();
   const progress: PlanProgress = { ...EMPTY_PROGRESS, searches: [], plans: [] };
   const report = (change: Partial<PlanProgress>) => {
     Object.assign(progress, change);
@@ -162,7 +167,8 @@ async function runForPlace(
           return { ok: false as const, problems };
         }
         // A re-saved tier replaces the earlier one.
-        const saved = { ...withPropertyLinks(option, brief), ...(place ? { forPlace: place } : {}) };
+        const linked = withPropertyLinks(option, brief);
+        const saved = { ...(canSearch ? await withBookingPages(linked, brief, pages) : linked), ...(place ? { forPlace: place } : {}) };
         const at = run.options.findIndex((existing) => existing.tier === option.tier && option.tier !== "custom");
         if (at >= 0) run.options[at] = saved;
         else if (run.options.length < 3) run.options.push(saved);
@@ -243,6 +249,50 @@ async function overBudget(option: PlanOption, brief: TripBrief) {
 }
 
 type TavilyResult = { title?: string; url?: string; content?: string };
+
+/**
+ * Points each Booking.com stay at the property's own page when a search finds it, with the dates and
+ * group filled in. The app does this lookup itself, not the agent, so the link is a page that exists,
+ * never a guessed address. A stay it can't find keeps its search link.
+ */
+async function withBookingPages(option: PlanOption, brief: TripBrief, pages: Map<string, Promise<string | null>>): Promise<PlanOption> {
+  const lines = await Promise.all(
+    option.lines.map(async (line) => {
+      if (line.category !== "stay" || !line.property || !line.start || !line.end) return line;
+      let current: URL;
+      try {
+        current = new URL(line.url);
+      } catch {
+        return line;
+      }
+      if (!current.hostname.endsWith("booking.com") || isBookingPropertyPage(line.url)) return line;
+      const key = `${line.property}|${line.place ?? ""}`.toLowerCase();
+      if (!pages.has(key)) pages.set(key, findBookingPage(line.property, line.place));
+      const page = await pages.get(key)!;
+      if (!page) return line;
+      return { ...line, url: bookingPropertyUrl(page, line.start.slice(0, 10), line.end.slice(0, 10), brief.adults, brief.childAges) };
+    }),
+  );
+  return { ...option, lines };
+}
+
+/** The property's own Booking.com page, from a search limited to booking.com, or null. */
+async function findBookingPage(property: string, place: string | undefined) {
+  try {
+    const response = await fetch("https://api.tavily.com/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.TAVILY_API_KEY?.trim()}` },
+      body: JSON.stringify({ query: [property, place].filter(Boolean).join(" "), search_depth: "basic", max_results: 5, include_domains: ["booking.com"] }),
+      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { results?: TavilyResult[] };
+    return pickBookingPage(data.results ?? [], property);
+  } catch {
+    return null;
+  }
+}
 
 /** One Tavily search, trimmed to what the agent needs. */
 async function tavilySearch(query: string) {
