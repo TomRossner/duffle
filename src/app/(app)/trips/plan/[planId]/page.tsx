@@ -223,7 +223,10 @@ type PlanBlock = { kind: "line"; line: PlanLine } | { kind: "legs"; category: Le
 
 const isLegKind = (category: LineCategory): category is LegKind => (LEG_KINDS as readonly string[]).includes(category);
 
-/** The plan's lines as shown: all flights in one card, all transfers in another, each where its first line was. */
+/** Cards in the order of the trip itself: getting there, from the airport, where you sleep, then the rest. */
+const ORDER: Record<LineCategory, number> = { flight: 0, train: 1, transfer: 2, car: 3, stay: 4, extra: 5, other: 6 };
+
+/** The plan's lines as shown: all flights in one card, all transfers in another, in trip order (ORDER). */
 function planBlocks(option: PlanOption): PlanBlock[] {
   const groups = new Map(LEG_KINDS.map((category) => [category, { directions: legDirections(option, category), legs: [] as Leg[] }]));
   const blocks: PlanBlock[] = [];
@@ -236,6 +239,8 @@ function planBlocks(option: PlanOption): PlanBlock[] {
     if (group.legs.length === 0) blocks.push({ kind: "legs", category: line.category, legs: group.legs });
     group.legs.push({ line, direction: group.directions[group.legs.length] });
   }
+  // Kinds in trip order; lines of one kind (two stays) keep the planner's order, which sort keeps.
+  blocks.sort((a, b) => ORDER[a.kind === "legs" ? a.category : a.line.category] - ORDER[b.kind === "legs" ? b.category : b.line.category]);
   // Way there first, then the way back, each in time order.
   for (const { legs } of groups.values()) {
     legs.sort((a, b) => (a.direction === b.direction ? (a.line.start ?? "").localeCompare(b.line.start ?? "") : a.direction === "outbound" ? -1 : 1));
