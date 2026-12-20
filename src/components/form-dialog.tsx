@@ -97,12 +97,12 @@ export function FormDialog({
               <div className="mb-5 flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   {icon ? (
-                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-primary [&_svg]:size-5">
+                    <span className="hidden size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-primary sm:grid [&_svg]:size-5">
                       {icon}
                     </span>
                   ) : null}
                   <div className="grid min-w-0 gap-0.5">
-                  <Dialog.Title className="font-heading text-xl font-semibold tracking-tight text-balance">
+                  <Dialog.Title className="font-heading text-xl font-semibold tracking-tight text-pretty">
                     {title}
                   </Dialog.Title>
                   {description ? (
