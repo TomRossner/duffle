@@ -1,0 +1,196 @@
+import { ArrowLeft, BedDouble, Car, ExternalLink, Loader2, Plane, Sparkles, Ticket, TrainFront, Bus } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/page-header";
+import { CreateTripFromPlanButton, PlanPoller, RetryPlanButton } from "@/components/plan-actions";
+import { Button } from "@/components/ui/button";
+import { getT } from "@/i18n/server";
+import type { Translator } from "@/i18n/translate";
+import { formatDateRange } from "@/lib/dates";
+import { convertToBase } from "@/lib/fx";
+import { isKnownHost, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type LineCategory, type PlanLine } from "@/lib/planner";
+import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/trip-access";
+import { formatMoney } from "@/lib/utils";
+
+const ICONS: Record<LineCategory, React.ComponentType<{ className?: string }>> = {
+  flight: Plane,
+  stay: BedDouble,
+  car: Car,
+  transfer: Bus,
+  train: TrainFront,
+  extra: Ticket,
+  other: Sparkles,
+};
+
+const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+
+/** The option's total in the brief's currency, and whether some lines had no price or couldn't convert. */
+async function optionTotal(option: PlanOption, brief: TripBrief) {
+  const travelers = travelerCount(brief);
+  let total = 0;
+  let partial = false;
+  let priced = 0;
+  for (const line of option.lines) {
+    const amount = lineTotal(line, travelers);
+    if (amount == null || !line.price) {
+      if (!line.priceIncluded) partial = true;
+      continue;
+    }
+    const converted = await convertToBase(amount, line.price.currency, brief.budget.currency);
+    if ("amountInBase" in converted) {
+      total += converted.amountInBase;
+      priced += 1;
+    } else partial = true;
+  }
+  return { total, partial, priced };
+}
+
+export default async function PlanPage({ params }: { params: Promise<{ planId: string }> }) {
+  const { planId } = await params;
+  const t = await getT("planner");
+  const user = await requireUser();
+  const plan = await prisma.tripPlan.findFirst({
+    where: { id: planId, ownerId: user.id },
+    include: { runs: { orderBy: { createdAt: "desc" }, take: 1 } },
+  });
+  if (!plan) notFound();
+  const brief = TripBrief.safeParse(plan.brief);
+  if (!brief.success) notFound();
+  const run = plan.runs[0];
+  // A run that never finished (the server restarted mid-run) counts as failed after a few minutes.
+  const stale = Boolean(run && run.ms === 0 && runIsStale(run.createdAt));
+  const running = Boolean(run && run.ms === 0 && !stale);
+  const failed = !running && Boolean(run?.error || stale);
+  const options = (Array.isArray(plan.options) ? plan.options : [])
+    .map((option) => PlanOption.safeParse(option))
+    .flatMap((parsed) => (parsed.success ? [parsed.data] : []));
+  const totals = await Promise.all(options.map((option) => optionTotal(option, brief.data)));
+  const travelers = travelerCount(brief.data);
+  const currency = brief.data.budget.currency;
+  const money = (amount: number) => formatMoney(amount, currency, t.locale);
+
+  return (
+    <div className="mx-auto grid w-full max-w-3xl gap-6">
+      <PageHeader
+        title={t("plan.title")}
+        description={t("plan.summary", { travelers: String(travelers), origin: brief.data.origin })}
+        actions={
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/trips/plan" />}>
+            <ArrowLeft className="rtl:rotate-180" />
+            {t("plan.back")}
+          </Button>
+        }
+      />
+
+      {running ? (
+        <div role="status" className="grid justify-items-center gap-3 rounded-3xl bg-card p-8 text-center shadow-soft ring-1 ring-foreground/[0.05]">
+          <PlanPoller />
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="font-heading text-lg font-semibold">{t("plan.planning")}</p>
+          <p className="max-w-md text-sm text-muted-foreground">{t("plan.planningHint")}</p>
+        </div>
+      ) : null}
+
+      {failed ? (
+        <div className="grid gap-3 rounded-2xl bg-secondary/60 p-4 text-sm">
+          <p>{t("plan.failed")}</p>
+          {plan.tripId ? null : <RetryPlanButton planId={plan.id} />}
+        </div>
+      ) : null}
+
+      {!running && options.length === 0 ? <p className="text-muted-foreground">{t("plan.empty")}</p> : null}
+
+      {plan.tripId ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/60 p-4 text-sm">
+          <span>{t("plan.used")}</span>
+          <Button size="sm" nativeButton={false} render={<Link href={`/trips/${plan.tripId}`} />}>
+            {t("plan.openTrip")}
+          </Button>
+        </div>
+      ) : null}
+
+      {!running
+        ? options.map((option, index) => {
+            const { total, partial, priced } = totals[index];
+            const nights = nightsBetween(option.startDate, option.endDate);
+            return (
+              <section key={index} aria-labelledby={`option-${index}`} className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:p-6">
+                <header className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="grid gap-1">
+                    <span className="text-xs font-semibold tracking-wide text-primary uppercase">{t(`plan.tiers.${option.tier}`)}</span>
+                    <h2 id={`option-${index}`} className="font-heading text-xl font-semibold">
+                      <bdi>{option.title}</bdi>
+                    </h2>
+                    <p className="text-sm text-muted-foreground">{option.pitch}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {formatDateRange(day(option.startDate), day(option.endDate), t.locale)} · {t("plan.nights", { count: String(nights) })}
+                    </p>
+                  </div>
+                  <div className="grid justify-items-end text-end">
+                    {priced > 0 ? (
+                      <>
+                        <span className="font-heading text-2xl font-semibold tabular-nums">{money(total)}</span>
+                        <span className="text-sm text-muted-foreground">{t("plan.perPerson", { amount: money(total / travelers) })}</span>
+                        {partial ? <span className="text-xs text-muted-foreground">{t("plan.partial")}</span> : null}
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">{t("plan.noPrice")}</span>
+                    )}
+                  </div>
+                </header>
+                <ul className="grid gap-2">
+                  {option.lines.map((line, lineIndex) => (
+                    <PlanLineRow key={lineIndex} line={line} travelers={travelers} t={t} />
+                  ))}
+                </ul>
+                {plan.tripId ? null : (
+                  <div className="flex justify-end">
+                    <CreateTripFromPlanButton planId={plan.id} index={index} />
+                  </div>
+                )}
+              </section>
+            );
+          })
+        : null}
+
+      {options.length > 0 && !running ? <p className="text-xs text-muted-foreground">{t("plan.disclaimer")}</p> : null}
+    </div>
+  );
+}
+
+function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number; t: Translator<"planner"> }) {
+  const Icon = ICONS[line.category];
+  const amount = lineTotal(line, travelers);
+  return (
+    <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary" title={t(`plan.categories.${line.category === "other" ? "misc" : line.category}`)}>
+        <Icon className="size-4" />
+      </span>
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="font-medium">
+            <bdi>{line.title}</bdi>
+          </span>
+          {amount != null && line.price ? (
+            <span className="text-sm font-medium tabular-nums">{formatMoney(amount, line.price.currency, t.locale)}</span>
+          ) : null}
+        </div>
+        <p className="text-sm text-muted-foreground">{line.why}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <a href={line.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+            {line.provider}
+            <ExternalLink className="size-3" />
+          </a>
+          {line.price ? <span>{line.price.kind === "found" ? t("plan.found") : t("plan.estimate")}</span> : null}
+          {line.price?.sourceUrl ? (
+            <a href={line.price.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
+              {t("plan.source")}
+            </a>
+          ) : null}
+          {isKnownHost(line.url) ? null : <span>{t("plan.unverified")}</span>}
+        </div>
+      </div>
+    </li>
+  );
+}

@@ -1,10 +1,12 @@
-import { Globe2, NotebookPen, PlaneTakeoff, Sparkles, Wallet } from "lucide-react";
+import { Globe2, NotebookPen, PlaneTakeoff, Sparkles, WandSparkles, Wallet } from "lucide-react";
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { CountriesPicker } from "@/components/countries-picker";
 import { CurrencySelect, Field } from "@/components/fields";
 import { PageHeader } from "@/components/page-header";
 import { SeasonPreview } from "@/components/season-preview";
 import { TripDatesFields } from "@/components/trip-dates-fields";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
@@ -55,6 +57,7 @@ function FormSection({
 export default async function NewTripPage() {
   const t = await getT("trips");
   const tCopy = await getT("copy");
+  const tPlanner = await getT("planner");
   const user = await requireUser();
   // Any trip can be the starting point for a new one: its places, plans, to-dos and lists at new dates.
   const earlier = await prisma.trip.findMany({
@@ -66,6 +69,19 @@ export default async function NewTripPage() {
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
       <PageHeader title={t("newTrip.title")} description={t("newTrip.intro")} />
+
+      <section className="flex flex-wrap items-center gap-4 rounded-3xl bg-secondary/60 p-5 ring-1 ring-primary/15">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-card text-primary">
+          <WandSparkles className="size-5" />
+        </span>
+        <div className="grid min-w-0 flex-1 basis-64 gap-0.5">
+          <h2 className="font-heading text-base font-semibold">{tPlanner("entry.title")}</h2>
+          <p className="text-sm text-muted-foreground">{tPlanner("entry.body")}</p>
+        </div>
+        <Button variant="outline" nativeButton={false} render={<Link href="/trips/plan" />}>
+          {tPlanner("entry.cta")}
+        </Button>
+      </section>
 
       <ActionForm
         action={createTrip}

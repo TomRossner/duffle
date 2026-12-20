@@ -12,6 +12,8 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 
 **Trips and people.** Create a trip with dates and a home currency. Admins invite travelers by email or share a join link. Anyone with a Duffle account can join from that link. Travelers see pending invites in the app and get notified when a trip changes.
 
+**Plan a trip with Duffle.** On the new trip page, Plan it with Duffle asks who's going and from where, exact dates or a window and how many nights, a few places to compare (or what you're after), the purpose (ski, an event, a city break and more), and a budget per person, for the group, or as price levels. A planner agent then puts together 2 or 3 complete plans: flights or trains there and back, a stay for every night, getting from the airport, and what the purpose needs (for a ski trip: the pass, gear and a transfer to the resort). Each line has a link to book it and a price, marked as found online (with its source) or as an estimate, and each plan shows its total and the cost per person in the budget's currency. Create this trip turns a plan into a trip: its places, its flights, stays, car and transfers as ideas marked "Not booked yet", a budget plan from the prices, and to-dos to book each part and get insurance. Nothing is booked for you. The planner needs the AI gateway; with a Tavily key it also searches the web for real prices, and without the gateway it gives search links with your dates filled in.
+
 **Copy a trip.** Copy any trip to new dates from its banner, or start a new trip from an earlier one on the new trip page. Choose what comes along: places and plans, bookings, to-dos, the shared packing list, and the budget plan. Everything dated moves by the same number of days. Copied flights, trains and stays arrive as ideas marked "Not booked yet", since the new dates aren't booked; tap Booked it once they are. Expenses, documents, confirmation numbers, seats, ticked boxes, and other travelers stay with the original, and whoever copies it is the new trip's admin.
 
 **A link for family.** Admins can make a read-only link from the Share dialog for people who aren't on the trip. It opens without an account and shows the route, flights, stays, and each day's plans, with no money, documents, notes, confirmation numbers, seats, or addresses. A new link stops the old one, and admins can turn it off. The page isn't indexed by search engines.
@@ -22,7 +24,7 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 
 **Schedule.** Lay the days out as a timeline or a board and add activities with times, places, notes, and tags. A plan or activity can run all day or repeat on chosen days of the week. While the trip is on, its home page opens on Today: the next thing on the plan with a countdown, what's on now, tonight's stay, today's weather, and the next flight with a reminder when online check-in usually opens.
 
-**Booked or not yet.** A flight, train or stay is either booked or an idea that nobody has booked yet (a copied booking, or later a trip planner suggestion). Ideas show "Not booked yet" on the schedule and stays pages, with a Book link and price estimate when there is one, and a Booked it button. Until then they stay off the family link, the calendar feed, the Today card, flight-change alerts and the offline copy.
+**Booked or not yet.** A flight, train or stay is either booked or an idea that nobody has booked yet (a copied booking, or part of a plan from the trip planner). Ideas show "Not booked yet" on the schedule and stays pages, with a Book link and price estimate when there is one, and a Booked it button. Until then they stay off the family link, the calendar feed, the Today card, flight-change alerts and the offline copy.
 
 **Calendar feed.** Turn on a private calendar link in your profile and subscribe to it from Google Calendar, Apple Calendar, or Outlook. It lists every trip you're on, your booked flights and trains, stay check-ins and check-outs, and each day's plans, and your calendar app picks up changes by itself. Anyone with the link can read it, so the profile can give it a new address or turn it off.
 
@@ -88,6 +90,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, and receipts. Must accept images and PDFs. Defaults to `gemini-3-flash` |
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
+| `PLANNER_AGENT_MODEL` | Optional model for the trip planner. It must call tools over several steps, so it defaults to `claude-sonnet-5-5` (the gateway's Gemini models can't) |
+| `PLANNER_DAILY_RUNS` | Optional. Plans one person may start in a day. Defaults to 10 |
+| `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for real prices and booking pages ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Without it, prices are the model's estimates, each marked as one |
 
 `npm run build` generates the Prisma client, applies pending migrations, and then builds the app. `npm run start` serves that build.
 

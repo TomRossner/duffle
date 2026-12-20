@@ -30,9 +30,11 @@ import share from "./share";
 import payments from "./payments";
 import entry from "./entry";
 import booking from "./booking";
+import planner from "./planner";
 
 export const messages: Translation<Messages> = {
   booking,
+  planner,
   entry,
   payments,
   share,

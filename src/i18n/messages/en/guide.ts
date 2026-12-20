@@ -69,7 +69,7 @@ const guide = {
     steps: {
       create: {
         title: "Create a trip",
-        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in.",
+        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Duffle plan it: describe the trip, compare 2 or 3 priced plans, and turn one into the trip.",
       },
       group: {
         title: "Bring the group",
