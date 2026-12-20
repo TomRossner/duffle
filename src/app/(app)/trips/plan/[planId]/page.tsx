@@ -332,6 +332,12 @@ function LineDetails({ line, travelers, group, t }: { line: PlanLine; travelers:
           ) : null}
           {isKnownHost(line.url) ? null : <span>{t("plan.unverified")}</span>}
         </div>
+        {line.category === "flight" && !line.flightNumber ? (
+          <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+            <CalendarSearch className="size-3.5 shrink-0" aria-hidden />
+            {t("plan.scheduleUnchecked")}
+          </p>
+        ) : null}
         {otherStays ? (
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <CalendarSearch className="size-3.5 shrink-0" aria-hidden />

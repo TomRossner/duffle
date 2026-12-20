@@ -84,6 +84,7 @@ const planner = {
     returnRide: "Return",
     included: "In the fare above",
     availability: "Rooms not checked for your dates.",
+    scheduleUnchecked: "No flight picked: check this day's flights before you count on it.",
     otherStays: "Other stays in {place}",
     about: "about",
     unverified: "Unverified link",

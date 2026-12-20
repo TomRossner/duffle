@@ -86,6 +86,7 @@ const planner: Translation<Messages["planner"]> = {
     returnRide: "Vuelta",
     included: "Incluido en la tarifa de arriba",
     availability: "No se comprobó la disponibilidad para tus fechas.",
+    scheduleUnchecked: "No se eligió un vuelo: revisa los vuelos de ese día antes de contar con él.",
     otherStays: "Otros alojamientos en {place}",
     about: "aprox.",
     unverified: "Enlace sin verificar",

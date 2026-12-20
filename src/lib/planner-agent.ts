@@ -2,6 +2,7 @@ import { neon } from "@neon/ai-sdk-provider";
 import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
+import { flightScheduleConfigured, nonstopFlights } from "@/lib/flight-schedule";
 import { convertToBase } from "@/lib/fx";
 import {
   bookingPropertyUrl,
@@ -25,6 +26,8 @@ import {
 export const DEFAULT_PLANNER_MODEL = "claude-sonnet-5-5";
 /** Searches one run may make, so a run's cost has a ceiling. */
 const MAX_SEARCHES = 14;
+/** Schedule lookups one run may make (each is two calls to the flight data service). */
+const MAX_SCHEDULE_LOOKUPS = 8;
 /** A run in the background: well past nginx's limit is fine, but not forever. */
 const RUN_TIMEOUT_MS = 240_000;
 
@@ -64,9 +67,10 @@ const INSTRUCTIONS = `You plan trips for Duffle, a group trip planner. From the 
 
 How to work:
 1. Read the brief and the note below on which place this run plans.
-2. If webSearch is available, search for real flight options and prices first (they set the dates and most of the cost), then stays, then local transport and the purpose's extras. Keep searches short and specific ("Tel Aviv to Sofia flights January 10 2027 Wizz Air price"). Don't repeat a search.
+2. If flightSchedule is available, look up the nonstops for the outbound and return days first: they are the airlines' real schedules. Use a listed flight's number and times. If there is no nonstop on a day, don't invent one: if the brief allows stops, plan a one-stop flight; if it asks for nonstop only, check the days either side and say in the pitch which nearby day has one (and keep the brief's dates unless it is flexible).
+   If webSearch is available, search for real flight options and prices first (they set the dates and most of the cost), then stays, then local transport and the purpose's extras. Keep searches short and specific ("Tel Aviv to Sofia flights January 10 2027 Wizz Air price"). Don't repeat a search.
 3. Build each option from exactly these parts: flights or trains there and back, a stay for every night, getting from the airport to the stay and back, the purpose's essentials listed below, and anything the brief's note asks for. Nothing else: no lessons, guides, tours, spa, restaurants, insurance or other add-ons the traveler didn't ask for, in any tier. Times are local wall-clock times.
-4. Prices: mark a price "found" only when you read it on a page you searched, and give that page as sourceUrl. Otherwise mark it "estimate" from your knowledge of typical prices. When one price covers two lines (a return fare), put it on the first and set priceIncluded on the other. Never invent a specific flight number you didn't see in search results; without search, use a search page as url and a general title ("Direct flight Tel Aviv → Sofia").
+4. Prices: mark a price "found" only when you read it on a page you searched, and give that page as sourceUrl. Otherwise mark it "estimate" from your knowledge of typical prices. When one price covers two lines (a return fare), put it on the first and set priceIncluded on the other. Never invent a specific flight number you didn't see in flightSchedule or search results. Call a flight direct or nonstop, or give it a time, only when flightSchedule or a page you read shows it on that date; otherwise title it plainly ("Flight Tel Aviv → Sofia"), leave flightNumber out and say in its why that the day's schedule wasn't checked.
 5. Stays: name a specific, real property in property (its exact name as Booking.com lists it), and use it in the title. Take it from search results when you can; without search, choose a well-known property you're confident exists at that place and fits the tier, never a made-up name. The app links each stay to a Booking.com search for that name with the dates filled in. You can't see live availability: if a page you read says a property is sold out, closed or not taking bookings for the dates, pick another, and prefer larger properties for busy weeks (school holidays, festivals).
 6. Links: prefer the airline's or booking site's own page. A search page with the dates filled in (Google Flights, Booking.com, Airbnb) is fine.
 7. Tiers: make exactly three options, tier "budget", "balanced" and "comfort", in that order. With a budget, keep all three at or under it and let them differ by trade-off. Options differ only in the parts above: which flights, how close and how good the stay is, how you get around, and the quality of essential rentals. A pricier tier never adds extra activities. Say each option's trade-off in its pitch.
@@ -139,7 +143,30 @@ async function runForPlace(
     onProgress({ ...progress, searches: [...progress.searches], plans: [...progress.plans] });
   };
 
+  let scheduleLookups = 0;
+  const canCheckSchedules = flightScheduleConfigured();
   const tools = {
+    ...(canCheckSchedules
+      ? {
+          flightSchedule: tool({
+            description: `The nonstop flights between two airports on one local date, from airlines' published schedules: flight number, airline, local departure and arrival times. An empty list means no nonstop that day. At most ${MAX_SCHEDULE_LOOKUPS} lookups a plan.`,
+            inputSchema: z.object({
+              from: z.string().length(3).describe("IATA airport code, e.g. TLV"),
+              to: z.string().length(3).describe("IATA airport code, e.g. GVA"),
+              date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("local departure date, YYYY-MM-DD"),
+            }),
+            execute: async ({ from, to, date }) => {
+              run.toolCalls += 1;
+              if (scheduleLookups >= MAX_SCHEDULE_LOOKUPS) return { error: "No schedule lookups left. Use what you found." };
+              scheduleLookups += 1;
+              report({ stage: "searching", searches: [...progress.searches, `${from.toUpperCase()} → ${to.toUpperCase()}, ${date}`].slice(-5) });
+              const flights = await nonstopFlights(from, to, date);
+              if (flights === null) return { error: "Schedule lookup failed. Treat this day as unchecked." };
+              return { date, nonstops: flights };
+            },
+          }),
+        }
+      : {}),
     ...(canSearch
       ? {
           webSearch: tool({
@@ -206,6 +233,7 @@ async function runForPlace(
       prompt: JSON.stringify({
         today: new Date().toISOString().slice(0, 10),
         webSearchAvailable: canSearch,
+        flightSchedulesAvailable: canCheckSchedules,
         travelers: travelerCount(brief),
         window: briefWindow(brief),
         planFor: place ?? "a place you choose",

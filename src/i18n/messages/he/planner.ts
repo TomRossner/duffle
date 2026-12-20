@@ -86,6 +86,7 @@ const planner: Translation<Messages["planner"]> = {
     returnRide: "חזור",
     included: "כלול במחיר למעלה",
     availability: "הזמינות בתאריכים שלכם לא נבדקה.",
+    scheduleUnchecked: "לא נבחרה טיסה: בדקו את הטיסות של היום הזה לפני שאתם סומכים עליה.",
     otherStays: "לינה אחרת ב-{place}",
     about: "בערך",
     unverified: "קישור לא מאומת",
