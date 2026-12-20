@@ -129,6 +129,13 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Verknüpfe jede Unterkunft mit einem Ziel, damit sie bei diesem Halt steht.",
         p2: "Speichere Links zu einer Unterkunft, etwa ihre Buchungsseite. Liegen ihre Daten außerhalb der Reise, wird sie markiert, damit du sie korrigieren kannst.",
       },
+      assistant: {
+        title: "Frag Duffle",
+        body: "Ein Assistent für die Reise: Frag nach einer günstigeren Unterkunft, einem Tagesausflug oder einer Fahrt zum Flughafen, und füge die Änderungen hinzu, die dir gefallen.",
+        p1: "Was fehlt zeigt Nächte ohne Unterkunft, Flüge ohne Weg zum oder vom Flughafen, Ideen, die kurz vor der Reise noch nicht gebucht sind, und fehlende Versicherung. Dafür braucht es keine KI.",
+        p2: "Frag in deinen eigenen Worten. Duffle liest Orte, Daten und Buchungen der Reise (nie Namen oder E-Mails), sucht, wenn es kann, und schlägt Änderungen mit Preisen und Links vor.",
+        p3: "Nichts ändert sich, bis jemand von der Reise die Änderungen ankreuzt und hinzufügt. Sie kommen als Noch nicht gebucht an, und alle bekommen eine Benachrichtigung.",
+      },
       money: {
         title: "Geld",
         body: "Geteilte Ausgaben und Salden unter Ausgaben, die vor der Reise geplanten Kosten unter Budgetplan.",

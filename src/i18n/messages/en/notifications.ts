@@ -135,6 +135,10 @@ const notifications = {
     title: "Schedule updated",
     body: "{name} removed {item}.",
   },
+  assistantApplied: {
+    title: "Trip updated",
+    body: "{name} added {item} from Ask Duffle.",
+  },
   taskAdded: {
     title: "To-do added",
     body: "{name} added {item}.",

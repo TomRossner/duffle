@@ -138,6 +138,10 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Zeitplan aktualisiert",
     body: "{name} hat {item} entfernt.",
   },
+  assistantApplied: {
+    title: "Reise aktualisiert",
+    body: "{name} hat {item} über Frag Duffle hinzugefügt.",
+  },
   taskAdded: {
     title: "To-do hinzugefügt",
     body: "{name} hat {item} hinzugefügt.",

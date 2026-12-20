@@ -15,6 +15,7 @@ import {
   Map,
   Grip,
   ShieldCheck,
+  Sparkles,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -33,6 +34,7 @@ const groups: { label: NavKey; sections: Section[] }[] = [
       { href: "/schedule", label: "schedule", icon: CalendarDays, tone: "tone-indigo" },
       { href: "/map", label: "map", icon: Map, tone: "tone-teal" },
       { href: "/stays", label: "stays", icon: BedDouble, tone: "tone-violet" },
+      { href: "/assistant", label: "assistant", icon: Sparkles, tone: "tone-cyan" },
     ],
   },
   {

@@ -325,7 +325,7 @@ async function findBookingPage(property: string, place: string | undefined) {
 }
 
 /** One Tavily search, trimmed to what the agent needs. */
-async function tavilySearch(query: string) {
+export async function tavilySearch(query: string) {
   try {
     const response = await fetch("https://api.tavily.com/search", {
       method: "POST",

@@ -1,0 +1,80 @@
+/** The trip assistant ("Ask Duffle"): what's missing, asking for changes, and the suggested changes. */
+const assistant = {
+  title: "Ask Duffle",
+  description: "Ask for changes to this trip. Duffle suggests them, and nothing changes until you add them.",
+  missing: {
+    title: "What's missing",
+    none: "Nothing obvious is missing.",
+    nights: "No stay for the nights of {range}.",
+    fromAirport: "Nothing planned to get from {airport} after {flight} lands on {date}.",
+    toAirport: "Nothing planned to get to {airport} for {flight} on {date}.",
+    unbooked: {
+      one: "{count} idea isn't booked yet, and the trip is {days} days away.",
+      other: "{count} ideas aren't booked yet, and the trip is {days} days away.",
+    },
+    insurance: "No travel insurance on the trip yet.",
+    ask: "Ask Duffle to fill these",
+    askText: "What are we missing? Suggest how to fill the gaps.",
+  },
+  ask: {
+    label: "What do you need?",
+    placeholder: "Find a cheaper stay for the last three nights",
+    examples: "For example",
+    example1: "Find a cheaper stay for the last three nights",
+    example2: "Add a day trip on a day off",
+    example3: "How do we get from the airport to our stay?",
+    example4: "Rain on Thursday: what can we do indoors?",
+    submit: "Ask",
+    sending: "Asking…",
+    notConfigured: "The assistant needs the AI connection, and it isn't set up on this server.",
+    privacy: "Duffle sends the trip's places, dates and bookings to the AI, without anyone's name or email.",
+  },
+  requests: {
+    title: "Suggestions",
+  },
+  status: {
+    thinking: "Reading the trip…",
+    searching: "Searching: {query}",
+    writing: "Writing the suggestions…",
+    failed: "Duffle couldn't answer this time. Try asking again.",
+    stale: "This took too long and stopped. Try asking again.",
+    discarded: "Dismissed",
+  },
+  ops: {
+    addStay: "Stay",
+    addFlight: "Flight",
+    addTransport: "Getting around",
+    addActivity: "Activity",
+    addTask: "To-do",
+    addBudgetRow: "Budget",
+    added: "Added",
+    notBooked: "Added as not booked yet",
+    due: {
+      one: "Due {count} day before the trip",
+      other: "Due {count} days before the trip",
+    },
+    dueFirstDay: "Due on the trip's first day",
+    forEveryone: "For everyone",
+    open: "Open",
+  },
+  actions: {
+    add: {
+      one: "Add {count} change to the trip",
+      other: "Add {count} changes to the trip",
+    },
+    dismiss: "Dismiss",
+    adviceOnly: "No changes to add: this answer is advice only.",
+  },
+  errors: {
+    empty: "Write what you need first.",
+    limit: "You've used today's {count} planner and assistant runs. Try again tomorrow.",
+    busy: "Duffle is still answering the last question on this trip. Try again in a minute.",
+    notFound: "That suggestion is gone.",
+    notReady: "This suggestion isn't ready yet.",
+    nothingChosen: "Pick at least one change to add.",
+    applyFailed: "Couldn't add those changes. Nothing was changed.",
+    generic: "Something went wrong. Try again.",
+  },
+};
+
+export default assistant;

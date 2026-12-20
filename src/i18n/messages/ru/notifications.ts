@@ -144,6 +144,10 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Расписание обновлено",
     body: "{name}: удалено «{item}».",
   },
+  assistantApplied: {
+    title: "Поездка обновлена",
+    body: "{name}: добавлено «{item}» из «Спросить Duffle».",
+  },
   taskAdded: {
     title: "Добавлено дело",
     body: "{name}: добавлено «{item}».",

@@ -31,8 +31,10 @@ import payments from "./payments";
 import entry from "./entry";
 import booking from "./booking";
 import planner from "./planner";
+import assistant from "./assistant";
 
 export const messages: Translation<Messages> = {
+  assistant,
   booking,
   planner,
   entry,

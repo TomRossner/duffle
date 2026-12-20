@@ -129,6 +129,13 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Vincula cada alojamiento a un destino para tenerlo junto al resto de esa parada.",
         p2: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
       },
+      assistant: {
+        title: "Pregunta a Duffle",
+        body: "Un asistente para el viaje: pide un alojamiento más barato, una excursión de un día o un traslado al aeropuerto, y añade los cambios que te gusten.",
+        p1: "Qué falta muestra noches sin alojamiento, vuelos sin forma de llegar o salir del aeropuerto, ideas sin reservar con el viaje cerca y la falta de seguro. No necesita IA.",
+        p2: "Pregunta con tus palabras. Duffle lee los lugares, fechas y reservas del viaje (nunca nombres ni correos), busca cuando puede y sugiere cambios con precios y enlaces.",
+        p3: "Nada cambia hasta que alguien del viaje marca los cambios y los añade. Llegan como Sin reservar, y todos reciben un aviso.",
+      },
       money: {
         title: "Dinero",
         body: "Gastos compartidos y saldos en Gastos, y los costes planeados antes del viaje en Presupuesto.",

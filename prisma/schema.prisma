@@ -138,6 +138,14 @@ enum PlanStatus {
   ARCHIVED
 }
 
+enum AssistantStatus {
+  RUNNING
+  READY
+  APPLIED
+  DISCARDED
+  FAILED
+}
+
 enum PackingCategory {
   CLOTHES
   TOILETRIES
@@ -205,6 +213,7 @@ model User {
   taskChecks          TripTaskCheck[]
   tripPlans           TripPlan[]
   planRuns            PlanRun[]
+  assistantRequests   AssistantRequest[]
 }
 
 model AuthToken {
@@ -257,6 +266,7 @@ model Trip {
   sharedPackingItems    SharedPackingItem[]
   tasks                 TripTask[]
   plan                  TripPlan?
+  assistantRequests     AssistantRequest[]
 }
 
 model Notification {
@@ -912,7 +922,34 @@ model PlanRun {
   progress     Json?
   createdAt    DateTime  @default(now())
   plan         TripPlan? @relation(fields: [planId], references: [id], onDelete: Cascade)
+  request      AssistantRequest?
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+/// Something a traveler asked the trip assistant, and the changes it proposed (src/lib/assistant.ts).
+/// Nothing in the trip changes until a traveler applies the proposal.
+model AssistantRequest {
+  id         String          @id @default(cuid())
+  tripId     String
+  userId     String
+  /// The planner run that answered it: progress while running, and the usage counted in the daily limit.
+  runId      String?         @unique
+  request    String
+  /// The assistant's answer in a few sentences.
+  summary    String?
+  /// AssistantOperation[], validated.
+  operations Json            @default("[]")
+  /// The indexes of the operations a traveler applied.
+  applied    Int[]           @default([])
+  status     AssistantStatus @default(RUNNING)
+  locale     String
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  trip       Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  run        PlanRun?        @relation(fields: [runId], references: [id], onDelete: SetNull)
+
+  @@index([tripId, createdAt])
 }

@@ -24,6 +24,8 @@ Duffle is a shared trip planner. Create a trip, invite the people who are going,
 
 **Schedule.** Lay the days out as a timeline or a board and add activities with times, places, notes, and tags. A plan or activity can run all day or repeat on chosen days of the week. While the trip is on, its home page opens on Today: the next thing on the plan with a countdown, what's on now, tonight's stay, today's weather, and the next flight with a reminder when online check-in usually opens.
 
+**Ask Duffle.** Every trip has an assistant tab. What's missing lists, without AI, the nights with no stay, flights with no ride to or from the airport, ideas still not booked within a month of the trip, and a trip with no insurance. Ask for anything else in your own words ("a cheaper stay for the last three nights", "a day trip on a day off", "rain on Thursday: what can we do indoors?"). The assistant reads the trip's places, dates and bookings (never names or emails), searches the web and checks flight schedules when it can, and suggests changes: stays, flights, transport, activities, to-dos and budget rows, each with a price, a link and why. Nothing changes until someone on the trip ticks the changes they want and adds them; they arrive as ideas marked "Not booked yet" and everyone on the trip is notified. Proposals are checked against the trip's dates and places before they're shown. Questions count toward the same daily limit as the planner (`PLANNER_DAILY_RUNS`).
+
 **Booked or not yet.** A flight, train or stay is either booked or an idea that nobody has booked yet (a copied booking, or part of a plan from the trip planner). Ideas show "Not booked yet" on the schedule and stays pages, with a Book link and price estimate when there is one, and a Booked it button. Until then they stay off the family link, the calendar feed, the Today card, flight-change alerts and the offline copy.
 
 **Calendar feed.** Turn on a private calendar link in your profile and subscribe to it from Google Calendar, Apple Calendar, or Outlook. It lists every trip you're on, your booked flights and trains, stay check-ins and check-outs, and each day's plans, and your calendar app picks up changes by itself. Anyone with the link can read it, so the profile can give it a new address or turn it off.
@@ -91,7 +93,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
 | `PLANNER_AGENT_MODEL` | Optional model for the trip planner. It must call tools over several steps, so it defaults to `claude-sonnet-5-5` (the gateway's Gemini models can't) |
-| `PLANNER_DAILY_RUNS` | Optional. Plans one person may start in a day. Defaults to 10 |
+| `PLANNER_DAILY_RUNS` | Optional. Plans and Ask Duffle questions one person may start in a day. Defaults to 10 |
 | `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for real prices and booking pages ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Without it, prices are the model's estimates, each marked as one |
 
 `npm run build` generates the Prisma client, applies pending migrations, and then builds the app. `npm run start` serves that build.

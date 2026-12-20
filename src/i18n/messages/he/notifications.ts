@@ -138,6 +138,10 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "לוח הזמנים עודכן",
     body: "{name} הסיר/ה את {item}.",
   },
+  assistantApplied: {
+    title: "הטיול עודכן",
+    body: "{name} הוסיף/ה את {item} מההצעות של Duffle.",
+  },
   taskAdded: {
     title: "נוספה משימה",
     body: "{name} הוסיף/ה את {item}.",

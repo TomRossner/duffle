@@ -47,6 +47,7 @@ const tripSections: Feature[] = [
   { id: "weather", icon: CloudSun, points: 4, tone: "tone-sky" },
   { id: "schedule", icon: CalendarDays, points: 5, tone: "tone-indigo" },
   { id: "stays", icon: BedDouble, points: 2, tone: "tone-violet" },
+  { id: "assistant", icon: Sparkles, points: 3, tone: "tone-cyan" },
   { id: "money", icon: Wallet, points: 7, tone: "tone-lime" },
   { id: "documents", icon: FileText, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: ShieldCheck, points: 1, tone: "tone-rose" },

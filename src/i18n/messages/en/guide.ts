@@ -126,6 +126,13 @@ const guide = {
         p1: "Link each stay to a destination so it sits with the rest of that stop.",
         p2: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
       },
+      assistant: {
+        title: "Ask Duffle",
+        body: "An assistant for the trip: ask for a cheaper stay, a day trip or a ride to the airport, and add the changes you like.",
+        p1: "What's missing lists nights with no stay, flights with no way to or from the airport, ideas still not booked close to the trip, and no insurance. It needs no AI.",
+        p2: "Ask in your own words. Duffle reads the trip's places, dates and bookings (never names or emails), searches when it can, and suggests changes with prices and links.",
+        p3: "Nothing changes until someone on the trip ticks the changes and adds them. They arrive as Not booked yet, and everyone gets a notice.",
+      },
       money: {
         title: "Money",
         body: "Shared expenses and balances under Expenses, and the costs planned before the trip under Budget plan.",

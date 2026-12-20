@@ -138,6 +138,10 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Agenda actualizada",
     body: "{name} quitó {item}.",
   },
+  assistantApplied: {
+    title: "Viaje actualizado",
+    body: "{name} añadió {item} desde Pregunta a Duffle.",
+  },
   taskAdded: {
     title: "Pendiente añadido",
     body: "{name} añadió {item}.",

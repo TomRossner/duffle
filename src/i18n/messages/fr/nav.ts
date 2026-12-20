@@ -11,6 +11,7 @@ const nav: Translation<Messages["nav"]> = {
   overview: "Accueil du voyage",
   map: "Carte",
   weather: "Météo",
+  assistant: "Demander à Duffle",
   schedule: "Programme",
   stays: "Hébergements",
   money: "Argent",
