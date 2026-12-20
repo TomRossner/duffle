@@ -189,6 +189,8 @@ async function runForPlace(
         : "No places are given: choose the place that best fits the hints, purpose, season and budget, and plan all three options there.",
       PLAYBOOKS[brief.purpose],
       agentLanguageRule(locale, "titles, pitches and each line's why"),
+      // The traveler reads dates in a sentence as "2nd May", not "2 May".
+      ...(locale === "en" ? ['Write dates in text with an ordinal day and the month after it: "2nd May", "13th March", "21st November".'] : []),
     ].join("\n\n"),
     maxRetries: 1,
     // One tool call per reply, so each plan is saved, and shown on the waiting screen, as soon as it is done.
