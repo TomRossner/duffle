@@ -4,12 +4,12 @@ import type { Translation } from "@/i18n/translate";
 const planner: Translation<Messages["planner"]> = {
   entry: {
     title: "תכננו עם Duffle",
-    body: "ספרו מי נוסע, מתי ולמה. Duffle מוצא טיסות, לינה ודרכים להתנייד, ומציע 2 או 3 תוכניות עם מחירים שאפשר להפוך לטיול.",
+    body: "ספרו מי נוסע, מתי ולמה. Duffle מוצא טיסות, לינה ודרכים להתנייד, ומציע שלוש תוכניות עם מחירים לכל יעד (חסכונית, מאוזנת ונוחה) שאפשר להפוך לטיול.",
     cta: "תכנון טיול",
   },
   form: {
     title: "תכנון טיול עם Duffle",
-    intro: "תארו את הטיול. Duffle מחפש טיסות, לינה ודרכים להתנייד, ומציע 2 או 3 תוכניות. שום דבר לא מוזמן.",
+    intro: "תארו את הטיול. Duffle מחפש טיסות, לינה ודרכים להתנייד, ומציע שלוש תוכניות לכל יעד: חסכונית, מאוזנת ונוחה. שום דבר לא מוזמן.",
     who: "מי נוסע",
     whoHint: "גילאי הילדים משפיעים על מחירי הטיסות ועל החדרים.",
     from: "נקודת יציאה",
@@ -80,6 +80,7 @@ const planner: Translation<Messages["planner"]> = {
     partial: "לחלק מהפריטים אין מחיר",
     found: "נמצא ברשת",
     estimate: "הערכה",
+    about: "בערך",
     unverified: "קישור לא מאומת",
     source: "מקור",
     create: "יצירת הטיול הזה",
@@ -92,6 +93,7 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "המחירים הם הערכות ועשויים להשתנות. שום דבר לא מוזמן: הזמינו כל חלק באתר של הספק, ואז לחצו על \"הזמנתי\" בטיול.",
     summary: "{travelers} מטיילים מ{origin}",
     back: "שינוי הבקשה",
+    places: "יעדים",
     previous: "התוכנית הקודמת",
     next: "התוכנית הבאה",
     position: "תוכנית {current} מתוך {count}",
@@ -101,7 +103,7 @@ const planner: Translation<Messages["planner"]> = {
     search: "מחפשים ברשת טיסות, לינה ומחירים",
     plans: "מרכיבים את התוכניות",
     ready: "תוכנית {tier} מוכנה",
-    next: "מרכיבים את תוכנית {n}",
+    nextOf: "מרכיבים את תוכנית {n} מתוך {total}",
     fixing: "מתקנים פרט בתוכנית {n}",
     looking: {
       flights: "טיסות מ-{origin}",

@@ -4,12 +4,12 @@ import type { Translation } from "@/i18n/translate";
 const planner: Translation<Messages["planner"]> = {
   entry: {
     title: "Planifiez avec Duffle",
-    body: "Dites qui part, quand et pourquoi. Duffle trouve des vols, des hébergements et des moyens de se déplacer, et propose 2 ou 3 plans chiffrés à transformer en voyage.",
+    body: "Dites qui part, quand et pourquoi. Duffle trouve des vols, des hébergements et des moyens de se déplacer, et propose trois plans chiffrés par destination (économique, équilibré et confort) à transformer en voyage.",
     cta: "Planifier un voyage",
   },
   form: {
     title: "Planifier un voyage avec Duffle",
-    intro: "Décrivez le voyage. Duffle cherche des vols, des hébergements et des moyens de se déplacer, et propose 2 ou 3 plans. Rien n'est réservé.",
+    intro: "Décrivez le voyage. Duffle cherche des vols, des hébergements et des moyens de se déplacer, et propose trois plans par destination : économique, équilibré et confort. Rien n'est réservé.",
     who: "Qui part",
     whoHint: "L'âge des enfants compte pour les tarifs et les chambres.",
     from: "Au départ de",
@@ -80,6 +80,7 @@ const planner: Translation<Messages["planner"]> = {
     partial: "Certains éléments n'ont pas de prix",
     found: "Trouvé en ligne",
     estimate: "Estimation",
+    about: "environ",
     unverified: "Lien non vérifié",
     source: "Source",
     create: "Créer ce voyage",
@@ -92,6 +93,7 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "Les prix sont des estimations et peuvent changer. Rien n'est réservé : réservez chaque élément sur le site du prestataire, puis touchez « C'est réservé » dans votre voyage.",
     summary: "{travelers} voyageurs au départ de {origin}",
     back: "Modifier la demande",
+    places: "Destinations",
     previous: "Plan précédent",
     next: "Plan suivant",
     position: "Plan {current} sur {count}",
@@ -101,7 +103,7 @@ const planner: Translation<Messages["planner"]> = {
     search: "Recherche de vols, d'hébergements et de prix sur le web",
     plans: "Préparation des plans",
     ready: "Plan {tier} prêt",
-    next: "Préparation du plan {n}",
+    nextOf: "Préparation du plan {n} sur {total}",
     fixing: "Correction d'un détail du plan {n}",
     looking: {
       flights: "Vols depuis {origin}",

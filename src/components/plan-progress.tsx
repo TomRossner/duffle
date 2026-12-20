@@ -70,6 +70,7 @@ export function PlanProgressSteps({
   const plans = progress?.plans ?? [];
   const searches = progress?.searches ?? [];
   const next = plans.length + 1;
+  const expected = progress?.expected ?? (brief.places.length > 0 ? brief.places.length * 3 : 3);
 
   return (
     <ol className="grid w-full max-w-md gap-3 text-start">
@@ -112,7 +113,7 @@ export function PlanProgressSteps({
           </span>
         </Step>
       ))}
-      {plans.length < 3 ? (
+      {plans.length < expected ? (
         <Step
           state={stage === "writing" || stage === "fixing" ? "now" : "later"}
           title={
@@ -120,7 +121,7 @@ export function PlanProgressSteps({
               ? t("progress.fixing", { n: String(next) })
               : plans.length === 0 && stage === "thinking"
                 ? t("progress.plans")
-                : t("progress.next", { n: String(next) })
+                : t("progress.nextOf", { n: String(next), total: String(expected) })
           }
         />
       ) : null}

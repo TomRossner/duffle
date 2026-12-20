@@ -4,12 +4,12 @@ import type { Translation } from "@/i18n/translate";
 const planner: Translation<Messages["planner"]> = {
   entry: {
     title: "Planéalo con Duffle",
-    body: "Di quién va, cuándo y por qué. Duffle busca vuelos, alojamientos y formas de moverte, y te propone 2 o 3 planes con precio para convertir en un viaje.",
+    body: "Di quién va, cuándo y por qué. Duffle busca vuelos, alojamientos y formas de moverte, y te propone tres planes con precio para cada destino (económico, equilibrado y cómodo) para convertir en un viaje.",
     cta: "Planear un viaje",
   },
   form: {
     title: "Planea un viaje con Duffle",
-    intro: "Describe el viaje. Duffle busca vuelos, alojamientos y formas de moverte, y te propone 2 o 3 planes. No se reserva nada.",
+    intro: "Describe el viaje. Duffle busca vuelos, alojamientos y formas de moverte, y te propone tres planes para cada destino: económico, equilibrado y cómodo. No se reserva nada.",
     who: "Quién va",
     whoHint: "La edad de los niños influye en las tarifas y las habitaciones.",
     from: "Salida desde",
@@ -80,6 +80,7 @@ const planner: Translation<Messages["planner"]> = {
     partial: "Algunas partes no tienen precio",
     found: "Encontrado en línea",
     estimate: "Estimación",
+    about: "aprox.",
     unverified: "Enlace sin verificar",
     source: "Fuente",
     create: "Crear este viaje",
@@ -92,6 +93,7 @@ const planner: Translation<Messages["planner"]> = {
     disclaimer: "Los precios son estimaciones y pueden cambiar. No se reserva nada: reserva cada parte en la web del proveedor y luego pulsa Ya reservado en tu viaje.",
     summary: "{travelers} viajeros desde {origin}",
     back: "Cambiar la descripción",
+    places: "Destinos",
     previous: "Plan anterior",
     next: "Plan siguiente",
     position: "Plan {current} de {count}",
@@ -101,7 +103,7 @@ const planner: Translation<Messages["planner"]> = {
     search: "Buscando en la web vuelos, alojamiento y precios",
     plans: "Armando los planes",
     ready: "Plan {tier} listo",
-    next: "Armando el plan {n}",
+    nextOf: "Armando el plan {n} de {total}",
     fixing: "Corrigiendo un detalle del plan {n}",
     looking: {
       flights: "Vuelos desde {origin}",

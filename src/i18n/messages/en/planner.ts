@@ -2,12 +2,12 @@
 const planner = {
   entry: {
     title: "Plan it with Duffle",
-    body: "Say who's going, when and why. Duffle finds flights, stays and ways to get around, and suggests 2 or 3 priced plans to turn into a trip.",
+    body: "Say who's going, when and why. Duffle finds flights, stays and ways to get around, and suggests three priced plans for each place (budget, balanced and comfort) to turn into a trip.",
     cta: "Plan a trip",
   },
   form: {
     title: "Plan a trip with Duffle",
-    intro: "Describe the trip. Duffle searches flights, stays and getting around, and suggests 2 or 3 plans. Nothing is booked.",
+    intro: "Describe the trip. Duffle searches flights, stays and getting around, and suggests three plans for each place: budget, balanced and comfort. Nothing is booked.",
     who: "Who's going",
     whoHint: "Children's ages matter for fares and rooms.",
     from: "Leaving from",
@@ -78,6 +78,7 @@ const planner = {
     partial: "Some parts have no price",
     found: "Found online",
     estimate: "Estimate",
+    about: "about",
     unverified: "Unverified link",
     source: "Source",
     create: "Create this trip",
@@ -90,6 +91,7 @@ const planner = {
     disclaimer: "Prices are estimates and can change. Nothing is booked: book each part on the provider's site, then tap Booked it in your trip.",
     summary: "{travelers} travelers from {origin}",
     back: "Change the brief",
+    places: "Places",
     previous: "Previous plan",
     next: "Next plan",
     position: "Plan {current} of {count}",
@@ -99,7 +101,7 @@ const planner = {
     search: "Searching the web for flights, stays and prices",
     plans: "Putting the plans together",
     ready: "{tier} plan ready",
-    next: "Putting together plan {n}",
+    nextOf: "Putting together plan {n} of {total}",
     fixing: "Fixing a detail in plan {n}",
     looking: {
       flights: "Flights from {origin}",

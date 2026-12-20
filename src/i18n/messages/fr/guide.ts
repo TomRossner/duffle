@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Créez un voyage",
-        body: "Donnez-lui un nom, des dates, les pays visités et la devise du budget du groupe. Ou laissez Duffle le planifier : décrivez le voyage, comparez 2 ou 3 plans chiffrés et transformez l'un d'eux en voyage.",
+        body: "Donnez-lui un nom, des dates, les pays visités et la devise du budget du groupe. Ou laissez Duffle le planifier : décrivez le voyage, comparez trois plans chiffrés par destination et transformez l'un d'eux en voyage.",
       },
       group: {
         title: "Réunissez le groupe",

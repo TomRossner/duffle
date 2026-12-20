@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { CreateTripFromPlanButton, PlanPoller, RetryPlanButton } from "@/components/plan-actions";
-import { PlanCarousel } from "@/components/plan-carousel";
+import { Approx, PlanCarousel } from "@/components/plan-carousel";
 import { PlanProgressSteps } from "@/components/plan-progress";
 import { webSearchConfigured } from "@/lib/planner-agent";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,8 @@ async function optionTotal(option: PlanOption, brief: TripBrief) {
   let total = 0;
   let partial = false;
   let priced = 0;
+  // Any estimate in it makes the total an estimate too.
+  let estimated = false;
   for (const line of option.lines) {
     const amount = lineTotal(line, travelers);
     if (amount == null || !line.price) {
@@ -44,9 +46,10 @@ async function optionTotal(option: PlanOption, brief: TripBrief) {
     if ("amountInBase" in converted) {
       total += converted.amountInBase;
       priced += 1;
+      if (line.price.kind === "estimate") estimated = true;
     } else partial = true;
   }
-  return { total, partial, priced };
+  return { total, partial, priced, estimated };
 }
 
 export default async function PlanPage({ params }: { params: Promise<{ planId: string }> }) {
@@ -127,9 +130,11 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
             tier: t(`plan.tiers.${option.tier}`),
             title: option.title,
             total: totals[index].priced > 0 ? roundMoney.format(totals[index].total) : null,
+            place: option.forPlace ?? option.places[0]?.name,
+            approx: totals[index].estimated,
           }))}
           slides={options.map((option, index) => {
-            const { total, partial, priced } = totals[index];
+            const { total, partial, priced, estimated } = totals[index];
             const nights = nightsBetween(option.startDate, option.endDate);
             return (
               <section key={index} aria-labelledby={`option-${index}`} className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:p-6">
@@ -147,8 +152,14 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
                   <div className="grid justify-items-end text-end">
                     {priced > 0 ? (
                       <>
-                        <span className="font-heading text-2xl font-semibold tabular-nums">{money(total)}</span>
-                        <span className="text-sm text-muted-foreground">{t("plan.perPerson", { amount: money(total / travelers) })}</span>
+                        <span className="font-heading text-2xl font-semibold tabular-nums">
+                          <Approx show={estimated} />
+                          {money(total)}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          <Approx show={estimated} />
+                          {t("plan.perPerson", { amount: money(total / travelers) })}
+                        </span>
                         {partial ? <span className="text-xs text-muted-foreground">{t("plan.partial")}</span> : null}
                       </>
                     ) : (
@@ -193,7 +204,10 @@ function PlanLineRow({ line, travelers, t }: { line: PlanLine; travelers: number
             <bdi>{line.title}</bdi>
           </span>
           {amount != null && line.price ? (
-            <span className="text-sm font-medium tabular-nums">{formatMoney(amount, line.price.currency, t.locale)}</span>
+            <span className="text-sm font-medium tabular-nums">
+              <Approx show={line.price.kind === "estimate"} />
+              {formatMoney(amount, line.price.currency, t.locale)}
+            </span>
           ) : null}
         </div>
         <p className="text-sm text-muted-foreground">{line.why}</p>

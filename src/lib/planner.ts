@@ -115,6 +115,8 @@ export const PlanOption = z.object({
     .min(1)
     .max(6),
   lines: z.array(PlanLine).min(1).max(40),
+  /** Which of the brief's places this option was planned for. Set by the app, not the agent. */
+  forPlace: z.string().max(80).optional().describe("Leave out: the app fills this in."),
 });
 export type PlanOption = z.infer<typeof PlanOption>;
 
@@ -304,7 +306,7 @@ export function linksOnlyOptions(brief: TripBrief, locale: string): PlanOption[]
   if (places.length === 0) return [];
   const words = LINK_WORDS[locale as keyof typeof LINK_WORDS] ?? LINK_WORDS.en;
   const children = brief.childAges.length;
-  return places.slice(0, 3).map((place): PlanOption => {
+  return places.slice(0, 5).map((place): PlanOption => {
     const lines: PlanLine[] = [
       {
         category: "flight",
@@ -360,6 +362,7 @@ export function linksOnlyOptions(brief: TripBrief, locale: string): PlanOption[]
       endDate: end,
       places: [{ name: place, startDate: start, endDate: end }],
       lines,
+      forPlace: place,
     };
   });
 }
@@ -559,12 +562,19 @@ export type PlanProgress = {
   /** The latest web searches, newest last. */
   searches: string[];
   /** Each plan saved so far: its tier, title and the kinds of part it has. */
-  plans: { tier: string; title: string; parts: LineCategory[] }[];
+  plans: { tier: string; title: string; parts: LineCategory[]; place?: string }[];
+  /** How many plans are coming in all, when known (3 for each place). */
+  expected?: number;
 };
 
 export const EMPTY_PROGRESS: PlanProgress = { stage: "thinking", searches: [], plans: [] };
 
 /** A saved plan as the waiting screen lists it. */
 export function planSummary(option: PlanOption): PlanProgress["plans"][number] {
-  return { tier: option.tier, title: option.title, parts: [...new Set(option.lines.map((line) => line.category))] };
+  return {
+    tier: option.tier,
+    title: option.title,
+    parts: [...new Set(option.lines.map((line) => line.category))],
+    ...(option.forPlace ? { place: option.forPlace } : {}),
+  };
 }
