@@ -94,7 +94,7 @@ const guide = {
         p2: "Move the start date and Duffle offers to move plans, stays and destinations with it. Flights keep their dates.",
         p3: "Pending invites show up on your Trips page until you accept or decline them.",
         p4: "While the trip is on, Trip home opens on Today: what's next with a countdown, tonight's stay, today's weather and your next flight.",
-        p5: "Copy the trip from its banner to plan it again at new dates, choosing which places, plans, bookings and lists come along.",
+        p5: "Copy the trip from its banner to plan it again at new dates, choosing which places, plans, bookings and lists come along. Copied bookings show as Not booked yet until you tap Booked it.",
         p6: "Share has a read-only link for family: the route, flights, stays and each day's plans, without money or documents.",
       },
       map: {

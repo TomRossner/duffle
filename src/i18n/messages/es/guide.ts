@@ -97,7 +97,7 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Si mueves la fecha de inicio, Duffle ofrece mover con ella los planes, los alojamientos y los destinos. Los vuelos mantienen sus fechas.",
         p3: "Las invitaciones pendientes aparecen en tu página de viajes hasta que las aceptes o rechaces.",
         p4: "Durante el viaje, el inicio del viaje se abre en Hoy: lo siguiente con cuenta atrás, el alojamiento de esta noche, el tiempo de hoy y tu próximo vuelo.",
-        p5: "Copia el viaje desde su banner para planearlo otra vez en otras fechas, eligiendo qué lugares, planes, reservas y listas se copian.",
+        p5: "Copia el viaje desde su banner para planearlo otra vez en otras fechas, eligiendo qué lugares, planes, reservas y listas se copian. Las reservas copiadas aparecen como Aún sin reservar hasta que pulses Ya reservado.",
         p6: "Compartir tiene un enlace de solo lectura para la familia: la ruta, los vuelos, los alojamientos y los planes de cada día, sin dinero ni documentos.",
       },
       map: {

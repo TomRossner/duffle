@@ -31,9 +31,10 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
     include: {
       members: { where: { status: "ACCEPTED" }, select: { user: { select: { name: true } } } },
       destinations: { orderBy: { startDate: "asc" }, include: { activities: { where: { startAt: { not: null } } } } },
-      flights: { include: { travelers: { select: { user: { select: { name: true } } } } } },
-      transports: { include: { travelers: { select: { user: { select: { name: true } } } } } },
-      stays: { orderBy: { checkIn: "asc" } },
+      // The offline copy is what's booked; planner ideas need a connection to book anyway.
+      flights: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
+      transports: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
+      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" } },
       scheduleItems: true,
       documents: { select: { id: true, title: true, storageKey: true, mimeType: true } },
       documentAttachments: {

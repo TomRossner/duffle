@@ -48,9 +48,11 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
           activities: { where: { startAt: { not: null } }, select: { id: true, title: true, startAt: true, allDay: true } },
         },
       },
-      stays: { orderBy: { checkIn: "asc" }, select: { id: true, name: true, checkIn: true, checkOut: true, destination: { select: { name: true } } } },
-      flights: { orderBy: { departAt: "asc" }, select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true, arriveAt: true } },
+      // Family and friends see what is booked, not ideas from the planner.
+      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" }, select: { id: true, name: true, checkIn: true, checkOut: true, destination: { select: { name: true } } } },
+      flights: { where: { status: "BOOKED" }, orderBy: { departAt: "asc" }, select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true, arriveAt: true } },
       transports: {
+        where: { status: "BOOKED" },
         orderBy: { departAt: "asc" },
         select: { id: true, mode: true, operator: true, number: true, fromName: true, toName: true, departAt: true, arriveAt: true },
       },

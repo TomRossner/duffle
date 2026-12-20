@@ -1,4 +1,5 @@
 import { BedDouble, CalendarX2, CircleCheck } from "lucide-react";
+import { bookingIdeaOf } from "@/lib/booking";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { StayCard, StayFormToggle, type StayStatus } from "@/components/stay-form";
@@ -76,6 +77,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
             night,
             outsideTrip:
               dateKey(stay.checkIn) < dateKey(trip.startDate) || dateKey(stay.checkOut) > dateKey(trip.endDate),
+            idea: bookingIdeaOf(stay),
           }}
           stay={{
             id: stay.id,

@@ -21,9 +21,10 @@ export async function calendarEvents(userId: string, locale: string | null): Pro
       name: true,
       startDate: true,
       endDate: true,
-      flights: { where: { travelers: { some: { userId } } } },
-      transports: { where: { travelers: { some: { userId } } } },
-      stays: true,
+      // Only what is booked: an idea from the planner is not a calendar event yet.
+      flights: { where: { status: "BOOKED", travelers: { some: { userId } } } },
+      transports: { where: { status: "BOOKED", travelers: { some: { userId } } } },
+      stays: { where: { status: "BOOKED" } },
       scheduleItems: true,
       destinations: { select: { name: true, address: true, activities: { where: { startAt: { not: null } } } } },
     },

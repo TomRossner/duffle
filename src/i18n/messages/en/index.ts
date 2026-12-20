@@ -27,8 +27,10 @@ import copy from "./copy";
 import share from "./share";
 import payments from "./payments";
 import entry from "./entry";
+import booking from "./booking";
 
 export const messages = {
+  booking,
   entry,
   payments,
   share,

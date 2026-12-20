@@ -36,6 +36,8 @@ export async function refreshUpcomingFlights(userId: string) {
   // Local times stored as UTC are up to about 14 hours off real time, so allow for that at both ends.
   const flights = await prisma.flight.findMany({
     where: {
+      // Ideas aren't booked, so there is no schedule change to tell anyone about.
+      status: "BOOKED",
       departAt: { gte: new Date(now.getTime() - 14 * 60 * 60 * 1000), lte: new Date(now.getTime() + LOOKAHEAD_DAYS * 86_400_000) },
       trip: { members: { some: { userId, status: "ACCEPTED" } } },
     },

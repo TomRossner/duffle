@@ -2,6 +2,8 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { useState } from "react";
+import { BookingStatus } from "@/components/booking-status";
+import type { BookingIdea } from "@/lib/booking";
 import { BedDouble, CalendarX2, Clock, EllipsisVertical, MapPin, Moon, Pencil, Plus, Receipt, StickyNote, Ticket, Trash2 } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
@@ -96,6 +98,8 @@ export function StayCard({
     night?: { current: number; total: number } | "checkout";
     /** Some of the stay's nights fall outside the trip's dates, e.g. after the trip moved without it. */
     outsideTrip?: boolean;
+    /** Set while the stay is only an idea from the planner or a copied trip. */
+    idea?: BookingIdea;
   };
   destinations: { id: string; name: string }[];
   remove: () => Promise<{ error?: string } | void>;
@@ -141,6 +145,9 @@ export function StayCard({
                 {destination ? <span className="font-semibold">{destination}</span> : null}
               </span>
             </p>
+          ) : null}
+          {details.idea ? (
+            <BookingStatus tripId={tripId} kind="stay" id={stay.id} name={stay.name} idea={details.idea} className="mt-1" />
           ) : null}
         </div>
         <div className="-me-1 flex shrink-0 items-center gap-0.5">

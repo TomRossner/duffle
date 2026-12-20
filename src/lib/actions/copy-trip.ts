@@ -146,6 +146,9 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
             checkOut: shift(stay.checkOut),
             notes: stay.notes,
             links: stay.links,
+            // The new dates aren't booked yet.
+            status: "IDEA",
+            bookingUrl: stay.bookingUrl,
           },
         });
       }
@@ -167,6 +170,8 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
             departAt: shift(flight.departAt),
             arriveAt: shift(flight.arriveAt),
             notes: flight.notes,
+            status: "IDEA",
+            bookingUrl: flight.bookingUrl,
             travelers: { create: { userId: user.id } },
           },
         });
@@ -189,6 +194,8 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
             notes: transport.notes,
             departAt: shift(transport.departAt),
             arriveAt: shift(transport.arriveAt),
+            status: "IDEA",
+            bookingUrl: transport.bookingUrl,
             travelers: { create: { userId: user.id } },
           },
         });

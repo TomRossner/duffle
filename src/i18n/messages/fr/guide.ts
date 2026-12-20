@@ -97,7 +97,7 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Si vous déplacez la date de début, Duffle propose de déplacer aussi les activités, hébergements et destinations. Les vols gardent leurs dates.",
         p3: "Les invitations en attente apparaissent sur votre page Voyages jusqu'à ce que vous les acceptiez ou refusiez.",
         p4: "Pendant le voyage, l'accueil du voyage s'ouvre sur Aujourd'hui : la suite avec un compte à rebours, l'hébergement du soir, la météo du jour et votre prochain vol.",
-        p5: "Copiez le voyage depuis sa bannière pour le refaire à d'autres dates, en choisissant les lieux, projets, réservations et listes à reprendre.",
+        p5: "Copiez le voyage depuis sa bannière pour le refaire à d'autres dates, en choisissant les lieux, projets, réservations et listes à reprendre. Les réservations copiées restent « Pas encore réservé » jusqu'à ce que vous touchiez « C'est réservé ».",
         p6: "Partager propose un lien en lecture seule pour la famille : itinéraire, vols, hébergements et projets de chaque jour, sans argent ni documents.",
       },
       map: {

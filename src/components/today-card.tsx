@@ -47,6 +47,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
   const dayStart = new Date(`${todayKey}T00:00:00Z`);
   const dayEnd = new Date(dayStart.getTime() + DAY);
 
+  // Today is about what is booked: an unbooked idea from the planner gets no check-in nudge or "tonight".
   const [destinations, flights, transports, stays, items, weather] = await Promise.all([
     prisma.destination.findMany({
       where: { tripId },
@@ -54,12 +55,12 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
       include: { activities: { where: { startAt: { gte: dayStart, lt: dayEnd } } } },
     }),
     prisma.flight.findMany({
-      where: { tripId, departAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 3 * DAY) } },
+      where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 3 * DAY) } },
       orderBy: { departAt: "asc" },
       include: { travelers: { select: { userId: true } } },
     }),
-    prisma.transport.findMany({ where: { tripId, departAt: { gte: dayStart, lt: dayEnd } }, orderBy: { departAt: "asc" } }),
-    prisma.stay.findMany({ where: { tripId, checkIn: { lt: dayEnd }, checkOut: { gte: dayStart } }, orderBy: { checkIn: "asc" } }),
+    prisma.transport.findMany({ where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: dayEnd } }, orderBy: { departAt: "asc" } }),
+    prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart } }, orderBy: { checkIn: "asc" } }),
     prisma.scheduleItem.findMany({ where: { tripId, startAt: { gte: dayStart, lt: dayEnd } }, orderBy: { startAt: "asc" } }),
     prisma.weatherDay.findMany({ where: { destination: { tripId }, date: dayStart }, include: { destination: { select: { id: true } } } }),
   ]);

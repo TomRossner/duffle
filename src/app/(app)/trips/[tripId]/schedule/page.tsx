@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { CalendarDays } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
 import { AirlineLogo } from "@/components/airline-logo";
+import { BookingStatus } from "@/components/booking-status";
+import { bookingIdeaOf } from "@/lib/booking";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { FlightDetails } from "@/components/flight-details";
@@ -486,6 +488,14 @@ export default async function SchedulePage({
                               ))}
                             </p>
                           ) : null}
+                          <BookingStatus
+                            tripId={tripId}
+                            kind="flight"
+                            id={flight.id}
+                            name={flightLabel}
+                            idea={bookingIdeaOf(flight)}
+                            className={detailClass}
+                          />
                         </div>
                         {cardActions(
                           [
@@ -657,6 +667,14 @@ export default async function SchedulePage({
                               ))}
                             </p>
                           ) : null}
+                          <BookingStatus
+                            tripId={tripId}
+                            kind="transport"
+                            id={transport.id}
+                            name={label}
+                            idea={bookingIdeaOf(transport)}
+                            className={detailClass}
+                          />
                         </div>
                         {cardActions(
                           to
@@ -761,6 +779,16 @@ export default async function SchedulePage({
                             )}
                             {stay.address ? ` · ${stay.address}` : ""}
                           </p>
+                          {dateKey(stay.checkIn) === key ? (
+                            <BookingStatus
+                              tripId={tripId}
+                              kind="stay"
+                              id={stay.id}
+                              name={stay.name}
+                              idea={bookingIdeaOf(stay)}
+                              className={detailClass}
+                            />
+                          ) : null}
                         </div>
                         {cardActions(
                           [
