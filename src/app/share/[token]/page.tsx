@@ -12,6 +12,7 @@ import { dateKey, eachDate, formatDateLong, formatDateRange, formatTime } from "
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { transportName } from "@/lib/transport";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
@@ -123,7 +124,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
           <div className="atmo-hero relative isolate h-28 overflow-hidden">
             <SeasonArt season={season} className="absolute inset-0 -z-10 h-full w-full" />
           </div>
-          <div className="-mt-6 grid gap-3 p-6 pt-0 text-center">
+          <div className={cn("relative grid gap-3 p-6 text-center", trip.countries.length > 0 && "-mt-6 pt-0")}>
             {trip.countries.length > 0 ? (
               <div className="flex flex-wrap justify-center gap-1.5" aria-hidden>
                 {trip.countries.map((code) => (

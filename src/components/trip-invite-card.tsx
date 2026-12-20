@@ -9,6 +9,7 @@ import { getT } from "@/i18n/server";
 import { countryList } from "@/lib/account-details";
 import { eachDate, formatDateRange } from "@/lib/dates";
 import { seasonToday, tripSeason, type Season } from "@/lib/season";
+import { cn } from "@/lib/utils";
 
 const MAX_AVATARS = 5;
 
@@ -68,8 +69,9 @@ export async function TripInviteCard({
       <div className="atmo-hero relative isolate h-28 overflow-hidden">
         <SeasonArt season={season} className="absolute inset-0 -z-10 h-full w-full" />
       </div>
-      <div className="grid gap-5 p-6 pt-0">
-        <div className="-mt-6 grid gap-3 text-center">
+      <div className={cn("grid gap-5 p-6", trip.countries.length > 0 && "pt-0")}>
+        {/* Pulled up over the scene only so the flags overlap it, never the trip name. */}
+        <div className={cn("relative grid gap-3 text-center", trip.countries.length > 0 && "-mt-6")}>
           {trip.countries.length > 0 ? (
             <div className="flex flex-wrap justify-center gap-1.5" aria-hidden>
               {trip.countries.map((code) => (

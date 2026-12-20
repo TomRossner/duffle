@@ -81,7 +81,10 @@ export async function geocodeAddress(address: string) {
   const data = (await response.json()) as {
     status?: string;
     error_message?: string;
-    results?: { geometry?: { location?: { lat: number; lng: number } } }[];
+    results?: {
+      geometry?: { location?: { lat: number; lng: number } };
+      address_components?: { short_name?: string; types?: string[] }[];
+    }[];
   };
   // Geocoding reports key problems as HTTP 200 with a status field.
   if (data.status && data.status !== "OK" && data.status !== "ZERO_RESULTS") {
@@ -89,5 +92,7 @@ export async function geocodeAddress(address: string) {
   }
   const location = data.results?.[0]?.geometry?.location;
   if (!location) return null;
-  return { lat: location.lat, lng: location.lng };
+  // The place's country (ISO code), when Google names one: "FR" for Val Thorens.
+  const country = data.results?.[0]?.address_components?.find((part) => part.types?.includes("country"))?.short_name?.toUpperCase();
+  return { lat: location.lat, lng: location.lng, country: country && /^[A-Z]{2}$/.test(country) ? country : null };
 }

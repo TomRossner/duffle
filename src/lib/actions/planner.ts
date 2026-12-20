@@ -174,6 +174,7 @@ export async function createTripFromPlan(planId: string, index: number) {
   const draft = optionToTrip(option.data, brief.data);
   const tripCurrency = (CURRENCIES as readonly string[]).includes(brief.data.budget.currency) ? brief.data.budget.currency : "USD";
   const located = await Promise.all(draft.destinations.map((place) => geocodeAddress(place.name)));
+  const countries = [...new Set(located.map((point) => point?.country).filter((code): code is string => Boolean(code)))];
   // A budget row keeps what was estimated and is shown in its table's currency.
   const budgetRows = await Promise.all(
     draft.budget.map(async (row) => {
@@ -194,6 +195,7 @@ export async function createTripFromPlan(planId: string, index: number) {
         startDate: parseDate(draft.startDate)!,
         endDate: parseDate(draft.endDate)!,
         baseCurrency: tripCurrency,
+        countries,
         purpose: draft.purpose,
         ownerId: user.id,
         joinToken: randomBytes(24).toString("hex"),
