@@ -9,6 +9,8 @@ const ui: Translation<Messages["ui"]> = {
   confirmGeneric: "Wirklich fortfahren?",
   costOptional: "Kosten (optional)",
   currency: "Währung",
+  decrease: "Weniger",
+  increase: "Mehr",
   rateOptional: "Wechselkurs (optional)",
   rateNotNeeded: "Nicht nötig",
   ratePlaceholder: "1 {currency} = ? {base}",

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CurrencySelect, Field, Select } from "@/components/fields";
 import { AirportInput } from "@/components/flight-autocomplete";
 import { TripDatesFields } from "@/components/trip-dates-fields";
+import { NumberStepper } from "@/components/number-stepper";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
@@ -56,20 +57,15 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
           <AirportInput name="origin" placeholder={t("form.fromPlaceholder")} required />
         </Field>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t("form.adults")}>
-            <Input name="adults" type="number" inputMode="numeric" min={1} max={20} defaultValue={2} required />
-          </Field>
-          <Field label={t("form.children")}>
-            <Input
-              name="children"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={10}
-              value={children}
-              onChange={(event) => setChildren(Math.max(0, Math.min(10, Math.trunc(Number(event.target.value) || 0))))}
-            />
-          </Field>
+          <NumberStepper label={t("form.adults")} name="adults" min={1} max={20} defaultValue={2} required />
+          <NumberStepper
+            label={t("form.children")}
+            name="children"
+            min={0}
+            max={10}
+            value={children}
+            onValueChange={(value) => setChildren(Math.max(0, Math.min(10, Math.trunc(value ?? 0))))}
+          />
           {/* Off while there are no children: a disabled field isn't sent with the form. */}
           <Field label={t("form.childAges")} className={children === 0 ? "opacity-60" : undefined}>
             <Input
@@ -99,12 +95,8 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
         <TripDatesFields />
         {dateMode === "flexible" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("form.minNights")}>
-              <Input name="minNights" type="number" inputMode="numeric" min={1} max={60} defaultValue={5} required />
-            </Field>
-            <Field label={t("form.maxNights")}>
-              <Input name="maxNights" type="number" inputMode="numeric" min={1} max={60} defaultValue={7} required />
-            </Field>
+            <NumberStepper label={t("form.minNights")} name="minNights" min={1} max={60} defaultValue={5} required />
+            <NumberStepper label={t("form.maxNights")} name="maxNights" min={1} max={60} defaultValue={7} required />
           </div>
         ) : null}
       </Section>
@@ -147,9 +139,7 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
             </Select>
           </Field>
           {budgetMode !== "tiers" ? (
-            <Field label={t("form.amount")}>
-              <Input name="budgetAmount" type="number" inputMode="decimal" min={1} step="any" required />
-            </Field>
+            <NumberStepper label={t("form.amount")} name="budgetAmount" min={100} max={1_000_000} step={100} required />
           ) : null}
           <Field label={t("form.currency")}>
             <CurrencySelect name="currency" defaultValue={defaultCurrency} />
