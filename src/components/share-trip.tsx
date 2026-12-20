@@ -195,7 +195,7 @@ function FamilyLinkSection({ family }: { family: FamilyLink }) {
           {family.canManage ? <p className="text-xs text-muted-foreground">{t("dialog.resetHint")}</p> : null}
         </>
       ) : (
-        <Button type="button" variant="outline" className="w-fit" disabled={pending} onClick={() => run(family.reset)}>
+        <Button type="button" variant="outline" className="w-full sm:w-fit" disabled={pending} onClick={() => run(family.reset)}>
           <Link2 />
           {t("dialog.turnOn")}
         </Button>
