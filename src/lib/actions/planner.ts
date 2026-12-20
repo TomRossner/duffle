@@ -86,6 +86,10 @@ export async function startPlan(_: unknown, formData: FormData) {
     const field = String(parsed.error.issues[0]?.path[0] ?? "");
     return { error: t.dynamic(`errors.${field}`, undefined, t("errors.generic")) };
   }
+  // One age for each child, so fares and rooms can be priced.
+  const children = Number(text(formData, "children") || 0);
+  if (!Number.isInteger(children) || children < 0 || children > 10) return { error: t("errors.childAges") };
+  if (parsed.data.childAges.length !== children) return { error: t("errors.childAgesCount", { count: String(children) }) };
   const since = new Date(Date.now() - 86_400_000);
   const runsToday = await prisma.planRun.count({ where: { userId: user.id, createdAt: { gte: since } } });
   if (runsToday >= dailyRuns()) return { error: t("errors.limit", { count: dailyRuns() }) };

@@ -3,6 +3,7 @@
 import { CalendarRange, Compass, SlidersHorizontal, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 import { CurrencySelect, Field, Select } from "@/components/fields";
+import { AirportInput } from "@/components/flight-autocomplete";
 import { TripDatesFields } from "@/components/trip-dates-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,19 +47,39 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
   const [dateMode, setDateMode] = useState<"exact" | "flexible">("exact");
   const [purpose, setPurpose] = useState<string>("ski");
   const [budgetMode, setBudgetMode] = useState<"perPerson" | "total" | "tiers">("perPerson");
+  const [children, setChildren] = useState(0);
 
   return (
     <>
       <Section id="plan-who" icon={Users} title={t("form.who")} hint={t("form.whoHint")}>
         <Field label={t("form.from")}>
-          <Input name="origin" placeholder={t("form.fromPlaceholder")} required minLength={2} maxLength={80} autoComplete="off" />
+          <AirportInput name="origin" placeholder={t("form.fromPlaceholder")} required />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("form.adults")}>
             <Input name="adults" type="number" inputMode="numeric" min={1} max={20} defaultValue={2} required />
           </Field>
-          <Field label={t("form.childAges")}>
-            <Input name="childAges" placeholder={t("form.childAgesPlaceholder")} inputMode="numeric" autoComplete="off" />
+          <Field label={t("form.children")}>
+            <Input
+              name="children"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={10}
+              value={children}
+              onChange={(event) => setChildren(Math.max(0, Math.min(10, Math.trunc(Number(event.target.value) || 0))))}
+            />
+          </Field>
+          {/* Off while there are no children: a disabled field isn't sent with the form. */}
+          <Field label={t("form.childAges")} className={children === 0 ? "opacity-60" : undefined}>
+            <Input
+              name="childAges"
+              placeholder={children === 0 ? undefined : t("form.childAgesPlaceholder")}
+              inputMode="numeric"
+              autoComplete="off"
+              disabled={children === 0}
+              required={children > 0}
+            />
           </Field>
         </div>
       </Section>
