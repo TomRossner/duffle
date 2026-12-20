@@ -118,3 +118,34 @@ export async function countryAt(lat: number, lng: number) {
     return null;
   }
 }
+
+/**
+ * A place typed in any language, named in English: its city (and wider area) names and its country, from
+ * Google's geocoding. "תל אביב" → { names: ["Tel Aviv-Yafo", "Tel Aviv District"], country: "IL" }.
+ */
+export async function placeInEnglish(text: string) {
+  const key = serverKey();
+  if (!key || !text.trim()) return null;
+  const params = new URLSearchParams({ address: text.trim().slice(0, 120), language: "en", key });
+  try {
+    const response = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${params.toString()}`, {
+      next: { revalidate: 60 * 60 * 24 * 30 },
+      signal: AbortSignal.timeout(4_000),
+    });
+    if (!response.ok) {
+      await logGoogleError("Geocoding", response);
+      return null;
+    }
+    const data = (await response.json()) as { results?: { address_components?: { long_name?: string; short_name?: string; types?: string[] }[] }[] };
+    const parts = data.results?.[0]?.address_components ?? [];
+    if (parts.length === 0) return null;
+    const of = (type: string) => parts.find((part) => part.types?.includes(type));
+    const names = ["locality", "postal_town", "administrative_area_level_2", "administrative_area_level_1"]
+      .map((type) => of(type)?.long_name)
+      .filter((name): name is string => Boolean(name));
+    const country = of("country")?.short_name?.toUpperCase();
+    return { names: [...new Set(names)], country: country && /^[A-Z]{2}$/.test(country) ? country : null };
+  } catch {
+    return null;
+  }
+}

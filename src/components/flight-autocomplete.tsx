@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AirlineLogo } from "@/components/airline-logo";
 import { CountryFlag } from "@/components/country-flag";
 import { Input } from "@/components/ui/input";
+import { placeInEnglishAction } from "@/lib/actions/airport-search";
 import { airportCodeOf } from "@/lib/flight-lookup";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +93,7 @@ function SuggestInput<T>({
   toSubmitted,
   expandDefault,
   adornment,
+  fallback,
 }: {
   name: string;
   defaultValue: string;
@@ -108,10 +110,32 @@ function SuggestInput<T>({
   expandDefault?: () => Promise<string | null>;
   /** Shown at the end of the field, for the current text. */
   adornment?: (text: string) => React.ReactNode;
+  /** Slower suggestions, asked for (after a pause in typing) when the text has no matches of its own. */
+  fallback?: (items: T[], query: string) => Promise<T[]> | null;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [items, setItems] = useState<T[] | null>(null);
-  const suggestions = items ? match(items, value) : [];
+  const [later, setLater] = useState<{ query: string; items: T[] } | null>(null);
+  const local = items ? match(items, value) : [];
+  const suggestions = local.length > 0 ? local : later?.query === value ? later.items : [];
+
+  useEffect(() => {
+    if (!items || !fallback || match(items, value).length > 0) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      const pending = fallback(items, value);
+      if (!pending) return;
+      void pending.then((found) => {
+        if (current) setLater({ query: value, items: found });
+      });
+    }, 350);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+    // match and fallback are new each render; the text and the loaded list are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, value]);
   const end = adornment?.(value);
 
   useEffect(() => {
@@ -174,6 +198,33 @@ function SuggestInput<T>({
   );
 }
 
+/** Text in a script other than Latin ("תל אביב", "Москва"): the airport list is English, so it needs translating. */
+const otherScript = (text: string) => /\p{L}/u.test(text) && !/^[\p{Script=Latin}\p{N}\p{P}\p{Zs}]+$/u.test(text);
+
+/**
+ * Airports for a place typed in another language: the place's English name from the server, then the
+ * airports of that city, or else the country's biggest airports. Null when the text is in Latin letters.
+ */
+function airportsForPlace(airports: Airport[], query: string) {
+  if (query.trim().length < 2 || !otherScript(query)) return null;
+  return placeInEnglishAction(query).then((place) => {
+    if (!place) return [];
+    const inCountry = place.country ? airports.filter((airport) => airport[3] === place.country) : airports;
+    const found: Airport[] = [];
+    for (const name of place.names) {
+      // "Tel Aviv-Yafo" is "Tel Aviv" in the list: try the name, then its part before a dash or comma.
+      for (const needle of new Set([name, name.split(/[-,(]/)[0].trim()])) {
+        for (const airport of rank(inCountry, needle, (item) => item[0], (item) => [item[2]])) {
+          if (!found.includes(airport)) found.push(airport);
+        }
+      }
+      if (found.length > 0) break;
+    }
+    // A country, or a place with no airport of its own: the country's biggest airports (the list is biggest first).
+    return (found.length > 0 ? found : place.country ? inCountry : []).slice(0, LIMIT);
+  });
+}
+
 export function AirportInput({
   name,
   defaultValue = "",
@@ -212,6 +263,7 @@ export function AirportInput({
         })
       }
       adornment={(text) => <AirportFlag text={text} />}
+      fallback={airportsForPlace}
       itemKey={(airport) => airport[0]}
       renderItem={([code, airportName, city, country]) => (
         <>
