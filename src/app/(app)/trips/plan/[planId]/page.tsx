@@ -155,6 +155,8 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
         : null}
 
       {options.length > 0 && !running ? <p className="text-xs text-muted-foreground">{t("plan.disclaimer")}</p> : null}
+
+      {!running && !failed && !plan.tripId ? <RetryPlanButton planId={plan.id} /> : null}
     </div>
   );
 }

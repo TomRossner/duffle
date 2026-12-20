@@ -92,6 +92,14 @@ export const PlanLine = z.object({
   /** IATA codes for flights. */
   fromAirport: z.string().regex(/^[A-Z]{3}$/).optional(),
   toAirport: z.string().regex(/^[A-Z]{3}$/).optional(),
+  /** A stay's property: the hotel, apartment building or chalet's own name, as listed on booking sites. */
+  property: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe('For stays: the property\'s exact name as booking sites list it, "Hotel Strazhite". Required for every stay except an Airbnb-style area search.'),
   why: z.string().trim().min(2).max(240).describe("One sentence on why this pick, in the traveler's language."),
 });
 export type PlanLine = z.infer<typeof PlanLine>;
@@ -223,6 +231,9 @@ export function optionProblems(option: PlanOption, brief: TripBrief): string[] {
     }
     if (line.start && line.end && line.end < line.start) problems.push(`"${line.title}" ends before it starts.`);
     if (line.price?.kind === "found" && !line.price.sourceUrl) problems.push(`"${line.title}" says found but has no sourceUrl.`);
+    if (line.category === "stay" && line.price && !line.property && !/airbnb/i.test(line.provider)) {
+      problems.push(`Stay "${line.title}" needs property: the hotel's or apartment's own name, so the traveler can find it.`);
+    }
     if (line.category === "flight" && line.flightNumber && (!line.fromAirport || !line.toAirport || !line.start || !line.end)) {
       problems.push(`Flight "${line.title}" has a flight number, so it also needs fromAirport, toAirport, start and end.`);
     }
@@ -447,12 +458,13 @@ export function optionToTrip(option: PlanOption, brief: TripBrief): TripDraft {
       });
     } else if (line.category === "stay" && line.start && line.end) {
       // Two links for the same nights (Booking.com and Airbnb searches) are one stay with two links.
-      const same = draft.stays.find((stay) => stay.checkIn === line.start && stay.checkOut === line.end && stay.name === line.title);
+      const name = line.property ?? line.title;
+      const same = draft.stays.find((stay) => stay.checkIn === line.start && stay.checkOut === line.end && stay.name === name);
       if (same) {
         if (!same.links.includes(line.url)) same.links.push(line.url);
       } else {
         draft.stays.push({
-          name: line.title,
+          name,
           address: line.place ?? null,
           checkIn: line.start,
           checkOut: line.end,
@@ -504,4 +516,35 @@ export const PLAN_TASKS = {
 /** A run that never finished (the server restarted mid-run) counts as failed after a few minutes. */
 export function runIsStale(createdAt: Date, now = Date.now()) {
   return now - createdAt.getTime() > 6 * 60_000;
+}
+
+function isBookingUrl(url: string) {
+  try {
+    return /(^|\.)booking\.com$/.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Is this a Booking.com page for one property (booking.com/hotel/...), rather than a search? */
+function isBookingPropertyPage(url: string) {
+  return isBookingUrl(url) && new URL(url).pathname.startsWith("/hotel/");
+}
+
+/**
+ * Makes each stay's link open that property: a Booking.com search for its name and place, with the
+ * stay's dates and the group filled in, unless the agent found the property's own Booking.com page.
+ * The agent's own links are often a search for the whole town, which leaves the traveler guessing.
+ */
+export function withPropertyLinks(option: PlanOption, brief: TripBrief): PlanOption {
+  return {
+    ...option,
+    lines: option.lines.map((line) => {
+      if (line.category !== "stay" || !line.property || !line.start || !line.end) return line;
+      if (!/booking/i.test(line.provider) && !isBookingUrl(line.url)) return line;
+      if (isBookingPropertyPage(line.url)) return line;
+      const search = line.place && !line.property.toLowerCase().includes(line.place.toLowerCase()) ? `${line.property}, ${line.place}` : line.property;
+      return { ...line, url: bookingSearchUrl(search, line.start.slice(0, 10), line.end.slice(0, 10), brief.adults, brief.childAges) };
+    }),
+  };
 }

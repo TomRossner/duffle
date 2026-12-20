@@ -11,6 +11,7 @@ import {
   PlanOption,
   TripBrief,
   type PlanLine,
+  withPropertyLinks,
 } from "./planner.ts";
 
 const brief = TripBrief.parse({
@@ -46,6 +47,7 @@ const stay = (start: string, end: string): PlanLine => ({
   start,
   end,
   place: "Bansko",
+  property: "Hotel Strazhite",
   why: "Ten minutes from the gondola.",
 });
 
@@ -145,4 +147,24 @@ test("an option becomes flights, stays, budget rows and extras", () => {
       ["CUSTOM", 1120],
     ],
   );
+});
+
+test("a priced stay needs its property, and links to a search for it with the dates", () => {
+  const unnamed = option([flight("2027-01-10T07:00", "2027-01-10T09:30"), { ...stay("2027-01-10T15:00", "2027-01-17T11:00"), property: undefined }]);
+  assert.match(optionProblems(unnamed, brief).join(" "), /needs property/);
+
+  const named = option([
+    flight("2027-01-10T07:00", "2027-01-10T09:30"),
+    { ...stay("2027-01-10T15:00", "2027-01-17T11:00"), url: "https://www.booking.com/searchresults.html?ss=Bansko", property: "Hotel Strazhite" },
+  ]);
+  assert.deepEqual(optionProblems(named, brief), []);
+  const url = new URL(withPropertyLinks(named, brief).lines[1].url);
+  assert.equal(url.searchParams.get("ss"), "Hotel Strazhite, Bansko");
+  assert.equal(url.searchParams.get("checkin"), "2027-01-10");
+  assert.equal(url.searchParams.get("checkout"), "2027-01-17");
+  assert.equal(url.searchParams.get("group_adults"), "4");
+
+  // The property's own Booking.com page, found by search, is kept.
+  const found = { ...named, lines: [named.lines[0], { ...named.lines[1], url: "https://www.booking.com/hotel/bg/strazhite.html" }] };
+  assert.equal(withPropertyLinks(found, brief).lines[1].url, "https://www.booking.com/hotel/bg/strazhite.html");
 });
