@@ -31,7 +31,11 @@ export function formatMoney(amount: number, currency: string, locale: Locale = "
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(amount);
-  if (isCurrency(currency)) return `${CURRENCY_SYMBOLS[currency]}${number}`;
+  if (isCurrency(currency)) {
+    const symbol = CURRENCY_SYMBOLS[currency];
+    // A symbol that is only letters ("Fr", "kr") reads badly glued to the number: use the code, "CHF 338.00".
+    return /^\p{L}+$/u.test(symbol) ? `${currency}\u00a0${number}` : `${symbol}${number}`;
+  }
   try {
     return new Intl.NumberFormat("en", {
       style: "currency",
