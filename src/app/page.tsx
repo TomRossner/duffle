@@ -13,6 +13,7 @@ import {
   Utensils,
   Wallet,
 } from "lucide-react";
+import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { IconTile } from "@/components/icon-tile";
 import { LanguagePicker } from "@/components/language-picker";
@@ -146,10 +147,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-        <Wordmark className="opacity-80" />
-        <p>{t("landing.footer")}</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

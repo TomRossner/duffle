@@ -4,6 +4,7 @@ import { AppNav, BottomNav } from "@/components/app-nav";
 import { BackButton } from "@/components/back-button";
 import { NotificationBell } from "@/components/notification-bell";
 import { OfflineSaver } from "@/components/offline-saver";
+import { SiteFooter } from "@/components/site-footer";
 import { TimeZoneSync } from "@/components/time-zone-sync";
 import { UserMenu } from "@/components/user-menu";
 import { Wordmark } from "@/components/wordmark";
@@ -38,10 +39,11 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pt-5 pb-28 sm:pt-8 sm:pb-16">
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pt-5 pb-8 sm:pt-8 sm:pb-12">
         <BackButton />
         {children}
       </main>
+      <SiteFooter inApp />
       <BottomNav />
       <TimeZoneSync saved={user.timeZone} />
       <OfflineSaver userId={user.id} />
