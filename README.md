@@ -52,7 +52,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - [Auth.js](https://authjs.dev) (email and password, plus Google)
 - Tailwind CSS and Base UI
 - Optional AI features through the [Neon AI Gateway](https://neon.com) and the AI SDK
-- Uploads in `./uploads` locally, or any S3-compatible store such as Cloudflare R2
+- Uploads in `./uploads` locally, or any S3-compatible store such as Cloudflare R2. A file is deleted with the record that uses it (or when it is replaced), including when a trip or account is deleted
 - Installable as an app (PWA), with an offline page and optional push notifications
 
 ## Run it locally

@@ -75,6 +75,15 @@ export async function deleteObject(key: string) {
   await rm(localPath(safeKey), { force: true });
 }
 
+/** Removes uploaded files after their records are gone. A file that can't be removed is logged, not thrown: the record is already deleted. */
+export async function deleteFiles(keys: Iterable<string | null | undefined>) {
+  const files = [...new Set(keys)].filter((key): key is string => Boolean(key));
+  const results = await Promise.allSettled(files.map((key) => deleteObject(key)));
+  results.forEach((result, index) => {
+    if (result.status === "rejected") console.error(`Could not delete the uploaded file ${files[index]}.`, result.reason);
+  });
+}
+
 export async function readObject(key: string) {
   const safeKey = assertSafeKey(key);
   const remote = s3Config();

@@ -11,7 +11,9 @@ import { prisma } from "@/lib/prisma";
 import { isSeason } from "@/lib/season";
 import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip } from "@/lib/notify";
+import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
+import { tripFileKeys } from "@/lib/trip-files";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -111,7 +113,9 @@ export async function deleteTrip(tripId: string) {
   const t = await getT("trips");
   const { membership } = await requireTrip(tripId);
   if (membership.role !== "ADMIN") return { error: t("errors.adminDelete") };
+  const files = await tripFileKeys(prisma, tripId);
   await prisma.trip.delete({ where: { id: tripId } });
+  await deleteFiles(files);
   redirect("/trips");
 }
 

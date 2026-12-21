@@ -7,6 +7,7 @@ import { parseDate } from "@/lib/dates";
 import { notifyTrip } from "@/lib/notify";
 import { isPersonalDocumentKind } from "@/lib/personal-documents";
 import { prisma } from "@/lib/prisma";
+import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser } from "@/lib/trip-access";
 import { documentReaderConfigured, readDocumentFacts, type DocumentFacts } from "@/lib/document-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
@@ -117,6 +118,7 @@ export async function updatePersonalDocument(documentId: string, _: unknown, for
       ...("key" in stored ? { storageKey: stored.key, mimeType: stored.mimeType } : {}),
     },
   });
+  if ("key" in stored) await deleteFiles([document.storageKey]);
 
   revalidatePath("/documents");
   for (const attachment of document.attachments) {
@@ -135,6 +137,7 @@ export async function deletePersonalDocument(documentId: string) {
   if (!document) return { error: t("errors.notFound") };
 
   await prisma.personalDocument.delete({ where: { id: document.id } });
+  await deleteFiles([document.storageKey]);
   revalidatePath("/documents");
   for (const attachment of document.attachments) {
     revalidatePath(`/trips/${attachment.tripId}/documents`);

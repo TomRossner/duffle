@@ -8,7 +8,7 @@ import { readAccountDetails, readTripCountries } from "@/lib/account-details";
 import { signOut } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
-import { deleteObject } from "@/lib/storage";
+import { deleteFiles } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
 import { PAYMENT_SERVICES, readBit, readPaybox, readPaypalMe } from "@/lib/payment-links";
 import { storeImage } from "@/lib/uploads";
@@ -24,6 +24,7 @@ export async function updateProfile(_: unknown, formData: FormData) {
 
   const stored = await storeImage(formData.get("file"), `avatars/${sessionUser.id}`);
   if ("error" in stored) return stored;
+  const previous = await prisma.user.findUnique({ where: { id: sessionUser.id }, select: { imageKey: true } });
 
   await prisma.user.update({
     where: { id: sessionUser.id },
@@ -33,6 +34,7 @@ export async function updateProfile(_: unknown, formData: FormData) {
       ...("key" in stored ? { imageKey: stored.key } : {}),
     },
   });
+  if ("key" in stored) await deleteFiles([previous?.imageKey]);
 
   revalidatePath("/profile");
   revalidatePath("/trips", "layout");
@@ -95,22 +97,15 @@ export async function updatePassword(_: unknown, formData: FormData) {
 export async function deleteAccount() {
   const sessionUser = await requireUser();
   const userId = sessionUser.id;
-  const privateFiles = await prisma.personalDocument.findMany({
-    where: { userId },
-    select: { storageKey: true },
-  });
-  const profile = await prisma.user.findUnique({ where: { id: userId }, select: { imageKey: true } });
-  const keys = [...privateFiles.map((file) => file.storageKey), profile?.imageKey].filter(
-    (key): key is string => Boolean(key),
-  );
-
+  let files: string[];
   try {
-    await prisma.$transaction((tx) => deleteOrAnonymizeUser(tx, userId));
-  } catch {
+    files = await prisma.$transaction((tx) => deleteOrAnonymizeUser(tx, userId));
+  } catch (error) {
+    console.error("Account deletion failed.", error);
     return { error: (await getT("auth"))("errors.deleteFailed") };
   }
 
-  await Promise.all(keys.map((key) => deleteObject(key).catch(() => undefined)));
+  await deleteFiles(files);
   await signOut({ redirectTo: "/" });
 }
 

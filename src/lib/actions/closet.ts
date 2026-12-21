@@ -7,6 +7,7 @@ import type { ClothingSlot } from "@/generated/prisma/client";
 import { CLOSET_ACTIVITY_TAGS, CLOTHING_SLOTS, CONDITION_TAGS } from "@/lib/constants";
 import { readQuantity } from "@/lib/packing-list";
 import { prisma } from "@/lib/prisma";
+import { deleteFiles } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
 import { closetReaderConfigured, readClosetItem, type ClosetFacts } from "@/lib/closet-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
@@ -148,6 +149,7 @@ export async function updateClosetItem(itemId: string, _: unknown, formData: For
       driFit: parsed.driFit,
     },
   });
+  if (item.imageKey !== imageKey) await deleteFiles([item.imageKey]);
 
   revalidatePath("/closet");
   return { ok: true };
@@ -159,6 +161,7 @@ export async function deleteClosetItem(itemId: string) {
   const item = await prisma.closetItem.findFirst({ where: { id: itemId, userId: user.id } });
   if (!item) return { error: t("errors.notFound") };
   await prisma.closetItem.delete({ where: { id: itemId } });
+  await deleteFiles([item.imageKey]);
   revalidatePath("/closet");
   return { ok: true };
 }

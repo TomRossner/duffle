@@ -8,6 +8,7 @@ import { parseDate } from "@/lib/dates";
 import { createSimplePlannedExpense, deleteExpenseById, updateExpenseRecord } from "@/lib/expenses";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
+import { deleteFiles } from "@/lib/storage";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 import { documentReaderConfigured } from "@/lib/document-reader";
@@ -184,7 +185,7 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
 
   const policy = await prisma.insurancePolicy.findFirst({
     where: { id: policyId, tripId },
-    include: { expense: true },
+    include: { expense: true, document: { select: { storageKey: true } } },
   });
   if (!policy) return { error: t("errors.notFound") };
 
@@ -206,6 +207,7 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
         where: { id: policy.documentId },
         data: { title: documentTitle, userId: insuredUserId, storageKey: stored.key, mimeType: stored.mimeType },
       });
+      await deleteFiles([policy.document?.storageKey]);
     } else {
       const document = await prisma.document.create({
         data: {
@@ -288,7 +290,12 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
 
   if (!documentId && previousDocumentId) {
     const stillUsed = await prisma.insurancePolicy.count({ where: { documentId: previousDocumentId } });
-    if (stillUsed === 0) await prisma.document.delete({ where: { id: previousDocumentId } }).catch(() => undefined);
+    if (stillUsed === 0) {
+      const deleted = await prisma.document
+        .delete({ where: { id: previousDocumentId }, select: { storageKey: true } })
+        .catch(() => null);
+      await deleteFiles([deleted?.storageKey]);
+    }
   }
 
   revalidatePath(`/trips/${tripId}/insurance`);

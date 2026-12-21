@@ -5,6 +5,7 @@ import { getT } from "@/i18n/server";
 import { DOCUMENT_KINDS } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
+import { deleteFiles } from "@/lib/storage";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { storeImage } from "@/lib/uploads";
 
@@ -82,6 +83,7 @@ export async function updateDocument(tripId: string, documentId: string, _: unkn
       ...("key" in stored ? { storageKey: stored.key, mimeType: stored.mimeType } : {}),
     },
   });
+  if ("key" in stored) await deleteFiles([document.storageKey]);
 
   revalidatePath(`/trips/${tripId}/documents`);
   await notifyTrip(tripId, user.id, {
@@ -99,6 +101,7 @@ export async function deleteDocument(tripId: string, documentId: string) {
   const document = await prisma.document.findFirst({ where: { id: documentId, tripId } });
   if (!document) return { error: t("errors.notFound") };
   await prisma.document.delete({ where: { id: documentId } });
+  await deleteFiles([document.storageKey]);
   revalidatePath(`/trips/${tripId}/documents`);
   await notifyTrip(tripId, user.id, {
     kind: "DOCUMENT",

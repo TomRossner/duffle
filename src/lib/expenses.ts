@@ -6,6 +6,7 @@ import { convertToBase } from "@/lib/fx";
 import { buildShares, type ShareInput } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { CURRENCIES, EXPENSE_CATEGORIES } from "@/lib/constants";
+import { deleteFiles } from "@/lib/storage";
 
 export type ExpenseDraft = {
   tripId: string;
@@ -224,7 +225,8 @@ export async function createSimplePlannedExpense(input: {
 
 export async function deleteExpenseById(expenseId: string | null | undefined) {
   if (!expenseId) return;
-  await prisma.expense.delete({ where: { id: expenseId } }).catch(() => undefined);
+  const deleted = await prisma.expense.delete({ where: { id: expenseId }, select: { receiptKey: true } }).catch(() => null);
+  await deleteFiles([deleted?.receiptKey]);
 }
 
 export type ExpenseWithShares = Prisma.ExpenseGetPayload<{ include: { shares: true; paidBy: true } }>;
