@@ -7,7 +7,7 @@
 
 <p align="center"><strong>One place for the whole trip.</strong></p>
 
-<p align="center"><a href="https://packstork.tomrossner.dev">packstork.tomrossner.dev</a></p>
+<p align="center"><a href="https://packstork.com">packstork.com</a></p>
 
 Packstork is a shared trip planner. Create a trip, invite the people who are going, and keep the plan, the weather, the documents, the packing list, and who owes what in one account.
 
@@ -119,4 +119,4 @@ Password sign-up and password reset send email, so set the `SMTP_*` variables be
 
 Leave `S3_*` unset to store files on disk. Set `UPLOADS_DIR` to a folder outside the release directory, and back it up with the database. Bind Postgres to localhost and use a password other than the local Compose default. The Compose file publishes `5432` on `127.0.0.1` only. Point the reverse proxy at the app and send `X-Real-IP` so sign-in rate limits see the visitor address. `GET /api/health` checks the database.
 
-[`deploy/README.md`](deploy/README.md) walks through the setup behind [packstork.tomrossner.dev](https://packstork.tomrossner.dev): nginx in front, the app under systemd, release-by-release deploys with `deploy/deploy.sh`, and nightly backups with `deploy/backup.sh`.
+[`deploy/README.md`](deploy/README.md) walks through the setup behind [packstork.com](https://packstork.com): nginx in front, the app under systemd, release-by-release deploys with `deploy/deploy.sh`, and nightly backups with `deploy/backup.sh`.
