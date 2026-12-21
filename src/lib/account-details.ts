@@ -120,6 +120,14 @@ export function readTripCountries(formData: FormData, name = "countries") {
   return [...new Set(codes)].filter((code) => countrySet.has(code));
 }
 
+/** The birth date a form gives, or null when it's missing, in the future or before 1900. */
+export function readBirthDate(formData: FormData) {
+  const birthDate = parseDate(String(formData.get("birthDate") ?? ""));
+  const earliest = parseDate("1900-01-01");
+  if (!birthDate || !earliest || birthDate < earliest || birthDate > asDateOnly(new Date())) return null;
+  return birthDate;
+}
+
 export function readAccountDetails(
   formData: FormData,
   t: Translator<"profile">,
@@ -127,11 +135,8 @@ export function readAccountDetails(
   const gender = String(formData.get("gender") ?? "");
   if (!GENDERS.some((option) => option.value === gender)) return { error: t("errors.gender") };
 
-  const birthDate = parseDate(String(formData.get("birthDate") ?? ""));
-  const earliest = parseDate("1900-01-01");
-  if (!birthDate || !earliest || birthDate < earliest || birthDate > asDateOnly(new Date())) {
-    return { error: t("errors.birthDate") };
-  }
+  const birthDate = readBirthDate(formData);
+  if (!birthDate) return { error: t("errors.birthDate") };
 
   const phone = String(formData.get("phone") ?? "").trim();
   const digits = phone.replace(/\D/g, "");

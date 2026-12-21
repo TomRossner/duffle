@@ -28,6 +28,12 @@ const auth: Translation<Messages["auth"]> = {
     aboutYou: "עליך",
     passwordHint: "לפחות 8 תווים.",
   },
+  welcome: {
+    title: "עוד שאלה אחת",
+    description: "מה תאריך הלידה שלך? אנחנו שואלים כדי לוודא שהגיל מתאים לשימוש ב-Packstork. מטיילים אחרים לא רואים אותו.",
+    submit: "המשך",
+    leave: "מעדיפים לא לענות? אפשר להתנתק או למחוק את החשבון שנוצר עכשיו.",
+  },
   forgot: {
     title: "איפוס סיסמה",
     description: "נשלח קישור במייל אם הכתובת הזו משתמשת בסיסמה.",
@@ -63,6 +69,7 @@ const auth: Translation<Messages["auth"]> = {
     resetSent: "אם לכתובת הזו יש חשבון עם סיסמה, שלחנו קישור לאיפוס.",
   },
   errors: {
+    tooYoung: "חשבון ב-Packstork מיועד לגיל {age} ומעלה.",
     nameShort: "השם צריך להכיל לפחות 2 תווים.",
     email: "יש להזין כתובת מייל תקינה.",
     passwordShort: "הסיסמה צריכה להכיל לפחות 8 תווים.",

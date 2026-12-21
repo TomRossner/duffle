@@ -21,7 +21,7 @@ const fr: LegalText = {
         title: "Ce que nous conservons",
         body: [
           [
-            "<b>Votre compte :</b> nom, adresse e-mail et, si vous en utilisez un, votre mot de passe sous une forme illisible (hachée). L’inscription par e-mail demande aussi votre genre, votre date de naissance, votre téléphone, votre pays, votre ville et votre adresse.",
+            "<b>Votre compte :</b> nom, adresse e-mail et, si vous en utilisez un, votre mot de passe sous une forme illisible (hachée). À l’inscription, nous demandons votre date de naissance pour vérifier que vous avez l’âge requis. L’inscription par e-mail demande aussi votre genre, votre téléphone, votre pays, votre ville et votre adresse.",
             "<b>Informations facultatives :</b> une photo de profil, les pays de vos passeports et vos coordonnées PayPal, Bit ou PayBox pour qu’on puisse vous rembourser.",
             "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses et qui doit quoi à qui, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
@@ -125,7 +125,7 @@ const fr: LegalText = {
       {
         title: "Enfants",
         body: [
-          "Les comptes sont réservés aux personnes de 16 ans et plus. Si vous ajoutez des informations ou des documents concernant un enfant qui voyage avec vous, faites-le en tant que parent ou tuteur, ou avec l’accord de cette personne.",
+          "Les comptes sont réservés aux personnes de 16 ans et plus, ce que nous vérifions avec la date de naissance donnée à l’inscription. Si vous ajoutez des informations ou des documents concernant un enfant qui voyage avec vous, faites-le en tant que parent ou tuteur, ou avec l’accord de cette personne.",
         ],
       },
       {

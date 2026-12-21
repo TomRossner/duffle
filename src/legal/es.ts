@@ -21,7 +21,7 @@ const es: LegalText = {
         title: "Qué guardamos",
         body: [
           [
-            "<b>Tu cuenta:</b> nombre, correo electrónico y, si usas contraseña, esta en forma cifrada e irreconocible (hash). Al registrarte con tu correo también te pedimos género, fecha de nacimiento, teléfono, país, ciudad y dirección.",
+            "<b>Tu cuenta:</b> nombre, correo electrónico y, si usas contraseña, esta en forma cifrada e irreconocible (hash). Al registrarte te pedimos tu fecha de nacimiento para comprobar que tienes la edad mínima. Si te registras con tu correo, también te pedimos género, teléfono, país, ciudad y dirección.",
             "<b>Datos opcionales:</b> una foto de perfil, los países de tus pasaportes y tus datos de PayPal, Bit o PayBox para que puedan devolverte dinero.",
             "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos y quién debe a quién, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
@@ -125,7 +125,7 @@ const es: LegalText = {
       {
         title: "Menores",
         body: [
-          "Las cuentas son para personas de 16 años o más. Si añades datos o documentos de un menor que viaja contigo, hazlo como su padre, madre o tutor, o con permiso de esa persona.",
+          "Las cuentas son para personas de 16 años o más, y lo comprobamos con la fecha de nacimiento que das al registrarte. Si añades datos o documentos de un menor que viaja contigo, hazlo como su padre, madre o tutor, o con permiso de esa persona.",
         ],
       },
       {

@@ -9,7 +9,7 @@ import { signOut } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
-import { requireUser } from "@/lib/trip-access";
+import { requireSignedIn, requireUser } from "@/lib/trip-access";
 import { PAYMENT_SERVICES, readBit, readPaybox, readPaypalMe } from "@/lib/payment-links";
 import { storeImage } from "@/lib/uploads";
 
@@ -95,7 +95,7 @@ export async function updatePassword(_: unknown, formData: FormData) {
 }
 
 export async function deleteAccount() {
-  const sessionUser = await requireUser();
+  const sessionUser = await requireSignedIn();
   const userId = sessionUser.id;
   let files: string[];
   try {

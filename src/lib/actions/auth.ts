@@ -7,12 +7,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { getLocale, getT, translatorFor } from "@/i18n/server";
-import { readAccountDetails } from "@/lib/account-details";
+import { readAccountDetails, readBirthDate } from "@/lib/account-details";
+import { isOldEnough, MINIMUM_AGE } from "@/lib/age";
 import { consumeAuthToken, issueAuthToken } from "@/lib/auth-tokens";
 import { signIn, signOut } from "@/lib/auth";
 import { appOrigin, deliverAuthMail, mailConfigured } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 import { limitAuth } from "@/lib/request-address";
+import { safePath } from "@/lib/safe-path";
+import { requireSignedIn } from "@/lib/trip-access";
 
 /** Signs out and returns to the landing page. Used by the account menu. */
 export async function signOutAction() {
@@ -88,6 +91,7 @@ export async function register(_: unknown, formData: FormData) {
   if (password !== confirmPassword) return { error: t("errors.passwordMismatch") };
   const details = readAccountDetails(formData, tp);
   if ("error" in details) return details;
+  if (!isOldEnough(details.data.birthDate)) return { error: t("errors.tooYoung", { age: MINIMUM_AGE }) };
 
   const limited = await limitAuth("register", email);
   if (limited) return limited;
@@ -130,8 +134,7 @@ export async function login(_: unknown, formData: FormData) {
   const t = await getT("auth");
   const email = emailOf(formData);
   const password = String(formData.get("password") ?? "");
-  const callbackUrl = String(formData.get("callbackUrl") ?? "/trips");
-  const destination = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/trips";
+  const destination = safePath(formData.get("callbackUrl"));
 
   const limited = await limitAuth("login", email);
   if (limited) return limited;
@@ -163,9 +166,20 @@ export async function login(_: unknown, formData: FormData) {
 }
 
 export async function loginWithGoogle(formData: FormData) {
-  const callbackUrl = String(formData.get("callbackUrl") ?? "/trips");
-  const destination = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/trips";
-  await signIn("google", { redirectTo: destination });
+  const destination = safePath(formData.get("callbackUrl"));
+  // A new account gives its birth date there; everyone else goes straight on.
+  await signIn("google", { redirectTo: `/welcome?callbackUrl=${encodeURIComponent(destination)}` });
+}
+
+/** Saves a new Google account's birth date, which opens the rest of the app to it. */
+export async function confirmBirthDate(_: unknown, formData: FormData) {
+  const user = await requireSignedIn();
+  const birthDate = readBirthDate(formData);
+  if (!birthDate) return { error: (await getT("profile"))("errors.birthDate") };
+  if (!isOldEnough(birthDate)) return { error: (await getT("auth"))("errors.tooYoung", { age: MINIMUM_AGE }) };
+  // Only fills a gap: a birth date that's already there is changed in the profile.
+  await prisma.user.updateMany({ where: { id: user.id, birthDate: null }, data: { birthDate } });
+  redirect(safePath(formData.get("callbackUrl")));
 }
 
 export async function requestPasswordReset(_: unknown, formData: FormData) {

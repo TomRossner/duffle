@@ -21,7 +21,7 @@ const de: LegalText = {
         title: "Was wir speichern",
         body: [
           [
-            "<b>Dein Konto:</b> Name, E-Mail-Adresse und, falls du eines nutzt, dein Passwort in unkenntlicher (gehashter) Form. Bei der Registrierung per E-Mail fragen wir außerdem nach Geschlecht, Geburtsdatum, Telefonnummer, Land, Stadt und Adresse.",
+            "<b>Dein Konto:</b> Name, E-Mail-Adresse und, falls du eines nutzt, dein Passwort in unkenntlicher (gehashter) Form. Bei der Registrierung fragen wir nach deinem Geburtsdatum, um zu prüfen, ob du alt genug bist. Bei der Registrierung per E-Mail fragen wir außerdem nach Geschlecht, Telefonnummer, Land, Stadt und Adresse.",
             "<b>Freiwillige Angaben:</b> ein Profilfoto, die Länder deiner Reisepässe und deine Angaben zu PayPal, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
             "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten und wer wem etwas schuldet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
@@ -125,7 +125,7 @@ const de: LegalText = {
       {
         title: "Kinder",
         body: [
-          "Konten sind für Personen ab 16 Jahren. Wenn du Angaben oder Dokumente eines Kindes hinzufügst, das mitreist, dann nur als Elternteil oder sorgeberechtigte Person oder mit deren Erlaubnis.",
+          "Konten sind für Personen ab 16 Jahren. Das prüfen wir anhand des Geburtsdatums, das du bei der Registrierung angibst. Wenn du Angaben oder Dokumente eines Kindes hinzufügst, das mitreist, dann nur als Elternteil oder sorgeberechtigte Person oder mit deren Erlaubnis.",
         ],
       },
       {

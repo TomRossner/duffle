@@ -8,9 +8,16 @@ export async function currentUser() {
   return session.user;
 }
 
-export async function requireUser() {
+/** Someone signed in, even if they still have to give their birth date. Everything else uses requireUser. */
+export async function requireSignedIn() {
   const user = await currentUser();
   if (!user) redirect("/login");
+  return user;
+}
+
+export async function requireUser() {
+  const user = await requireSignedIn();
+  if (user.needsBirthDate) redirect("/welcome");
   return user;
 }
 

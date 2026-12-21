@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { Prisma } from "@/generated/prisma/client";
 import { compare } from "bcryptjs";
+import { needsBirthDate } from "@/lib/age";
 import { prisma } from "@/lib/prisma";
 
 async function userFromGoogle(email: string, name?: string | null) {
@@ -40,12 +41,13 @@ async function userFromGoogle(email: string, name?: string | null) {
   }
 }
 
-async function sessionVersionFor(userId: string) {
+/** What each request rereads about the account, so changes apply to sessions that are already open. */
+async function accountState(userId: string) {
   const dbUser = await prisma.user.findUnique({
     where: { id: userId },
-    select: { sessionVersion: true },
+    select: { sessionVersion: true, birthDate: true, createdAt: true },
   });
-  return dbUser?.sessionVersion ?? null;
+  return dbUser ? { sessionVersion: dbUser.sessionVersion, needsBirthDate: needsBirthDate(dbUser) } : null;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -92,25 +94,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.email = dbUser.email;
         token.name = dbUser.name;
         token.sessionVersion = dbUser.sessionVersion;
+        token.needsBirthDate = needsBirthDate(dbUser);
         return token;
       }
       if (user?.id) {
-        const sessionVersion = await sessionVersionFor(user.id);
-        if (sessionVersion == null) return null;
-        token.id = user.id;
-        token.sessionVersion = sessionVersion;
-        return token;
+        const state = await accountState(user.id);
+        if (!state) return null;
+        return Object.assign(token, { id: user.id }, state);
       }
       if (!token.id) return null;
-      const sessionVersion = await sessionVersionFor(token.id as string);
+      const state = await accountState(token.id as string);
       const tokenVersion = token.sessionVersion == null ? 0 : Number(token.sessionVersion);
-      if (sessionVersion == null || sessionVersion !== tokenVersion) return null;
-      token.sessionVersion = sessionVersion;
-      return token;
+      if (state?.sessionVersion !== tokenVersion) return null;
+      return Object.assign(token, state);
     },
     session({ session, token }) {
       if (session.user && token.id) {
         session.user.id = token.id as string;
+        session.user.needsBirthDate = token.needsBirthDate === true;
       }
       return session;
     },

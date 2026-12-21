@@ -28,6 +28,12 @@ const auth: Translation<Messages["auth"]> = {
     aboutYou: "À propos de vous",
     passwordHint: "Au moins 8 caractères.",
   },
+  welcome: {
+    title: "Encore une question",
+    description: "Quelle est votre date de naissance ? Elle nous permet de vérifier que vous avez l'âge requis pour utiliser Packstork. Les autres voyageurs ne la voient pas.",
+    submit: "Continuer",
+    leave: "Vous préférez ne pas répondre ? Vous pouvez vous déconnecter ou supprimer le compte que vous venez de créer.",
+  },
   forgot: {
     title: "Réinitialiser le mot de passe",
     description: "Nous enverrons un lien si cette adresse utilise un mot de passe.",
@@ -63,6 +69,7 @@ const auth: Translation<Messages["auth"]> = {
     resetSent: "Si cet e-mail a un compte avec mot de passe, nous avons envoyé un lien.",
   },
   errors: {
+    tooYoung: "Vous devez avoir au moins {age} ans pour avoir un compte Packstork.",
     nameShort: "Le nom doit faire au moins 2 caractères.",
     email: "Saisissez un e-mail valide.",
     passwordShort: "Le mot de passe doit faire au moins 8 caractères.",

@@ -13,8 +13,8 @@ const passwordHash = await hash(password, 12);
 async function upsertUser(name, email) {
   return prisma.user.upsert({
     where: { email },
-    update: { name, passwordHash, emailVerified: new Date(), country: "US" },
-    create: { name, email, passwordHash, emailVerified: new Date(), country: "US" },
+    update: { name, passwordHash, emailVerified: new Date(), country: "US", birthDate: new Date("1990-05-14") },
+    create: { name, email, passwordHash, emailVerified: new Date(), country: "US", birthDate: new Date("1990-05-14") },
   });
 }
 

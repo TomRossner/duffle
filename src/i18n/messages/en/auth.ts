@@ -25,6 +25,12 @@ const auth = {
     aboutYou: "About you",
     passwordHint: "At least 8 characters.",
   },
+  welcome: {
+    title: "One more thing",
+    description: "When were you born? We ask so we can check you're old enough to use Packstork. Other travelers can't see it.",
+    submit: "Continue",
+    leave: "Don't want to say? You can sign out, or delete the account you just made.",
+  },
   forgot: {
     title: "Reset password",
     description: "We will email a link if this address uses a password.",
@@ -60,6 +66,7 @@ const auth = {
     resetSent: "If that email has a password account, we sent a reset link.",
   },
   errors: {
+    tooYoung: "You need to be at least {age} to have a Packstork account.",
     nameShort: "Name must be at least 2 characters.",
     email: "Enter a valid email.",
     passwordShort: "Password must be at least 8 characters.",
