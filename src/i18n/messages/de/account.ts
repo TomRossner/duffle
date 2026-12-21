@@ -11,7 +11,7 @@ const account: Translation<Messages["account"]> = {
   confirmNewPassword: "Neues Passwort bestätigen",
   deleteAccount: "Konto löschen",
   deleteMessage: "Dein Profil, dein Kleiderschrank und deine persönlichen Dokumente werden gelöscht. Reisen mit weiteren Reisenden bleiben bestehen, mit einer anderen Person als Admin. Geteilte Ausgaben behalten eine:n „Gelöschte:n Reisende:n“, damit die Salden stimmen.",
-  languageHint: "Die Sprache, in der Duffle mit dir spricht, auch in E-Mails und Benachrichtigungen.",
+  languageHint: "Die Sprache, in der Packstork mit dir spricht, auch in E-Mails und Benachrichtigungen.",
   languageSaved: "Sprache aktualisiert",
 };
 

@@ -21,7 +21,7 @@ const insurance: Translation<Messages["insurance"]> = {
   addDescription: "Sube la póliza para rellenar los datos. El coste pasa a ser un gasto planificado del viajero asegurado y el archivo se guarda con los documentos del viaje.",
   savePolicy: "Guardar póliza",
   emptyTitle: "Aún no hay pólizas",
-  emptyBody: "Añade el seguro de viaje de cada viajero. Sube la póliza y Duffle rellena la aseguradora, las fechas y el número de póliza, y el coste se añade como gasto planificado.",
+  emptyBody: "Añade el seguro de viaje de cada viajero. Sube la póliza y Packstork rellena la aseguradora, las fechas y el número de póliza, y el coste se añade como gasto planificado.",
   plannedCost: "Coste previsto {amount}",
   editPolicy: "Editar póliza",
   editDescription: "Actualiza la cobertura, el viajero o el coste previsto.",

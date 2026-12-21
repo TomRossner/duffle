@@ -1,6 +1,8 @@
-# Deploying Duffle to a VPS
+# Deploying Packstork to a VPS
 
 This sets up `https://duffle.tomrossner.dev` on one Ubuntu VPS (Hostinger KVM, Ubuntu 22.04 or 24.04): nginx in front, the app on `127.0.0.1:3000` under systemd, Postgres on localhost, and uploads on disk.
+
+Packstork used to be called Duffle. The domain, the server user, folders, database and service keep the name `duffle`.
 
 ```
 /srv/duffle/

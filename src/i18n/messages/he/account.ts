@@ -11,7 +11,7 @@ const account: Translation<Messages["account"]> = {
   confirmNewPassword: "אימות הסיסמה החדשה",
   deleteAccount: "מחיקת החשבון",
   deleteMessage: "הפרופיל, הארון והמסמכים האישיים שלך יימחקו. טיולים שיש בהם מטיילים נוספים יישארו, ומנהל אחר יהיה אחראי עליהם. הוצאות משותפות יישמרו עם \"מטייל שנמחק\" כדי שהיתרות ימשיכו להסתדר.",
-  languageHint: "השפה שבה Duffle פונה אליך, כולל מיילים והתראות.",
+  languageHint: "השפה שבה Packstork פונה אליך, כולל מיילים והתראות.",
   languageSaved: "השפה עודכנה",
 };
 

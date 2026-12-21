@@ -55,7 +55,7 @@ declare global {
   interface Window {
     google?: GoogleNamespace;
     gm_authFailure?: () => void;
-    __duffleMapsReady?: () => void;
+    __packstorkMapsReady?: () => void;
   }
 }
 
@@ -71,14 +71,14 @@ function loadGoogleMaps(apiKey: string, language: string) {
   }
   if (mapsLoader) return mapsLoader;
   mapsLoader = new Promise((resolve, reject) => {
-    window.__duffleMapsReady = () => {
+    window.__packstorkMapsReady = () => {
       if (window.google?.maps) resolve(window.google.maps);
       else reject(new Error("Google Maps did not initialise."));
     };
     document.getElementById("google-maps-js")?.remove();
     const script = document.createElement("script");
     script.id = "google-maps-js";
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=${encodeURIComponent(language)}&loading=async&callback=__duffleMapsReady`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=${encodeURIComponent(language)}&loading=async&callback=__packstorkMapsReady`;
     script.async = true;
     script.onerror = () => {
       script.remove();

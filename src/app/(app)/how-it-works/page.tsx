@@ -27,7 +27,7 @@ import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("guide");
-  return { title: `${t("how.metaTitle")} · Duffle`, description: t("how.metaDescription") };
+  return { title: `${t("how.metaTitle")} · Packstork`, description: t("how.metaDescription") };
 }
 
 /** A card's copy lives at `<group>.<id>.title`, `.body`, and `.p1`…`.p<points>` in the guide messages. */

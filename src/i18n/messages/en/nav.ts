@@ -8,7 +8,7 @@ const nav = {
   overview: "Trip home",
   map: "Map",
   weather: "Weather",
-  assistant: "Ask Duffle",
+  assistant: "Ask Packstork",
   schedule: "Schedule",
   stays: "Stays",
   money: "Money",

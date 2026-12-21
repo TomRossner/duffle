@@ -1,12 +1,12 @@
-// Duffle's service worker: makes the app installable, keeps built assets on the device so it opens fast,
+// Packstork's service worker: makes the app installable, keeps built assets on the device so it opens fast,
 // shows an offline page when there's no connection, and delivers push notifications.
 // Pages and API responses are never cached here. The one exception is the offline copy of the signed-in
 // traveler's current and coming trips, which the app writes to its own cache (src/components/offline-saver.tsx)
 // and wipes on sign-out; the offline page reads it, and document files fall back to it without a connection.
-const CACHE = "duffle-v2";
+const CACHE = "packstork-v3";
 const OFFLINE_CACHE = "duffle-offline";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -71,10 +71,10 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(data.title || "Duffle", {
+    self.registration.showNotification(data.title || "Packstork", {
       body: data.body || "",
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
       data: { href: data.href || "/trips" },
     }),
   );
@@ -85,7 +85,7 @@ self.addEventListener("notificationclick", (event) => {
   const href = event.notification.data?.href || "/trips";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      // Reuse an open Duffle window rather than stacking a new one.
+      // Reuse an open Packstork window rather than stacking a new one.
       const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
       if (open) return open.navigate(href).then((client) => (client || open).focus());
       return self.clients.openWindow(href);

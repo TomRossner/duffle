@@ -101,7 +101,7 @@ const packing = {
     allPacked: "All packed",
     overall: "{packed} of {total} items packed",
     suggestTitle: "Not sure what to wear?",
-    suggestBody: "Duffle picks clothes from your closet for the forecast and your plans.",
+    suggestBody: "Packstork picks clothes from your closet for the forecast and your plans.",
     sharedHint: "Anyone can add to this list. Checking an item puts your own copy in the bag you picked for it, or your default bag; everyone else picks and checks their own.",
   },
 };

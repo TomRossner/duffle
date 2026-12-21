@@ -34,7 +34,7 @@ const money: Translation<Messages["money"]> = {
   list: {
     heading: "Dépenses et paiements",
     emptyTitle: "Aucune dépense pour l'instant",
-    emptyBody: "Ajoutez ce que le groupe dépense au fil du voyage : dîners, taxis ou billets. Choisissez qui a payé et comment partager, et Duffle calcule qui doit quoi à qui.",
+    emptyBody: "Ajoutez ce que le groupe dépense au fil du voyage : dîners, taxis ou billets. Choisissez qui a payé et comment partager, et Packstork calcule qui doit quoi à qui.",
     spent: "Dépensé {amount}",
     fromPlan: "Du budget prévu",
     paid: "Payé",

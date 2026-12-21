@@ -1,5 +1,5 @@
 /**
- * A small iCalendar (RFC 5545) writer for the calendar feed. Duffle keeps plan times as the place's local
+ * A small iCalendar (RFC 5545) writer for the calendar feed. Packstork keeps plan times as the place's local
  * wall-clock time, so timed events are written as "floating" times (no time zone): a calendar shows 09:00
  * as 09:00 wherever it is opened, which is what a traveler reading their day abroad expects.
  */
@@ -68,7 +68,7 @@ export function buildCalendar({ name, events, now = new Date() }: { name: string
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Duffle//Trip calendar//EN",
+    "PRODID:-//Packstork//Trip calendar//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeText(name)}`,

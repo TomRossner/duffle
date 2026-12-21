@@ -7,7 +7,7 @@ const guide = {
     signIn: "Sign in",
     features: "Features",
     featuresTitle: "Everything the trip needs, nothing it doesn't",
-    featuresIntro: "Each part of Duffle does one job well, and everyone on the trip sees the same thing.",
+    featuresIntro: "Each part of Packstork does one job well, and everyone on the trip sees the same thing.",
     map: {
       title: "Map",
       body: "Every stop pinned, with directions one tap away.",
@@ -62,18 +62,18 @@ const guide = {
   },
   how: {
     metaTitle: "How it works",
-    metaDescription: "What each part of Duffle does and how to use it.",
-    heading: "How Duffle works",
-    intro: "Duffle keeps a whole trip in one place for everyone going: the plan, the weather, the money, the documents and the packing. Here's what each part does.",
+    metaDescription: "What each part of Packstork does and how to use it.",
+    heading: "How Packstork works",
+    intro: "Packstork keeps a whole trip in one place for everyone going: the plan, the weather, the money, the documents and the packing. Here's what each part does.",
     gettingStarted: "Getting started",
     steps: {
       create: {
         title: "Create a trip",
-        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Duffle plan it: describe the trip, compare three priced plans for each place, and turn one into the trip.",
+        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Packstork plan it: describe the trip, compare three priced plans for each place, and turn one into the trip.",
       },
       group: {
         title: "Bring the group",
-        body: "Invite people by email, or share a join link or QR code. Anyone with a Duffle account can join.",
+        body: "Invite people by email, or share a join link or QR code. Anyone with a Packstork account can join.",
       },
       plan: {
         title: "Plan it together",
@@ -91,7 +91,7 @@ const guide = {
         title: "Trip home",
         body: "The trip's dashboard: what's next, packing progress, your balance, a week of weather, the travelers and the route.",
         p1: "Edit the trip from its banner, and pick the banner's season or let it follow the trip's dates and places. Admins can also delete the trip there.",
-        p2: "Move the start date and Duffle offers to move plans, stays and destinations with it. Flights keep their dates.",
+        p2: "Move the start date and Packstork offers to move plans, stays and destinations with it. Flights keep their dates.",
         p3: "Pending invites show up on your Trips page until you accept or decline them.",
         p4: "While the trip is on, Trip home opens on Today: what's next with a countdown, tonight's stay, today's weather and your next flight.",
         p5: "Copy the trip from its banner to plan it again at new dates, choosing which places, plans, bookings and lists come along. Copied bookings show as Not booked yet until you tap Booked it.",
@@ -100,7 +100,7 @@ const guide = {
       map: {
         title: "Map",
         body: "Destinations with their dates, notes, and activities, pinned on a shared map.",
-        p1: "Search a place by name to pin it. Duffle looks it up on Google Maps.",
+        p1: "Search a place by name to pin it. Packstork looks it up on Google Maps.",
         p2: "Add activities to a destination and tag them so they're easy to scan.",
       },
       weather: {
@@ -116,8 +116,8 @@ const guide = {
         body: "Every day of the trip as a list or a calendar, with flights and plans in order.",
         p1: "Plans can have times, places, notes and tags, run all day, or repeat on chosen weekdays.",
         p2: "Type a flight number and date and Look up fills in the airline, airports, terminals and times. A flight with a stop adds each leg.",
-        p3: "Duffle keeps checking upcoming flights and notifies everyone on board when times or terminals change.",
-        p4: "Enter a flight by hand and Duffle works out the flying time from both airports' time zones.",
+        p3: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change.",
+        p4: "Enter a flight by hand and Packstork works out the flying time from both airports' time zones.",
         p5: "Trains, buses, ferries and car hire are bookings too, with the route, times, confirmation, seats and who's on board.",
       },
       stays: {
@@ -127,21 +127,21 @@ const guide = {
         p2: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
       },
       assistant: {
-        title: "Ask Duffle",
+        title: "Ask Packstork",
         body: "An assistant for the trip: ask for a cheaper stay, a day trip or a ride to the airport, and add the changes you like.",
         p1: "What's missing lists nights with no stay, flights with no way to or from the airport, ideas still not booked close to the trip, and no insurance. It needs no AI.",
-        p2: "Ask in your own words. Duffle reads the trip's places, dates and bookings (never names or emails), searches when it can, and suggests changes with prices and links.",
+        p2: "Ask in your own words. Packstork reads the trip's places, dates and bookings (never names or emails), searches when it can, and suggests changes with prices and links.",
         p3: "Nothing changes until someone on the trip ticks the changes and adds them. They arrive as Not booked yet, and everyone gets a notice.",
       },
       money: {
         title: "Money",
         body: "Shared expenses and balances under Expenses, and the costs planned before the trip under Budget plan.",
         p1: "Add an expense, choose who paid, and split it equally, by exact amounts, or by percent.",
-        p2: "Pay in another currency and Duffle converts it at the exchange rate.",
+        p2: "Pay in another currency and Packstork converts it at the exchange rate.",
         p3: "Record a payment when someone settles up, and the balances update.",
         p4: "Budget plan tables cover flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
         p5: "Split a table between everyone, chosen travelers or by percent, enter rows in any currency, and see each traveler's share.",
-        p6: "Attach a receipt photo or PDF to an expense and Duffle fills in the merchant, total, currency, date and category.",
+        p6: "Attach a receipt photo or PDF to an expense and Packstork fills in the merchant, total, currency, date and category.",
         p7: "On Settle up, pay straight from PayPal, Bit or PayBox when the other traveler has added them to their profile.",
       },
       documents: {
@@ -153,7 +153,7 @@ const guide = {
       insurance: {
         title: "Insurance",
         body: "Each traveler's policy: insurer, dates, policy number, cost and the policy file.",
-        p1: "Upload the policy and Duffle reads the provider, dates, number and premium for you.",
+        p1: "Upload the policy and Packstork reads the provider, dates, number and premium for you.",
       },
       packing: {
         title: "Packing",
@@ -167,7 +167,7 @@ const guide = {
         body: "Things to sort out before the trip, like eSIMs or insurance, with reminders.",
         p1: "A to-do is for everyone, where each person ticks off their own, or for one traveler.",
         p2: "Set how many days before the trip it's due. If the trip dates change, the due date moves with them.",
-        p3: "Duffle reminds whoever hasn't done it yet on the due day, and earlier if you add nudges, at 9:00 their time. Anyone still not done gets one last nudge on the first day of the trip.",
+        p3: "Packstork reminds whoever hasn't done it yet on the due day, and earlier if you add nudges, at 9:00 their time. Anyone still not done gets one last nudge on the first day of the trip.",
       },
     },
     yourAccount: "On your account",
@@ -176,23 +176,23 @@ const guide = {
       closet: {
         title: "Closet",
         body: "The clothes and gear you own, with the temperatures, weather and activities each piece is for.",
-        p1: "Upload a photo and Duffle fills in the item for you.",
+        p1: "Upload a photo and Packstork fills in the item for you.",
         p2: "Your closet follows you to every trip and powers packing suggestions.",
       },
       documents: {
         title: "Documents",
         body: "Passports, IDs and licenses stay on your account, private to you.",
-        p1: "Upload a photo or PDF and Duffle reads the type, name, number and dates.",
+        p1: "Upload a photo or PDF and Packstork reads the type, name, number and dates.",
         p2: "Attach a document to a trip only when that trip needs it.",
       },
       notifications: {
         title: "Notifications",
         body: "The bell shows trip changes, new expenses, invites and flight updates.",
-        p1: "Turn on push alerts once in the panel to get them even when Duffle is closed. Each device remembers it, and you can turn them off there any time.",
+        p1: "Turn on push alerts once in the panel to get them even when Packstork is closed. Each device remembers it, and you can turn them off there any time.",
       },
       app: {
         title: "Install the app",
-        body: "Add Duffle to your home screen or desktop and it opens in its own window, like any other app.",
+        body: "Add Packstork to your home screen or desktop and it opens in its own window, like any other app.",
         p1: "Use Install the app on your profile page. On an iPhone, tap Share in Safari, then Add to Home Screen.",
         p2: "Without a connection, the offline page still shows trips that are on or start within two weeks, with their days, stays and attached documents.",
       },
@@ -206,7 +206,7 @@ const guide = {
       },
     },
     readingTitle: "Reading files for you.",
-    readingBody: "Wherever you upload a document, policy, receipt, closet photo or Excel sheet, Duffle fills in the form for you. Check what it read before you save.",
+    readingBody: "Wherever you upload a document, policy, receipt, closet photo or Excel sheet, Packstork fills in the form for you. Check what it read before you save.",
     goToTrips: "Go to my trips",
   },
 };

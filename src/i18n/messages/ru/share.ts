@@ -11,7 +11,7 @@ const share: Translation<Messages["share"]> = {
     turnOff: "Отключить",
     resetHint: "Новая ссылка отключает старую.",
   },
-  readOnly: "Только просмотр. Путешественники поделились из Duffle.",
+  readOnly: "Только просмотр. Путешественники поделились из Packstork.",
   travelers: "Путешественники: {names}",
   route: "Маршрут",
   bookings: "Рейсы и жильё",

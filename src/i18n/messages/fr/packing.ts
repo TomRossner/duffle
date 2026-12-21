@@ -104,7 +104,7 @@ const packing: Translation<Messages["packing"]> = {
     allPacked: "Tout est prêt",
     overall: "{packed} sur {total} objets rangés",
     suggestTitle: "Vous ne savez pas quoi porter ?",
-    suggestBody: "Duffle choisit des vêtements de votre penderie selon la météo et vos projets.",
+    suggestBody: "Packstork choisit des vêtements de votre penderie selon la météo et vos projets.",
     sharedHint: "Tout le monde peut ajouter à cette liste. Cocher un objet range votre copie dans le bagage choisi pour lui, sinon dans votre bagage par défaut ; chacun choisit et coche le sien.",
   },
 };

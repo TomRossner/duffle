@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "Frag Duffle",
-  description: "Bitte um Änderungen an dieser Reise. Duffle schlägt sie vor, und nichts ändert sich, bis du sie hinzufügst.",
+  title: "Frag Packstork",
+  description: "Bitte um Änderungen an dieser Reise. Packstork schlägt sie vor, und nichts ändert sich, bis du sie hinzufügst.",
   missing: {
     title: "Was fehlt",
     none: "Es fehlt nichts Offensichtliches.",
@@ -15,7 +15,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} Ideen sind noch nicht gebucht, und die Reise beginnt in {days} Tagen.",
     },
     insurance: "Noch keine Reiseversicherung für die Reise.",
-    ask: "Duffle die Lücken füllen lassen",
+    ask: "Packstork die Lücken füllen lassen",
     askText: "Was fehlt uns noch? Schlag vor, wie wir die Lücken füllen.",
   },
   ask: {
@@ -29,7 +29,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "Fragen",
     sending: "Wird gefragt…",
     notConfigured: "Der Assistent braucht die KI-Verbindung, und die ist auf diesem Server nicht eingerichtet.",
-    privacy: "Duffle schickt die Orte, Daten und Buchungen der Reise an die KI, ohne Namen oder E-Mail-Adressen.",
+    privacy: "Packstork schickt die Orte, Daten und Buchungen der Reise an die KI, ohne Namen oder E-Mail-Adressen.",
   },
   requests: {
     title: "Vorschläge",
@@ -38,7 +38,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "Reise wird gelesen…",
     searching: "Suche: {query}",
     writing: "Vorschläge werden geschrieben…",
-    failed: "Duffle konnte diesmal nicht antworten. Frag einfach noch einmal.",
+    failed: "Packstork konnte diesmal nicht antworten. Frag einfach noch einmal.",
     stale: "Das hat zu lange gedauert und wurde abgebrochen. Frag einfach noch einmal.",
     discarded: "Verworfen",
   },
@@ -70,7 +70,7 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "Schreib zuerst, was du brauchst.",
     limit: "Du hast die {count} Durchläufe von Planer und Assistent für heute aufgebraucht. Versuch es morgen wieder.",
-    busy: "Duffle beantwortet noch die letzte Frage zu dieser Reise. Versuch es in einer Minute noch einmal.",
+    busy: "Packstork beantwortet noch die letzte Frage zu dieser Reise. Versuch es in einer Minute noch einmal.",
     notFound: "Diesen Vorschlag gibt es nicht mehr.",
     notReady: "Dieser Vorschlag ist noch nicht fertig.",
     nothingChosen: "Wähle mindestens eine Änderung zum Hinzufügen.",

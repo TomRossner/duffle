@@ -18,7 +18,7 @@ const insurance = {
   addDescription: "Upload the policy to fill in the details. A cost becomes a planned expense for the insured traveler, and the file is stored with the trip documents.",
   savePolicy: "Save policy",
   emptyTitle: "No policies yet",
-  emptyBody: "Add each traveler's travel insurance. Upload the policy and Duffle fills in the insurer, dates and policy number, and the cost is added as a planned expense.",
+  emptyBody: "Add each traveler's travel insurance. Upload the policy and Packstork fills in the insurer, dates and policy number, and the cost is added as a planned expense.",
   plannedCost: "Planned cost {amount}",
   editPolicy: "Edit policy",
   editDescription: "Update the coverage, the traveler, or the planned cost.",

@@ -21,7 +21,7 @@ const insurance: Translation<Messages["insurance"]> = {
   addDescription: "Lade die Police hoch, um die Angaben auszufüllen. Die Kosten werden zu einer geplanten Ausgabe der versicherten Person, und die Datei wird bei den Reisedokumenten gespeichert.",
   savePolicy: "Police speichern",
   emptyTitle: "Noch keine Policen",
-  emptyBody: "Füge die Reiseversicherung jeder Person hinzu. Lade die Police hoch, und Duffle trägt Versicherer, Daten und Policennummer ein; die Kosten werden als geplante Ausgabe hinzugefügt.",
+  emptyBody: "Füge die Reiseversicherung jeder Person hinzu. Lade die Police hoch, und Packstork trägt Versicherer, Daten und Policennummer ein; die Kosten werden als geplante Ausgabe hinzugefügt.",
   plannedCost: "Geplante Kosten {amount}",
   editPolicy: "Police bearbeiten",
   editDescription: "Aktualisiere Deckung, versicherte Person oder geplante Kosten.",

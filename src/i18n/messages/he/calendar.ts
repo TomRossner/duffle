@@ -3,7 +3,7 @@ import type { Translation } from "@/i18n/translate";
 
 const calendar: Translation<Messages["calendar"]> = {
   feed: {
-    name: "הטיולים ב־Duffle",
+    name: "הטיולים ב־Packstork",
     flight: "{flight}: {from} ← {to}",
     transport: "{name}: {from} ← {to}",
     airport: "שדה התעופה {code}",
@@ -15,7 +15,7 @@ const calendar: Translation<Messages["calendar"]> = {
   },
   profile: {
     title: "יומן מסונכרן",
-    hint: "הטיסות, הרכבות, הלינות והתוכניות שלך ביומן Google, Apple או Outlook. שינויים ב־Duffle מופיעים שם מעצמם.",
+    hint: "הטיסות, הרכבות, הלינות והתוכניות שלך ביומן Google, Apple או Outlook. שינויים ב־Packstork מופיעים שם מעצמם.",
     turnOn: "הפעלת היומן",
     copy: "העתקת כתובת היומן",
     google: "Google Calendar",

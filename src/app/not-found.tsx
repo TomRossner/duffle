@@ -7,7 +7,7 @@ import { seasonToday } from "@/lib/season";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("common");
-  return { title: `${t("notFound.title")} · Duffle` };
+  return { title: `${t("notFound.title")} · Packstork` };
 }
 
 export default async function NotFound() {

@@ -125,7 +125,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
     <main data-season={season} className="atmo-wash min-h-dvh w-full px-4 py-8">
       <div className="mx-auto grid w-full max-w-2xl gap-5">
         <header className="flex items-center justify-between gap-3">
-          <Link href="/" aria-label="Duffle">
+          <Link href="/" aria-label="Packstork">
             <Wordmark />
           </Link>
           <LanguagePicker compact />

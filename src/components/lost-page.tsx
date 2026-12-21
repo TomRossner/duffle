@@ -19,7 +19,7 @@ export function LostPage({
 }) {
   return (
     <main data-season={season} className="atmo-wash flex min-h-svh w-full flex-col items-center justify-center gap-8 px-4 py-12">
-      <Link href="/" aria-label="Duffle">
+      <Link href="/" aria-label="Packstork">
         <Wordmark />
       </Link>
       <div className="w-full max-w-lg animate-fade-up overflow-hidden rounded-[2rem] bg-card text-center shadow-lift ring-1 ring-foreground/[0.05]">

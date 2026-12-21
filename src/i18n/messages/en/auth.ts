@@ -1,5 +1,5 @@
 const auth = {
-  home: "Duffle home",
+  home: "Packstork home",
   orEmail: "or continue with email",
   continueGoogle: "Continue with Google",
   email: "Email",

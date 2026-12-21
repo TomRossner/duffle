@@ -31,7 +31,7 @@ const money = {
   list: {
     heading: "Expenses & payments",
     emptyTitle: "No expenses yet",
-    emptyBody: "Add what the group spends as you go, like dinner, taxis or tickets. Choose who paid and how to split it, and Duffle works out who owes whom.",
+    emptyBody: "Add what the group spends as you go, like dinner, taxis or tickets. Choose who paid and how to split it, and Packstork works out who owes whom.",
     spent: "Spent {amount}",
     fromPlan: "From the plan",
     paid: "Paid",

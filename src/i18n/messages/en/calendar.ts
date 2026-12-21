@@ -1,6 +1,6 @@
 const calendar = {
   feed: {
-    name: "Duffle trips",
+    name: "Packstork trips",
     flight: "{flight}: {from} → {to}",
     transport: "{name}: {from} → {to}",
     airport: "{code} airport",
@@ -12,7 +12,7 @@ const calendar = {
   },
   profile: {
     title: "Calendar feed",
-    hint: "See your flights, trains, stays and plans in Google, Apple or Outlook Calendar. Changes in Duffle show up there on their own.",
+    hint: "See your flights, trains, stays and plans in Google, Apple or Outlook Calendar. Changes in Packstork show up there on their own.",
     turnOn: "Turn on calendar feed",
     copy: "Copy the feed address",
     google: "Google Calendar",

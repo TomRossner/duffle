@@ -21,7 +21,7 @@ const insurance: Translation<Messages["insurance"]> = {
   addDescription: "Importez la police pour remplir les informations. Le coût devient une dépense prévue pour le voyageur assuré, et le fichier est rangé avec les documents du voyage.",
   savePolicy: "Enregistrer la police",
   emptyTitle: "Aucune police pour l'instant",
-  emptyBody: "Ajoutez l'assurance voyage de chaque voyageur. Importez la police et Duffle remplit l'assureur, les dates et le numéro, et le coût est ajouté comme dépense prévue.",
+  emptyBody: "Ajoutez l'assurance voyage de chaque voyageur. Importez la police et Packstork remplit l'assureur, les dates et le numéro, et le coût est ajouté comme dépense prévue.",
   plannedCost: "Coût prévu {amount}",
   editPolicy: "Modifier la police",
   editDescription: "Mettez à jour la couverture, le voyageur ou le coût prévu.",

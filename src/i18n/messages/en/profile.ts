@@ -35,7 +35,7 @@ const profile = {
   goToTrips: "Go to Trips",
   admin: "Admin",
   traveler: "Traveler",
-  howDuffleWorks: "How Duffle works",
+  howPackstorkWorks: "How Packstork works",
   language: "Language",
   errors: {
     name: "Enter your name.",
@@ -59,11 +59,11 @@ const profile = {
   },
   install: {
     title: "Install the app",
-    hint: "Open Duffle from your home screen or desktop, in its own window.",
-    button: "Install Duffle",
-    installed: "Duffle is installed on this device.",
+    hint: "Open Packstork from your home screen or desktop, in its own window.",
+    button: "Install Packstork",
+    installed: "Packstork is installed on this device.",
     ios: "In Safari, tap Share, then Add to Home Screen.",
-    manual: "Your browser hasn't offered to install Duffle here. Look for Install or Add to Home Screen in its menu.",
+    manual: "Your browser hasn't offered to install Packstork here. Look for Install or Add to Home Screen in its menu.",
   },
   appearance: {
     title: "Theme",

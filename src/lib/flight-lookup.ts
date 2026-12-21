@@ -6,7 +6,7 @@
  * Every item AeroDataBox returns is one leg: one departure airport and one arrival airport. Most flight
  * numbers fly a single leg, but some keep the number through a stop. QF1 flies SYD–SIN, then SIN–LHR,
  * and the later leg can depart on the next local day. Each leg has its own times and terminals, and a
- * booking lists it as its own segment, so Duffle saves each leg as its own flight. The lookup asks for
+ * booking lists it as its own segment, so Packstork saves each leg as its own flight. The lookup asks for
  * flights departing or arriving on the date (`dateLocalRole=Both`), keeps the legs that depart that day,
  * and follows each onto the legs that continue it, so the form can add one leg or all of them.
  */
@@ -304,7 +304,7 @@ export function seatList(seats: string | null | undefined) {
 /** The longest gap between an arrival and the next departure from that airport that counts as a connection. */
 export const MAX_CONNECTION_MINUTES = 24 * 60;
 
-/** What Duffle has saved for a flight: local times as "YYYY-MM-DDTHH:mm". */
+/** What Packstork has saved for a flight: local times as "YYYY-MM-DDTHH:mm". */
 export type SavedFlight = {
   fromAirport: string;
   toAirport: string;

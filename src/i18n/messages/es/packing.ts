@@ -104,7 +104,7 @@ const packing: Translation<Messages["packing"]> = {
     allPacked: "Todo listo",
     overall: "{packed} de {total} cosas guardadas",
     suggestTitle: "¿No sabes qué ponerte?",
-    suggestBody: "Duffle elige ropa de tu armario según el pronóstico y tus planes.",
+    suggestBody: "Packstork elige ropa de tu armario según el pronóstico y tus planes.",
     sharedHint: "Cualquiera puede añadir a esta lista. Al marcar algo, tu copia va a la bolsa que elegiste para ello o a tu bolsa predeterminada; los demás eligen y marcan la suya.",
   },
 };

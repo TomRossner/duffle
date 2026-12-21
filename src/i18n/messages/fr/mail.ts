@@ -3,18 +3,18 @@ import type { Translation } from "@/i18n/translate";
 
 const mail: Translation<Messages["mail"]> = {
   buttonFallback: "Si le bouton ne fonctionne pas, collez ce lien dans votre navigateur :",
-  tagline: "Duffle · Tout le voyage au même endroit.",
+  tagline: "Packstork · Tout le voyage au même endroit.",
   notConfigured: "L'envoi d'e-mails n'est pas encore configuré.",
   sendFailed: "Impossible d'envoyer l'e-mail. Réessayez.",
   verify: {
-    subject: "Confirmez votre compte Duffle",
+    subject: "Confirmez votre compte Packstork",
     heading: "Confirmez votre e-mail",
-    body: "Bienvenue sur Duffle ! Confirmez {email} pour finaliser votre compte.",
+    body: "Bienvenue sur Packstork ! Confirmez {email} pour finaliser votre compte.",
     action: "Confirmer l'e-mail",
     note: "Ce lien expire dans 24 heures. Si vous n'avez pas créé de compte, ignorez cet e-mail.",
   },
   existing: {
-    subject: "Votre compte Duffle",
+    subject: "Votre compte Packstork",
     heading: "Vous avez déjà un compte",
     google: "Le compte de {email} se connecte avec Google. Connectez-vous avec Google pour retrouver vos voyages.",
     password: "Un compte existe déjà pour {email}. Connectez-vous, ou réinitialisez le mot de passe si vous l'avez oublié.",
@@ -24,7 +24,7 @@ const mail: Translation<Messages["mail"]> = {
     note: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.",
   },
   reset: {
-    subject: "Réinitialisez votre mot de passe Duffle",
+    subject: "Réinitialisez votre mot de passe Packstork",
     heading: "Réinitialiser votre mot de passe",
     body: "Nous avons reçu une demande de réinitialisation du mot de passe pour {email}. Choisissez-en un nouveau ci-dessous.",
     action: "Réinitialiser le mot de passe",

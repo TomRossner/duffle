@@ -38,7 +38,7 @@ const profile: Translation<Messages["profile"]> = {
   goToTrips: "Ir a Viajes",
   admin: "Admin",
   traveler: "Viajero",
-  howDuffleWorks: "Cómo funciona Duffle",
+  howPackstorkWorks: "Cómo funciona Packstork",
   language: "Idioma",
   errors: {
     name: "Escribe tu nombre.",
@@ -62,11 +62,11 @@ const profile: Translation<Messages["profile"]> = {
   },
   install: {
     title: "Instala la app",
-    hint: "Abre Duffle desde tu pantalla de inicio o escritorio, en su propia ventana.",
-    button: "Instalar Duffle",
-    installed: "Duffle está instalada en este dispositivo.",
+    hint: "Abre Packstork desde tu pantalla de inicio o escritorio, en su propia ventana.",
+    button: "Instalar Packstork",
+    installed: "Packstork está instalada en este dispositivo.",
     ios: "En Safari, toca Compartir y luego Añadir a pantalla de inicio.",
-    manual: "Tu navegador no ha ofrecido instalar Duffle aquí. Busca Instalar o Añadir a pantalla de inicio en su menú.",
+    manual: "Tu navegador no ha ofrecido instalar Packstork aquí. Busca Instalar o Añadir a pantalla de inicio en su menú.",
   },
   appearance: {
     title: "Tema",

@@ -12,7 +12,7 @@ const todos = {
   confirmDelete: "Are you sure you want to delete \"{name}\"?",
   empty: {
     title: "Nothing to do yet",
-    body: "Add things like setting up an eSIM, buying travel insurance or booking the airport transfer, and Duffle reminds whoever needs to do them.",
+    body: "Add things like setting up an eSIM, buying travel insurance or booking the airport transfer, and Packstork reminds whoever needs to do them.",
   },
   fields: {
     title: "To-do",

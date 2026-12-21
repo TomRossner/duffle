@@ -28,7 +28,7 @@ export type AuthMail = {
   locale: Locale;
 };
 
-const logoCid = "duffle-logo@duffle";
+const logoCid = "packstork-logo@packstork";
 
 const colors = {
   page: "#f3f5f9",
@@ -57,7 +57,7 @@ function renderText(mail: AuthMail) {
   lines.push(`${mail.action.label}: ${mail.action.url}`);
   if (mail.secondary) lines.push(`${mail.secondary.label}: ${mail.secondary.url}`);
   if (mail.note) lines.push("", mail.note);
-  lines.push("", "— Duffle", appOrigin());
+  lines.push("", "— Packstork", appOrigin());
   return lines.join("\n");
 }
 
@@ -95,8 +95,8 @@ function renderHtml(mail: AuthMail, withLogo: boolean) {
     : "";
 
   const logo = withLogo
-    ? `<img src="cid:${logoCid}" width="96" height="94" alt="Duffle" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;height:auto;max-width:96px;" />`
-    : `<span style="font-size:28px;font-weight:700;color:${colors.brand};">Duffle</span>`;
+    ? `<img src="cid:${logoCid}" width="120" height="160" alt="Packstork" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;height:auto;max-width:120px;" />`
+    : `<span style="font-size:28px;font-weight:700;color:${colors.brand};">Packstork</span>`;
 
   return `<!DOCTYPE html>
 <html lang="${mail.locale}" dir="${dir}">
@@ -199,7 +199,7 @@ export async function deliverAuthMail(mail: AuthMail) {
       text,
       html: renderHtml(mail, Boolean(logo)),
       attachments: logo
-        ? [{ filename: "duffle-logo.png", content: logo, cid: logoCid, contentType: "image/png" }]
+        ? [{ filename: "packstork-logo.png", content: logo, cid: logoCid, contentType: "image/png" }]
         : undefined,
     });
     return { ok: true as const };

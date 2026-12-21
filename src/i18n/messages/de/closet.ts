@@ -64,7 +64,7 @@ const closet: Translation<Messages["closet"]> = {
   },
   emptyState: {
     title: "Dein Schrank ist leer",
-    body: "Füge die Kleidung und Ausrüstung hinzu, mit der du reist. Lade ein Foto hoch und Duffle füllt die Details aus; deine Reisen schlagen dann daraus vor, was du einpacken solltest.",
+    body: "Füge die Kleidung und Ausrüstung hinzu, mit der du reist. Lade ein Foto hoch und Packstork füllt die Details aus; deine Reisen schlagen dann daraus vor, was du einpacken solltest.",
   },
 };
 

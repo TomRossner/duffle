@@ -137,7 +137,7 @@ const notifications = {
   },
   assistantApplied: {
     title: "Trip updated",
-    body: "{name} added {item} from Ask Duffle.",
+    body: "{name} added {item} from Ask Packstork.",
   },
   taskAdded: {
     title: "To-do added",
@@ -178,7 +178,7 @@ const notifications = {
     pushReady: "Alerts are on for this device.",
     pushDenied: "Notifications are blocked in this browser's settings.",
     pushUnsupported: "This browser can't show alerts.",
-    pushOffer: "Get alerts on this device, even when Duffle is closed.",
+    pushOffer: "Get alerts on this device, even when Packstork is closed.",
     turnOn: "Turn on",
     turnOff: "Turn off",
     justNow: "just now",

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /*
- * The trip assistant ("Ask Duffle"): what it may propose, the checks a proposal must pass, and the
+ * The trip assistant ("Ask Packstork"): what it may propose, the checks a proposal must pass, and the
  * "What are we missing?" check, which needs no AI. Pure, so it can be tested; the agent is in
  * assistant-agent.ts and applying a proposal in actions/assistant.ts.
  */

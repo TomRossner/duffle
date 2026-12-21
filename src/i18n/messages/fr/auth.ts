@@ -2,7 +2,7 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const auth: Translation<Messages["auth"]> = {
-  home: "Accueil Duffle",
+  home: "Accueil Packstork",
   orEmail: "ou continuer avec un e-mail",
   continueGoogle: "Continuer avec Google",
   email: "E-mail",

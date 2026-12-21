@@ -3,13 +3,13 @@ import type { Translation } from "@/i18n/translate";
 
 const planner: Translation<Messages["planner"]> = {
   entry: {
-    title: "Planéalo con Duffle",
-    body: "Di quién va, cuándo y por qué. Duffle busca vuelos, alojamientos y formas de moverte, y te propone tres planes con precio para cada destino (económico, equilibrado y cómodo) para convertir en un viaje.",
+    title: "Planéalo con Packstork",
+    body: "Di quién va, cuándo y por qué. Packstork busca vuelos, alojamientos y formas de moverte, y te propone tres planes con precio para cada destino (económico, equilibrado y cómodo) para convertir en un viaje.",
     cta: "Planear un viaje",
   },
   form: {
-    title: "Planea un viaje con Duffle",
-    intro: "Describe el viaje. Duffle busca vuelos, alojamientos y formas de moverte, y te propone tres planes para cada destino: económico, equilibrado y cómodo. No se reserva nada.",
+    title: "Planea un viaje con Packstork",
+    intro: "Describe el viaje. Packstork busca vuelos, alojamientos y formas de moverte, y te propone tres planes para cada destino: económico, equilibrado y cómodo. No se reserva nada.",
     who: "Quién va",
     whoHint: "La edad de los niños influye en las tarifas y las habitaciones.",
     from: "Salida desde",

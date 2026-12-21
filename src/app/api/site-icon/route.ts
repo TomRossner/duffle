@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 
-/** A site's own icon, fetched by Duffle's server and cached, so a viewer's browser never calls an icon service. */
+/** A site's own icon, fetched by Packstork's server and cached, so a viewer's browser never calls an icon service. */
 const HOST = /^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const WEEK = 60 * 60 * 24 * 7;
 

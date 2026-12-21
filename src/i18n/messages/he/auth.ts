@@ -2,7 +2,7 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const auth: Translation<Messages["auth"]> = {
-  home: "דף הבית של Duffle",
+  home: "דף הבית של Packstork",
   orEmail: "או להמשיך עם מייל",
   continueGoogle: "המשך עם Google",
   email: "מייל",

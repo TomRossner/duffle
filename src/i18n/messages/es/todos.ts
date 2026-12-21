@@ -15,7 +15,7 @@ const todos: Translation<Messages["todos"]> = {
   confirmDelete: "¿Seguro que quieres eliminar \"{name}\"?",
   empty: {
     title: "Nada pendiente todavía",
-    body: "Añade cosas como configurar la eSIM, contratar el seguro de viaje o reservar el traslado al aeropuerto, y Duffle avisa a quien tenga que hacerlas.",
+    body: "Añade cosas como configurar la eSIM, contratar el seguro de viaje o reservar el traslado al aeropuerto, y Packstork avisa a quien tenga que hacerlas.",
   },
   fields: {
     title: "Pendiente",

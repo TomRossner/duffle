@@ -1,13 +1,13 @@
 /** The trip planner: the brief form, the plan options, and what a planned trip starts with. */
 const planner = {
   entry: {
-    title: "Plan it with Duffle",
-    body: "Say who's going, when and why. Duffle finds flights, stays and ways to get around, and suggests three priced plans for each place (budget, balanced and comfort) to turn into a trip.",
+    title: "Plan it with Packstork",
+    body: "Say who's going, when and why. Packstork finds flights, stays and ways to get around, and suggests three priced plans for each place (budget, balanced and comfort) to turn into a trip.",
     cta: "Plan a trip",
   },
   form: {
-    title: "Plan a trip with Duffle",
-    intro: "Describe the trip. Duffle searches flights, stays and getting around, and suggests three plans for each place: budget, balanced and comfort. Nothing is booked.",
+    title: "Plan a trip with Packstork",
+    intro: "Describe the trip. Packstork searches flights, stays and getting around, and suggests three plans for each place: budget, balanced and comfort. Nothing is booked.",
     who: "Who's going",
     whoHint: "Children's ages matter for fares and rooms.",
     from: "Leaving from",

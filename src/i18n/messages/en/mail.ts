@@ -1,17 +1,17 @@
 const mail = {
   buttonFallback: "If the button doesn't work, paste this link into your browser:",
-  tagline: "Duffle · One place for the whole trip.",
+  tagline: "Packstork · One place for the whole trip.",
   notConfigured: "Email delivery is not configured yet.",
   sendFailed: "Could not send the email. Try again.",
   verify: {
-    subject: "Confirm your Duffle account",
+    subject: "Confirm your Packstork account",
     heading: "Confirm your email",
-    body: "Welcome to Duffle! Confirm {email} to finish setting up your account.",
+    body: "Welcome to Packstork! Confirm {email} to finish setting up your account.",
     action: "Confirm email",
     note: "This link expires in 24 hours. If you didn't create an account, you can ignore this email.",
   },
   existing: {
-    subject: "Your Duffle account",
+    subject: "Your Packstork account",
     heading: "You already have an account",
     google: "The account for {email} uses Google sign-in. Sign in with Google to get back to your trips.",
     password: "An account for {email} already exists. Sign in, or reset the password if you've forgotten it.",
@@ -21,7 +21,7 @@ const mail = {
     note: "If you didn't ask for this, you can ignore this email.",
   },
   reset: {
-    subject: "Reset your Duffle password",
+    subject: "Reset your Packstork password",
     heading: "Reset your password",
     body: "We got a request to reset the password for {email}. Choose a new one below.",
     action: "Reset password",

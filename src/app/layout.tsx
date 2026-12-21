@@ -62,14 +62,14 @@ const description = "Plan a shared trip: map, weather, schedule, money, document
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.AUTH_URL ?? "http://localhost:3000"),
-  title: "Duffle",
+  title: "Packstork",
   description,
-  applicationName: "Duffle",
-  appleWebApp: { capable: true, title: "Duffle", statusBarStyle: "default" },
+  applicationName: "Packstork",
+  appleWebApp: { capable: true, title: "Packstork", statusBarStyle: "default" },
   openGraph: {
     type: "website",
-    siteName: "Duffle",
-    title: "Duffle",
+    siteName: "Packstork",
+    title: "Packstork",
     description,
   },
 };

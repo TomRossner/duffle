@@ -1,6 +1,6 @@
 # /etc/systemd/system/duffle.service
 [Unit]
-Description=Duffle (Next.js)
+Description=Packstork (Next.js)
 After=network-online.target postgresql.service
 Wants=network-online.target
 

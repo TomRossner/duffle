@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "Pregunta a Duffle",
-  description: "Pide cambios para este viaje. Duffle te los sugiere y nada cambia hasta que los añades.",
+  title: "Pregunta a Packstork",
+  description: "Pide cambios para este viaje. Packstork te los sugiere y nada cambia hasta que los añades.",
   missing: {
     title: "Lo que falta",
     none: "No falta nada evidente.",
@@ -15,7 +15,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} ideas aún sin reservar, y faltan {days} días para el viaje.",
     },
     insurance: "El viaje aún no tiene seguro de viaje.",
-    ask: "Pedir a Duffle que lo complete",
+    ask: "Pedir a Packstork que lo complete",
     askText: "¿Qué nos falta? Sugiere cómo cubrir lo que falta.",
   },
   ask: {
@@ -29,7 +29,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "Preguntar",
     sending: "Preguntando…",
     notConfigured: "El asistente necesita la conexión con la IA, y no está configurada en este servidor.",
-    privacy: "Duffle envía a la IA los lugares, las fechas y las reservas del viaje, sin el nombre ni el correo de nadie.",
+    privacy: "Packstork envía a la IA los lugares, las fechas y las reservas del viaje, sin el nombre ni el correo de nadie.",
   },
   requests: {
     title: "Sugerencias",
@@ -38,7 +38,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "Leyendo el viaje…",
     searching: "Buscando: {query}",
     writing: "Escribiendo las sugerencias…",
-    failed: "Duffle no pudo responder esta vez. Vuelve a preguntar.",
+    failed: "Packstork no pudo responder esta vez. Vuelve a preguntar.",
     stale: "Tardó demasiado y se detuvo. Vuelve a preguntar.",
     discarded: "Descartada",
   },
@@ -70,7 +70,7 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "Primero escribe lo que necesitas.",
     limit: "Ya usaste las {count} ejecuciones de hoy del planificador y el asistente. Vuelve a intentarlo mañana.",
-    busy: "Duffle aún está respondiendo la última pregunta de este viaje. Vuelve a intentarlo en un minuto.",
+    busy: "Packstork aún está respondiendo la última pregunta de este viaje. Vuelve a intentarlo en un minuto.",
     notFound: "Esa sugerencia ya no existe.",
     notReady: "Esta sugerencia aún no está lista.",
     nothingChosen: "Elige al menos un cambio para añadir.",

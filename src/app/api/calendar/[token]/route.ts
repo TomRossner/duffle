@@ -20,7 +20,7 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/calenda
   return new Response(body, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'inline; filename="duffle.ics"',
+      "Content-Disposition": 'inline; filename="packstork.ics"',
       "Cache-Control": "private, no-store",
     },
   });

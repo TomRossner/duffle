@@ -38,7 +38,7 @@ const profile: Translation<Messages["profile"]> = {
   goToTrips: "לטיולים",
   admin: "מנהל",
   traveler: "מטייל",
-  howDuffleWorks: "איך Duffle עובד",
+  howPackstorkWorks: "איך Packstork עובד",
   language: "שפה",
   errors: {
     name: "יש להזין שם.",
@@ -62,11 +62,11 @@ const profile: Translation<Messages["profile"]> = {
   },
   install: {
     title: "התקנת האפליקציה",
-    hint: "פתחו את Duffle ממסך הבית או משולחן העבודה, בחלון משלה.",
-    button: "התקנת Duffle",
-    installed: "Duffle מותקנת במכשיר הזה.",
+    hint: "פתחו את Packstork ממסך הבית או משולחן העבודה, בחלון משלה.",
+    button: "התקנת Packstork",
+    installed: "Packstork מותקנת במכשיר הזה.",
     ios: "ב-Safari, הקישו על 'שיתוף' ואז על 'הוספה למסך הבית'.",
-    manual: "הדפדפן לא הציע להתקין את Duffle כאן. חפשו 'התקנה' או 'הוספה למסך הבית' בתפריט שלו.",
+    manual: "הדפדפן לא הציע להתקין את Packstork כאן. חפשו 'התקנה' או 'הוספה למסך הבית' בתפריט שלו.",
   },
   appearance: {
     title: "ערכת נושא",

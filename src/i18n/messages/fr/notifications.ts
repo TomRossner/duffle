@@ -140,7 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "Voyage mis à jour",
-    body: "{name} a ajouté {item} depuis Demander à Duffle.",
+    body: "{name} a ajouté {item} depuis Demander à Packstork.",
   },
   taskAdded: {
     title: "Tâche ajoutée",
@@ -181,7 +181,7 @@ const notifications: Translation<Messages["notifications"]> = {
     pushReady: "Les alertes sont activées sur cet appareil.",
     pushDenied: "Les notifications sont bloquées dans les réglages du navigateur.",
     pushUnsupported: "Ce navigateur ne peut pas afficher d'alertes.",
-    pushOffer: "Recevez des alertes sur cet appareil, même quand Duffle est fermé.",
+    pushOffer: "Recevez des alertes sur cet appareil, même quand Packstork est fermé.",
     turnOn: "Activer",
     turnOff: "Désactiver",
     justNow: "à l'instant",

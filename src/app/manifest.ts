@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 import { THEME_COLORS } from "@/lib/theme";
 
-/** Lets browsers install Duffle as an app. Served at /manifest.webmanifest and linked from every page. */
+/** Lets browsers install Packstork as an app. Served at /manifest.webmanifest and linked from every page. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Duffle",
-    short_name: "Duffle",
+    name: "Packstork",
+    short_name: "Packstork",
     description: "Plan a shared trip: map, weather, schedule, money, documents, and packing.",
     start_url: "/trips",
     scope: "/",

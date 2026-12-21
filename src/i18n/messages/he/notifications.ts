@@ -140,7 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "הטיול עודכן",
-    body: "{name} הוסיף/ה את {item} מההצעות של Duffle.",
+    body: "{name} הוסיף/ה את {item} מההצעות של Packstork.",
   },
   taskAdded: {
     title: "נוספה משימה",
@@ -181,7 +181,7 @@ const notifications: Translation<Messages["notifications"]> = {
     pushReady: "ההתראות פעילות במכשיר הזה.",
     pushDenied: "ההתראות חסומות בהגדרות הדפדפן.",
     pushUnsupported: "הדפדפן הזה לא יכול להציג התראות.",
-    pushOffer: "קבלת התראות במכשיר הזה, גם כש-Duffle סגור.",
+    pushOffer: "קבלת התראות במכשיר הזה, גם כש-Packstork סגור.",
     turnOn: "הפעלה",
     turnOff: "כיבוי",
     justNow: "עכשיו",

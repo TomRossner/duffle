@@ -32,7 +32,7 @@ export async function InviteShell({ children, season = seasonToday() }: { childr
       data-season={season}
       className="atmo-wash flex min-h-dvh w-full flex-col items-center justify-center gap-6 px-4 py-10"
     >
-      <Link href="/" aria-label="Duffle">
+      <Link href="/" aria-label="Packstork">
         <Wordmark />
       </Link>
       <div className="w-full max-w-md animate-fade-up overflow-hidden rounded-[1.75rem] bg-card shadow-lift ring-1 ring-foreground/[0.05]">

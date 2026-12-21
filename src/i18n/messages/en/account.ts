@@ -8,7 +8,7 @@ const account = {
   confirmNewPassword: "Confirm new password",
   deleteAccount: "Delete account",
   deleteMessage: "Your profile, closet, and personal documents are deleted. Trips that still have other travelers stay, with another admin in charge. Shared expenses keep a Deleted traveler so the balances still add up.",
-  languageHint: "The language Duffle uses for you, including emails and notifications.",
+  languageHint: "The language Packstork uses for you, including emails and notifications.",
   languageSaved: "Language updated",
 };
 

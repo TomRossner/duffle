@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "Спросить Duffle",
-  description: "Попросите изменить поездку. Duffle предложит изменения, и ничего не поменяется, пока вы их не добавите.",
+  title: "Спросить Packstork",
+  description: "Попросите изменить поездку. Packstork предложит изменения, и ничего не поменяется, пока вы их не добавите.",
   missing: {
     title: "Чего не хватает",
     none: "Явных пробелов нет.",
@@ -17,7 +17,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} идеи ещё не забронировано, а до поездки осталось дней: {days}.",
     },
     insurance: "Страховки для поездки пока нет.",
-    ask: "Попросить Duffle заполнить пробелы",
+    ask: "Попросить Packstork заполнить пробелы",
     askText: "Чего нам не хватает? Как закрыть эти пробелы?",
   },
   ask: {
@@ -31,7 +31,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "Спросить",
     sending: "Спрашиваем…",
     notConfigured: "Ассистенту нужно подключение к ИИ, а на этом сервере оно не настроено.",
-    privacy: "Duffle отправляет ИИ места, даты и брони поездки, без имён и email участников.",
+    privacy: "Packstork отправляет ИИ места, даты и брони поездки, без имён и email участников.",
   },
   requests: {
     title: "Предложения",
@@ -40,7 +40,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "Изучаем поездку…",
     searching: "Ищем: {query}",
     writing: "Пишем предложения…",
-    failed: "Duffle не смог ответить в этот раз. Спросите ещё раз.",
+    failed: "Packstork не смог ответить в этот раз. Спросите ещё раз.",
     stale: "Ответ занял слишком много времени и был остановлен. Спросите ещё раз.",
     discarded: "Отклонено",
   },
@@ -76,7 +76,7 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "Сначала напишите, что вам нужно.",
     limit: "Сегодня вы уже использовали все запуски планировщика и ассистента: {count}. Попробуйте завтра.",
-    busy: "Duffle ещё отвечает на предыдущий вопрос по этой поездке. Попробуйте через минуту.",
+    busy: "Packstork ещё отвечает на предыдущий вопрос по этой поездке. Попробуйте через минуту.",
     notFound: "Этого предложения больше нет.",
     notReady: "Это предложение ещё не готово.",
     nothingChosen: "Выберите хотя бы одно изменение.",

@@ -30,7 +30,7 @@ export function CalendarFeed({ url }: { url: string | null }) {
     { label: t("profile.apple"), href: webcal },
     {
       label: t("profile.outlook"),
-      href: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Duffle`,
+      href: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Packstork`,
     },
   ];
   return (

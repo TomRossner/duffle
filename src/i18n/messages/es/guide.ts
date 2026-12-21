@@ -10,7 +10,7 @@ const guide: Translation<Messages["guide"]> = {
     signIn: "Iniciar sesión",
     features: "Funciones",
     featuresTitle: "Todo lo que el viaje necesita, nada que no",
-    featuresIntro: "Cada parte de Duffle hace bien una cosa, y todos en el viaje ven lo mismo.",
+    featuresIntro: "Cada parte de Packstork hace bien una cosa, y todos en el viaje ven lo mismo.",
     map: {
       title: "Mapa",
       body: "Cada parada marcada, con indicaciones a un toque.",
@@ -65,18 +65,18 @@ const guide: Translation<Messages["guide"]> = {
   },
   how: {
     metaTitle: "Cómo funciona",
-    metaDescription: "Qué hace cada parte de Duffle y cómo usarla.",
-    heading: "Cómo funciona Duffle",
-    intro: "Duffle reúne todo el viaje en un solo lugar para todos los que van: el plan, el tiempo, el dinero, los documentos y el equipaje. Esto es lo que hace cada parte.",
+    metaDescription: "Qué hace cada parte de Packstork y cómo usarla.",
+    heading: "Cómo funciona Packstork",
+    intro: "Packstork reúne todo el viaje en un solo lugar para todos los que van: el plan, el tiempo, el dinero, los documentos y el equipaje. Esto es lo que hace cada parte.",
     gettingStarted: "Primeros pasos",
     steps: {
       create: {
         title: "Crea un viaje",
-        body: "Ponle nombre, fechas, los países que visitarás y la moneda en la que presupuesta el grupo. O deja que Duffle lo planifique: describe el viaje, compara tres planes con precios para cada destino y convierte uno en el viaje.",
+        body: "Ponle nombre, fechas, los países que visitarás y la moneda en la que presupuesta el grupo. O deja que Packstork lo planifique: describe el viaje, compara tres planes con precios para cada destino y convierte uno en el viaje.",
       },
       group: {
         title: "Suma al grupo",
-        body: "Invita por correo o comparte un enlace o un código QR. Cualquiera con una cuenta de Duffle puede unirse.",
+        body: "Invita por correo o comparte un enlace o un código QR. Cualquiera con una cuenta de Packstork puede unirse.",
       },
       plan: {
         title: "Planificad juntos",
@@ -94,7 +94,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "Inicio del viaje",
         body: "El panel del viaje: lo que viene, el progreso del equipaje, tu saldo, una semana de tiempo, los viajeros y la ruta.",
         p1: "Edita el viaje desde su portada y elige la estación de la portada o deja que siga las fechas y lugares del viaje. Los administradores también pueden eliminar el viaje ahí.",
-        p2: "Si mueves la fecha de inicio, Duffle ofrece mover con ella los planes, los alojamientos y los destinos. Los vuelos mantienen sus fechas.",
+        p2: "Si mueves la fecha de inicio, Packstork ofrece mover con ella los planes, los alojamientos y los destinos. Los vuelos mantienen sus fechas.",
         p3: "Las invitaciones pendientes aparecen en tu página de viajes hasta que las aceptes o rechaces.",
         p4: "Durante el viaje, el inicio del viaje se abre en Hoy: lo siguiente con cuenta atrás, el alojamiento de esta noche, el tiempo de hoy y tu próximo vuelo.",
         p5: "Copia el viaje desde su banner para planearlo otra vez en otras fechas, eligiendo qué lugares, planes, reservas y listas se copian. Las reservas copiadas aparecen como Aún sin reservar hasta que pulses Ya reservado.",
@@ -103,7 +103,7 @@ const guide: Translation<Messages["guide"]> = {
       map: {
         title: "Mapa",
         body: "Destinos con sus fechas, notas y actividades, marcados en un mapa compartido.",
-        p1: "Busca un lugar por su nombre para marcarlo. Duffle lo busca en Google Maps.",
+        p1: "Busca un lugar por su nombre para marcarlo. Packstork lo busca en Google Maps.",
         p2: "Añade actividades a un destino y etiquétalas para verlas de un vistazo.",
       },
       weather: {
@@ -119,8 +119,8 @@ const guide: Translation<Messages["guide"]> = {
         body: "Cada día del viaje como lista o calendario, con vuelos y planes en orden.",
         p1: "Los planes pueden tener horas, lugares, notas y etiquetas, durar todo el día o repetirse ciertos días.",
         p2: "Escribe un número de vuelo y una fecha y «Buscar» rellena la aerolínea, los aeropuertos, las terminales y las horas. Un vuelo con escala añade cada tramo.",
-        p3: "Duffle sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales.",
-        p4: "Si introduces un vuelo a mano, Duffle calcula la duración del vuelo con las zonas horarias de ambos aeropuertos.",
+        p3: "Packstork sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales.",
+        p4: "Si introduces un vuelo a mano, Packstork calcula la duración del vuelo con las zonas horarias de ambos aeropuertos.",
         p5: "Trenes, autobuses, ferris y coches de alquiler también son reservas, con la ruta, los horarios, la confirmación, los asientos y quién va.",
       },
       stays: {
@@ -130,21 +130,21 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
       },
       assistant: {
-        title: "Pregunta a Duffle",
+        title: "Pregunta a Packstork",
         body: "Un asistente para el viaje: pide un alojamiento más barato, una excursión de un día o un traslado al aeropuerto, y añade los cambios que te gusten.",
         p1: "Qué falta muestra noches sin alojamiento, vuelos sin forma de llegar o salir del aeropuerto, ideas sin reservar con el viaje cerca y la falta de seguro. No necesita IA.",
-        p2: "Pregunta con tus palabras. Duffle lee los lugares, fechas y reservas del viaje (nunca nombres ni correos), busca cuando puede y sugiere cambios con precios y enlaces.",
+        p2: "Pregunta con tus palabras. Packstork lee los lugares, fechas y reservas del viaje (nunca nombres ni correos), busca cuando puede y sugiere cambios con precios y enlaces.",
         p3: "Nada cambia hasta que alguien del viaje marca los cambios y los añade. Llegan como Sin reservar, y todos reciben un aviso.",
       },
       money: {
         title: "Dinero",
         body: "Gastos compartidos y saldos en Gastos, y los costes planeados antes del viaje en Presupuesto.",
         p1: "Añade un gasto, elige quién pagó y divídelo a partes iguales, por importes exactos o por porcentaje.",
-        p2: "Paga en otra moneda y Duffle la convierte al tipo de cambio.",
+        p2: "Paga en otra moneda y Packstork la convierte al tipo de cambio.",
         p3: "Registra un pago cuando alguien salda cuentas y los saldos se actualizan.",
         p4: "Las tablas de Presupuesto cubren vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
         p5: "Divide una tabla entre todos, entre viajeros elegidos o por porcentaje, introduce filas en cualquier moneda y ve la parte de cada viajero.",
-        p6: "Adjunta una foto o PDF del recibo a un gasto y Duffle rellena el comercio, el total, la moneda, la fecha y la categoría.",
+        p6: "Adjunta una foto o PDF del recibo a un gasto y Packstork rellena el comercio, el total, la moneda, la fecha y la categoría.",
         p7: "En Saldar cuentas, paga directamente con PayPal, Bit o PayBox si el otro viajero los añadió a su perfil.",
       },
       documents: {
@@ -156,7 +156,7 @@ const guide: Translation<Messages["guide"]> = {
       insurance: {
         title: "Seguro",
         body: "La póliza de cada viajero: aseguradora, fechas, número, coste y el archivo.",
-        p1: "Sube la póliza y Duffle lee la aseguradora, las fechas, el número y la prima.",
+        p1: "Sube la póliza y Packstork lee la aseguradora, las fechas, el número y la prima.",
       },
       packing: {
         title: "Equipaje",
@@ -170,7 +170,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Lo que hay que resolver antes del viaje, como la eSIM o el seguro, con recordatorios.",
         p1: "Un pendiente puede ser para todos, y cada uno marca el suyo, o para una sola persona.",
         p2: "Elige cuántos días antes del viaje vence. Si cambian las fechas del viaje, la fecha se mueve con ellas.",
-        p3: "Duffle avisa a quien aún no lo ha hecho el día que vence, y antes si añades recordatorios, a las 9:00 de su hora. Quien siga sin hacerlo recibe un último aviso el primer día del viaje.",
+        p3: "Packstork avisa a quien aún no lo ha hecho el día que vence, y antes si añades recordatorios, a las 9:00 de su hora. Quien siga sin hacerlo recibe un último aviso el primer día del viaje.",
       },
     },
     yourAccount: "En tu cuenta",
@@ -179,23 +179,23 @@ const guide: Translation<Messages["guide"]> = {
       closet: {
         title: "Armario",
         body: "La ropa y el equipo que tienes, con las temperaturas, el tiempo y las actividades para las que sirve cada prenda.",
-        p1: "Sube una foto y Duffle rellena la prenda por ti.",
+        p1: "Sube una foto y Packstork rellena la prenda por ti.",
         p2: "Tu armario te acompaña a cada viaje y alimenta las sugerencias de equipaje.",
       },
       documents: {
         title: "Documentos",
         body: "Pasaportes, DNI y permisos se quedan en tu cuenta, solo para ti.",
-        p1: "Sube una foto o un PDF y Duffle lee el tipo, el nombre, el número y las fechas.",
+        p1: "Sube una foto o un PDF y Packstork lee el tipo, el nombre, el número y las fechas.",
         p2: "Adjunta un documento a un viaje solo cuando ese viaje lo necesite.",
       },
       notifications: {
         title: "Notificaciones",
         body: "La campana muestra cambios del viaje, gastos nuevos, invitaciones y novedades de vuelos.",
-        p1: "Activa las alertas push una vez en el panel para recibirlas aunque Duffle esté cerrada. Cada dispositivo lo recuerda y puedes desactivarlas ahí cuando quieras.",
+        p1: "Activa las alertas push una vez en el panel para recibirlas aunque Packstork esté cerrada. Cada dispositivo lo recuerda y puedes desactivarlas ahí cuando quieras.",
       },
       app: {
         title: "Instala la app",
-        body: "Añade Duffle a tu pantalla de inicio o escritorio y se abrirá en su propia ventana, como cualquier otra app.",
+        body: "Añade Packstork a tu pantalla de inicio o escritorio y se abrirá en su propia ventana, como cualquier otra app.",
         p1: "Usa Instala la app en tu página de perfil. En iPhone, toca Compartir en Safari y luego Añadir a pantalla de inicio.",
         p2: "Sin conexión, la página sin conexión sigue mostrando los viajes en curso o que empiezan en dos semanas, con sus días, alojamientos y documentos adjuntos.",
       },
@@ -209,7 +209,7 @@ const guide: Translation<Messages["guide"]> = {
       },
     },
     readingTitle: "Leemos los archivos por ti.",
-    readingBody: "Allí donde subas un documento, una póliza, un recibo, una foto de ropa o una hoja de Excel, Duffle rellena el formulario por ti. Revisa lo que leyó antes de guardar.",
+    readingBody: "Allí donde subas un documento, una póliza, un recibo, una foto de ropa o una hoja de Excel, Packstork rellena el formulario por ti. Revisa lo que leyó antes de guardar.",
     goToTrips: "Ir a mis viajes",
   },
 };

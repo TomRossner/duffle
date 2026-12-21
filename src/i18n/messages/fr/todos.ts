@@ -15,7 +15,7 @@ const todos: Translation<Messages["todos"]> = {
   confirmDelete: "Voulez-vous vraiment supprimer « {name} » ?",
   empty: {
     title: "Rien à faire pour l’instant",
-    body: "Ajoutez par exemple configurer l’eSIM, souscrire l’assurance voyage ou réserver le transfert aéroport, et Duffle le rappellera à qui de droit.",
+    body: "Ajoutez par exemple configurer l’eSIM, souscrire l’assurance voyage ou réserver le transfert aéroport, et Packstork le rappellera à qui de droit.",
   },
   fields: {
     title: "Tâche",

@@ -17,7 +17,7 @@ export function AssistantPoller() {
   return null;
 }
 
-/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Duffle to fill these"). */
+/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Packstork to fill these"). */
 export function AskAssistantForm({ tripId, disabled }: { tripId: string; disabled: boolean }) {
   const t = useT("assistant");
   const [text, setText] = useState("");
@@ -27,7 +27,7 @@ export function AskAssistantForm({ tripId, disabled }: { tripId: string; disable
     return result;
   }, null);
   const box = useRef<HTMLTextAreaElement>(null);
-  // "Ask Duffle to fill these" fills the box from the What's missing card.
+  // "Ask Packstork to fill these" fills the box from the What's missing card.
   useEffect(() => {
     const fill = (event: Event) => {
       setText((event as CustomEvent<string>).detail);
@@ -91,7 +91,7 @@ export function AskAssistantForm({ tripId, disabled }: { tripId: string; disable
   );
 }
 
-/** Fills the question box with a request, for "Ask Duffle to fill these". */
+/** Fills the question box with a request, for "Ask Packstork to fill these". */
 export function PrefillButton({ text, children }: { text: string; children: React.ReactNode }) {
   return (
     <Button

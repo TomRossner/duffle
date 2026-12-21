@@ -11,7 +11,7 @@ const share: Translation<Messages["share"]> = {
     turnOff: "Desactivar",
     resetHint: "Un enlace nuevo deja de hacer funcionar el anterior.",
   },
-  readOnly: "Solo lectura. Compartido por los viajeros desde Duffle.",
+  readOnly: "Solo lectura. Compartido por los viajeros desde Packstork.",
   travelers: "Viajeros: {names}",
   route: "Ruta",
   bookings: "Vuelos y alojamientos",

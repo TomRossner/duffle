@@ -20,7 +20,7 @@ function tripPath(text: string) {
   }
 }
 
-/** Opens the camera and follows a scanned Duffle trip link. Shown on phone-sized screens only. */
+/** Opens the camera and follows a scanned Packstork trip link. Shown on phone-sized screens only. */
 export function ScanQrButton({ className }: { className?: string }) {
   const t = useT("trips");
   const tCommon = useT("common");

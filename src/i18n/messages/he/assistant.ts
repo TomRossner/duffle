@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "שאלו את Duffle",
-  description: "בקשו שינויים בטיול. Duffle מציע אותם, ושום דבר לא משתנה עד שתוסיפו אותם.",
+  title: "שאלו את Packstork",
+  description: "בקשו שינויים בטיול. Packstork מציע אותם, ושום דבר לא משתנה עד שתוסיפו אותם.",
   missing: {
     title: "מה חסר",
     none: "לא חסר שום דבר בולט.",
@@ -16,7 +16,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} רעיונות עוד לא הוזמנו, והטיול בעוד {days} ימים.",
     },
     insurance: "עדיין אין ביטוח נסיעות לטיול.",
-    ask: "בקשו מ-Duffle להשלים",
+    ask: "בקשו מ-Packstork להשלים",
     askText: "מה חסר לנו? איך אפשר להשלים את החסר?",
   },
   ask: {
@@ -30,7 +30,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "שאלו",
     sending: "שואלים…",
     notConfigured: "העוזר צריך חיבור ל-AI, והוא לא מוגדר בשרת הזה.",
-    privacy: "Duffle שולח ל-AI את המקומות, התאריכים וההזמנות של הטיול, בלי שמות או כתובות אימייל.",
+    privacy: "Packstork שולח ל-AI את המקומות, התאריכים וההזמנות של הטיול, בלי שמות או כתובות אימייל.",
   },
   requests: {
     title: "הצעות",
@@ -39,7 +39,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "קוראים את הטיול…",
     searching: "מחפשים: {query}",
     writing: "כותבים את ההצעות…",
-    failed: "Duffle לא הצליח לענות הפעם. נסו לשאול שוב.",
+    failed: "Packstork לא הצליח לענות הפעם. נסו לשאול שוב.",
     stale: "זה לקח יותר מדי זמן ונעצר. נסו לשאול שוב.",
     discarded: "נדחתה",
   },
@@ -73,7 +73,7 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "כתבו קודם מה אתם צריכים.",
     limit: "ניצלתם היום את {count} ההרצות של המתכנן והעוזר. נסו שוב מחר.",
-    busy: "Duffle עדיין עונה על השאלה הקודמת בטיול הזה. נסו שוב בעוד דקה.",
+    busy: "Packstork עדיין עונה על השאלה הקודמת בטיול הזה. נסו שוב בעוד דקה.",
     notFound: "ההצעה הזו כבר לא קיימת.",
     notReady: "ההצעה הזו עוד לא מוכנה.",
     nothingChosen: "בחרו לפחות שינוי אחד להוספה.",

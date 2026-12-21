@@ -140,7 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "Reise aktualisiert",
-    body: "{name} hat {item} über Frag Duffle hinzugefügt.",
+    body: "{name} hat {item} über Frag Packstork hinzugefügt.",
   },
   taskAdded: {
     title: "To-do hinzugefügt",
@@ -181,7 +181,7 @@ const notifications: Translation<Messages["notifications"]> = {
     pushReady: "Benachrichtigungen sind auf diesem Gerät an.",
     pushDenied: "Benachrichtigungen sind in den Browsereinstellungen blockiert.",
     pushUnsupported: "Dieser Browser kann keine Benachrichtigungen anzeigen.",
-    pushOffer: "Erhalte Benachrichtigungen auf diesem Gerät, auch wenn Duffle geschlossen ist.",
+    pushOffer: "Erhalte Benachrichtigungen auf diesem Gerät, auch wenn Packstork geschlossen ist.",
     turnOn: "Einschalten",
     turnOff: "Ausschalten",
     justNow: "gerade eben",

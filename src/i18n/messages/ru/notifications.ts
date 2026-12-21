@@ -146,7 +146,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "Поездка обновлена",
-    body: "{name}: добавлено «{item}» из «Спросить Duffle».",
+    body: "{name}: добавлено «{item}» из «Спросить Packstork».",
   },
   taskAdded: {
     title: "Добавлено дело",
@@ -191,7 +191,7 @@ const notifications: Translation<Messages["notifications"]> = {
     pushReady: "Уведомления включены на этом устройстве.",
     pushDenied: "Уведомления заблокированы в настройках браузера.",
     pushUnsupported: "Этот браузер не может показывать уведомления.",
-    pushOffer: "Получайте уведомления на этом устройстве, даже когда Duffle закрыт.",
+    pushOffer: "Получайте уведомления на этом устройстве, даже когда Packstork закрыт.",
     turnOn: "Включить",
     turnOff: "Выключить",
     justNow: "только что",

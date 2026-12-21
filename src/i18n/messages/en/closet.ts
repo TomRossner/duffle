@@ -61,7 +61,7 @@ const closet = {
   },
   emptyState: {
     title: "Your closet is empty",
-    body: "Add the clothes and gear you travel with. Upload a photo and Duffle fills in the details, then your trips use the closet to suggest what to pack.",
+    body: "Add the clothes and gear you travel with. Upload a photo and Packstork fills in the details, then your trips use the closet to suggest what to pack.",
   },
 };
 

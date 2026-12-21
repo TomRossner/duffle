@@ -11,7 +11,7 @@ const share: Translation<Messages["share"]> = {
     turnOff: "כיבוי",
     resetHint: "קישור חדש מבטל את הקודם.",
   },
-  readOnly: "לצפייה בלבד. שותף על ידי המטיילים מ־Duffle.",
+  readOnly: "לצפייה בלבד. שותף על ידי המטיילים מ־Packstork.",
   travelers: "מטיילים: {names}",
   route: "מסלול",
   bookings: "טיסות ולינה",

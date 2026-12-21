@@ -8,7 +8,7 @@ const share = {
     turnOff: "Turn off",
     resetHint: "A new link stops the old one from working.",
   },
-  readOnly: "Read-only. Shared by the travelers from Duffle.",
+  readOnly: "Read-only. Shared by the travelers from Packstork.",
   travelers: "Travelers: {names}",
   route: "Route",
   bookings: "Flights and stays",

@@ -339,7 +339,7 @@ export default async function ProfilePage() {
           render={<Link href="/how-it-works" />}
         >
           <CircleHelp />
-          {t("howDuffleWorks")}
+          {t("howPackstorkWorks")}
         </Button>
         <SignOutButton label={tCommon("logOut")} className="h-11 w-full px-4 text-base sm:h-9 sm:w-auto sm:text-sm" />
       </div>

@@ -64,7 +64,7 @@ const closet: Translation<Messages["closet"]> = {
   },
   emptyState: {
     title: "Votre penderie est vide",
-    body: "Ajoutez les vêtements et l’équipement avec lesquels vous voyagez. Importez une photo et Duffle remplit les détails ; vos voyages s’en servent ensuite pour suggérer quoi emporter.",
+    body: "Ajoutez les vêtements et l’équipement avec lesquels vous voyagez. Importez une photo et Packstork remplit les détails ; vos voyages s’en servent ensuite pour suggérer quoi emporter.",
   },
 };
 

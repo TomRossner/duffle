@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5faf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1c19" media="(prefers-color-scheme: dark)" />
-    <title>Duffle · Offline</title>
+    <title>Packstork · Offline</title>
     <link rel="icon" href="/icons/icon-192.png" />
     <style>
       :root {
@@ -77,18 +77,18 @@
     <main>
       <img src="/icons/icon-192.png" alt="" />
       <h1 id="title">You're offline</h1>
-      <p id="body">Duffle needs a connection to load your trips. Check your connection and try again.</p>
+      <p id="body">Packstork needs a connection to load your trips. Check your connection and try again.</p>
       <button id="retry" type="button">Try again</button>
     </main>
     <script>
       // The language comes from the duffle-locale cookie the app sets, then the device.
       var text = {
-        en: ["You're offline", "Duffle needs a connection to load your trips. Check your connection and try again.", "Try again"],
-        he: ["אין חיבור לאינטרנט", "Duffle צריך חיבור כדי לטעון את הטיולים שלך. בדקו את החיבור ונסו שוב.", "נסו שוב"],
-        es: ["Sin conexión", "Duffle necesita conexión para cargar tus viajes. Revisa tu conexión e inténtalo de nuevo.", "Reintentar"],
-        fr: ["Vous êtes hors ligne", "Duffle a besoin d'une connexion pour charger vos voyages. Vérifiez votre connexion et réessayez.", "Réessayer"],
-        de: ["Du bist offline", "Duffle braucht eine Verbindung, um deine Reisen zu laden. Prüfe deine Verbindung und versuche es erneut.", "Erneut versuchen"],
-        ru: ["Нет подключения", "Duffle нужно подключение, чтобы загрузить ваши поездки. Проверьте подключение и попробуйте снова.", "Повторить"],
+        en: ["You're offline", "Packstork needs a connection to load your trips. Check your connection and try again.", "Try again"],
+        he: ["אין חיבור לאינטרנט", "Packstork צריך חיבור כדי לטעון את הטיולים שלך. בדקו את החיבור ונסו שוב.", "נסו שוב"],
+        es: ["Sin conexión", "Packstork necesita conexión para cargar tus viajes. Revisa tu conexión e inténtalo de nuevo.", "Reintentar"],
+        fr: ["Vous êtes hors ligne", "Packstork a besoin d'une connexion pour charger vos voyages. Vérifiez votre connexion et réessayez.", "Réessayer"],
+        de: ["Du bist offline", "Packstork braucht eine Verbindung, um deine Reisen zu laden. Prüfe deine Verbindung und versuche es erneut.", "Erneut versuchen"],
+        ru: ["Нет подключения", "Packstork нужно подключение, чтобы загрузить ваши поездки. Проверьте подключение и попробуйте снова.", "Повторить"],
       };
       var saved = (document.cookie.match(/(?:^|; )duffle-locale=([^;]+)/) || [])[1];
       var lang = saved || (navigator.language || "en").slice(0, 2);

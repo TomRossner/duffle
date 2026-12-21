@@ -63,7 +63,7 @@ const PLAYBOOKS: Record<Purpose, string> = {
   other: "General trip: cover getting there and back, where to stay, and getting around.",
 };
 
-const INSTRUCTIONS = `You plan trips for Duffle, a group trip planner. From the traveler's brief, build complete plan options and save each one with savePlanOption.
+const INSTRUCTIONS = `You plan trips for Packstork, a group trip planner. From the traveler's brief, build complete plan options and save each one with savePlanOption.
 
 How to work:
 1. Read the brief and the note below on which place this run plans.

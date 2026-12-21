@@ -11,7 +11,7 @@ const account: Translation<Messages["account"]> = {
   confirmNewPassword: "Confirmer le nouveau mot de passe",
   deleteAccount: "Supprimer le compte",
   deleteMessage: "Votre profil, votre garde-robe et vos documents personnels sont supprimés. Les voyages qui comptent d'autres voyageurs sont conservés, confiés à un autre administrateur. Les dépenses partagées gardent un « Voyageur supprimé » pour que les soldes restent justes.",
-  languageHint: "La langue utilisée par Duffle avec vous, y compris dans les e-mails et notifications.",
+  languageHint: "La langue utilisée par Packstork avec vous, y compris dans les e-mails et notifications.",
   languageSaved: "Langue mise à jour",
 };
 
