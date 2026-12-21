@@ -21,6 +21,7 @@ import { createPolicy, deletePolicy, scanPolicy, updatePolicy } from "@/lib/acti
 import { INSURANCE_TYPES } from "@/lib/constants";
 import { useLocale, useT } from "@/i18n/client";
 import type { Translator } from "@/i18n/translate";
+import { isolateName } from "@/lib/bidi";
 import { cn, formatMoney } from "@/lib/utils";
 
 const menuItemClass =
@@ -193,7 +194,7 @@ function PolicyFields({
         <Select name="userId" defaultValue={defaults?.userId}>
           {members.map((member) => (
             <option key={member.id} value={member.id}>
-              {member.name}
+              {isolateName(member.name)}
             </option>
           ))}
         </Select>

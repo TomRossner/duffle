@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import { createTask, deleteTask, setTaskDone, updateTask } from "@/lib/actions/tasks";
+import { isolateName } from "@/lib/bidi";
 import type { TaskMember, TaskView } from "@/lib/task-views";
 import { DAYS_BEFORE_PRESETS, EARLY_REMINDERS } from "@/lib/trip-tasks";
 import { cn } from "@/lib/utils";
@@ -320,7 +321,7 @@ function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: 
           ) : null}
           {members.map((member) => (
             <option key={member.id} value={member.id}>
-              {member.id === userId ? `${member.name} (${t("who.you")})` : member.name}
+              {member.id === userId ? `${isolateName(member.name)} (${t("who.you")})` : isolateName(member.name)}
             </option>
           ))}
         </Select>

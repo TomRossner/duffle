@@ -30,6 +30,7 @@ import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { StayLinksField } from "@/components/stay-links";
 import { TransportFields } from "@/components/transport-form";
+import { isolateName } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
 
 type PlanKindId = (typeof PLAN_KINDS)[number]["id"];
@@ -797,7 +798,7 @@ function StayFields({
           <option value="">{t("form.none")}</option>
           {destinations.map((destination) => (
             <option key={destination.id} value={destination.id}>
-              {destination.name}
+              {isolateName(destination.name)}
             </option>
           ))}
         </Select>

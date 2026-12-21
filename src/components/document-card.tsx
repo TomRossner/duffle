@@ -14,6 +14,7 @@ import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/comp
 import { Input } from "@/components/ui/input";
 import { deleteDocument, updateDocument } from "@/lib/actions/documents";
 import { useT } from "@/i18n/client";
+import { isolateName } from "@/lib/bidi";
 import { DOCUMENT_KINDS, documentKindLabel } from "@/lib/constants";
 
 const menuItemClass =
@@ -275,7 +276,7 @@ export function DocumentCard({
                   <Select name="userId" defaultValue={document.userId}>
                     {members.map((member) => (
                       <option key={member.id} value={member.id}>
-                        {member.name}
+                        {isolateName(member.name)}
                       </option>
                     ))}
                   </Select>

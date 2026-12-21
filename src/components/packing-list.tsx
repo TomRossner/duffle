@@ -50,6 +50,7 @@ import {
   type SuggestClothesStep,
 } from "@/lib/suggest-clothes-steps";
 import { useT } from "@/i18n/client";
+import { isolateName } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
 
 function useLabels() {
@@ -277,7 +278,7 @@ function SharedList({
               <Select value={selectedBagId} onChange={(event) => setBagId(event.target.value)}>
                 {bags.map((bag) => (
                   <option key={bag.id} value={bag.id}>
-                    {bag.name}
+                    {isolateName(bag.name)}
                   </option>
                 ))}
               </Select>
@@ -510,7 +511,7 @@ function SuggestClothes({ tripId, bags }: { tripId: string; bags: PackingBag[] }
             >
               {bags.map((bag) => (
                 <option key={bag.id} value={bag.id}>
-                  {bag.name}
+                  {isolateName(bag.name)}
                 </option>
               ))}
             </Select>
@@ -1004,7 +1005,7 @@ function AddItemForm({
             <option value="">{t("item.none")}</option>
             {closet.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name}
+                {isolateName(item.name)}
               </option>
             ))}
           </Select>
@@ -1085,7 +1086,7 @@ function ItemFields({
             {defaultBagOption ? <option value="">{t("shared.defaultBag")}</option> : null}
             {bags.map((bag) => (
               <option key={bag.id} value={bag.id}>
-                {bag.name}
+                {isolateName(bag.name)}
               </option>
             ))}
           </Select>

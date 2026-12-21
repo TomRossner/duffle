@@ -123,7 +123,8 @@ export function CheckList({
             value={option.id}
             defaultChecked={checkedIds ? checkedIds.includes(option.id) : defaultChecked}
           />
-          <bdi>{option.label}</bdi>
+          {/* A flex box, so a label with a photo in it is centered by its height and not set on the text line. */}
+          <bdi className="flex items-center">{option.label}</bdi>
         </label>
       ))}
     </div>

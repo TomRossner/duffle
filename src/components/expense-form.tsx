@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
+import { isolateName } from "@/lib/bidi";
 import { useKeptForm } from "@/lib/use-kept-form";
 
 type Member = { id: string; name: string; imageKey?: string | null };
@@ -166,7 +167,7 @@ export function ExpenseForm({
           <Select name="paidById" defaultValue={shown.paidById ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
-                {member.name}
+                {isolateName(member.name)}
               </option>
             ))}
           </Select>

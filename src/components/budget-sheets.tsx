@@ -27,6 +27,7 @@ import {
 } from "@/lib/actions/budget-sheets";
 import { useLocale, useT } from "@/i18n/client";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
+import { isolateName } from "@/lib/bidi";
 import { effectiveSplit, isEveryoneEvenly, splitRow, type BudgetSplit } from "@/lib/budget-split";
 import { formatDateRange } from "@/lib/dates";
 import { cn, formatMoney, roundMoney } from "@/lib/utils";
@@ -254,7 +255,7 @@ function RowFields({
             <option value="">—</option>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
-                {member.name}
+                {isolateName(member.name)}
               </option>
             ))}
           </Select>

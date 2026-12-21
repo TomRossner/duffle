@@ -7,6 +7,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { Input } from "@/components/ui/input";
 import { createDocument } from "@/lib/actions/documents";
 import { useT } from "@/i18n/client";
+import { isolateName } from "@/lib/bidi";
 import { DOCUMENT_KINDS, documentKindLabel } from "@/lib/constants";
 
 export function DocumentFormToggle({
@@ -46,7 +47,7 @@ export function DocumentFormToggle({
             <Select name="userId" defaultValue={currentUserId}>
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
-                  {member.name}
+                  {isolateName(member.name)}
                 </option>
               ))}
             </Select>

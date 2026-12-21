@@ -140,7 +140,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
         title={t("head.title")}
         description={t("head.intro")}
         actions={
-          <TabsList>
+          <TabsList className="w-full sm:w-fit">
             <TabsTrigger value="actual">
               <ReceiptText aria-hidden />
               {t("tabs.actual")}

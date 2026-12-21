@@ -20,6 +20,7 @@ import { createStay } from "@/lib/actions/schedule";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import type { Translator } from "@/i18n/translate";
+import { isolateName } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
 
 const menuItemClass =
@@ -318,7 +319,7 @@ export function StayFormToggle({
               <option value="">{t("form.none")}</option>
               {destinations.map((destination) => (
                 <option key={destination.id} value={destination.id}>
-                  {destination.name}
+                  {isolateName(destination.name)}
                 </option>
               ))}
             </Select>

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
 import { createSettlement } from "@/lib/actions/expenses";
+import { isolateName } from "@/lib/bidi";
 import { useKeptForm } from "@/lib/use-kept-form";
 
 export function SettlementForm({
@@ -46,7 +47,7 @@ export function SettlementForm({
           <Select name="fromUserId" defaultValue={defaults?.fromUserId ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
-                {member.name}
+                {isolateName(member.name)}
               </option>
             ))}
           </Select>
@@ -55,7 +56,7 @@ export function SettlementForm({
           <Select name="toUserId" defaultValue={defaults?.toUserId ?? members[1]?.id ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
-                {member.name}
+                {isolateName(member.name)}
               </option>
             ))}
           </Select>
