@@ -7,6 +7,8 @@ const nav: Translation<Messages["nav"]> = {
   documents: "Dokumente",
   profile: "Profil",
   howItWorks: "So funktioniert's",
+  privacy: "Datenschutz",
+  terms: "Nutzungsbedingungen",
   tripSections: "Bereiche der Reise",
   overview: "Übersicht",
   map: "Karte",

@@ -4,6 +4,8 @@ const nav = {
   documents: "Documents",
   profile: "Profile",
   howItWorks: "How it works",
+  privacy: "Privacy",
+  terms: "Terms",
   tripSections: "Trip sections",
   overview: "Trip home",
   map: "Map",

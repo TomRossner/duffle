@@ -4,6 +4,7 @@ import type { Translation } from "@/i18n/translate";
 const auth: Translation<Messages["auth"]> = {
   home: "Packstork-Startseite",
   orEmail: "oder mit E-Mail fortfahren",
+  legalNote: "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> zu. Die <privacy>Datenschutzerklärung</privacy> erklärt, wie deine Daten verwendet werden.",
   continueGoogle: "Weiter mit Google",
   email: "E-Mail",
   password: "Passwort",

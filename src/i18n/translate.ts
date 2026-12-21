@@ -106,6 +106,11 @@ function richNodes(text: string, values: RichValues, keyPrefix = ""): ReactNode[
   return nodes;
 }
 
+/** Text with markup that isn't in the message files, such as the pages in src/legal. */
+export function richText(text: string, values: RichValues): ReactNode {
+  return createElement(Fragment, null, ...richNodes(text, values));
+}
+
 export function createTranslator<N extends Namespace>(
   locale: Locale,
   messages: Messages | Translation<Messages>,
@@ -122,7 +127,7 @@ export function createTranslator<N extends Namespace>(
   t.rich = (key: string, values: RichValues = {}) => {
     const text = resolve(key, values);
     if (text === undefined) return `${namespace}.${key}`;
-    return createElement(Fragment, null, ...richNodes(text, values));
+    return richText(text, values);
   };
   t.has = (key: string) => resolve(key, { count: 1 }) !== undefined;
   t.dynamic = (key: string, values?: Values, fallback?: string) => {

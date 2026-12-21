@@ -80,6 +80,14 @@ export async function AuthShell({
               {children}
             </div>
             {footer ? <p className="text-center text-sm text-muted-foreground">{footer}</p> : null}
+            {google ? (
+              <p className="text-center text-xs text-pretty text-muted-foreground">
+                {t.rich("legalNote", {
+                  terms: (chunks) => <AuthLink href="/terms">{chunks}</AuthLink>,
+                  privacy: (chunks) => <AuthLink href="/privacy">{chunks}</AuthLink>,
+                })}
+              </p>
+            ) : null}
           </div>
         </div>
       </main>

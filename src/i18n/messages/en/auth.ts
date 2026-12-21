@@ -1,6 +1,7 @@
 const auth = {
   home: "Packstork home",
   orEmail: "or continue with email",
+  legalNote: "By continuing, you agree to the <terms>Terms of Use</terms>. The <privacy>Privacy Policy</privacy> explains how your data is used.",
   continueGoogle: "Continue with Google",
   email: "Email",
   password: "Password",

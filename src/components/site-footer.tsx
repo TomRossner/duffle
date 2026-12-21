@@ -6,6 +6,11 @@ import { cn } from "@/lib/utils";
 /** The line that closes a page: the logo, what Packstork is for, and the copyright. */
 export async function SiteFooter({ inApp = false }: { /** On signed-in pages: links the guide and clears the phone tab bar. */ inApp?: boolean }) {
   const [t, tn] = await Promise.all([getT("guide"), getT("nav")]);
+  const links = [
+    ...(inApp ? [{ href: "/how-it-works", label: tn("howItWorks") }] : []),
+    { href: "/privacy", label: tn("privacy") },
+    { href: "/terms", label: tn("terms") },
+  ];
   return (
     <footer
       className={cn(
@@ -16,14 +21,15 @@ export async function SiteFooter({ inApp = false }: { /** On signed-in pages: li
       <Wordmark className="opacity-80" />
       <div className="flex flex-col items-center gap-x-5 gap-y-2 sm:flex-row sm:flex-wrap sm:justify-end">
         <p>{t("landing.footer")}</p>
-        {inApp ? (
+        {links.map(({ href, label }) => (
           <Link
-            href="/how-it-works"
+            key={href}
+            href={href}
             className="rounded-md font-medium underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-4 focus-visible:ring-ring/30"
           >
-            {tn("howItWorks")}
+            {label}
           </Link>
-        ) : null}
+        ))}
         <p dir="ltr">© {new Date().getFullYear()} Packstork</p>
       </div>
     </footer>
