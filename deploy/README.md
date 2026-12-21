@@ -1,8 +1,8 @@
 # Deploying Packstork to a VPS
 
-This sets up `https://duffle.tomrossner.dev` on one Ubuntu VPS (Hostinger KVM, Ubuntu 22.04 or 24.04): nginx in front, the app on `127.0.0.1:3000` under systemd, Postgres on localhost, and uploads on disk.
+This sets up `https://packstork.tomrossner.dev` on one Ubuntu VPS (Hostinger KVM, Ubuntu 22.04 or 24.04): nginx in front, the app on `127.0.0.1:3000` under systemd, Postgres on localhost, and uploads on disk.
 
-Packstork used to be called Duffle. The domain, the server user, folders, database and service keep the name `duffle`.
+Packstork used to be called Duffle. The server user, folders, database and service keep the name `duffle`, and `duffle.tomrossner.dev` redirects here (`deploy/nginx/duffle.tomrossner.dev.conf`).
 
 ```
 /srv/duffle/
@@ -16,7 +16,7 @@ Packstork used to be called Duffle. The domain, the server user, folders, databa
 
 ## 1. DNS
 
-Add an `A` record for `duffle` in the `tomrossner.dev` zone pointing to the VPS IPv4 address (and `AAAA` for IPv6 if you use it). Wait until `dig +short duffle.tomrossner.dev` returns the VPS address.
+Add an `A` record for `packstork` in the `tomrossner.dev` zone pointing to the VPS IPv4 address (and `AAAA` for IPv6 if you use it). Wait until `dig +short packstork.tomrossner.dev` returns the VPS address.
 
 ## 2. Packages (as root)
 
@@ -74,11 +74,11 @@ Copy `/tmp/duffle/deploy/env.production.example` to `/srv/duffle/shared/.env` an
 chown duffle:duffle /srv/duffle/shared/.env && chmod 600 /srv/duffle/shared/.env
 ```
 
-In Google Cloud, add `https://duffle.tomrossner.dev/api/auth/callback/google` as an authorized redirect URI.
+In Google Cloud, add `https://packstork.tomrossner.dev/api/auth/callback/google` as an authorized redirect URI.
 
 Maps needs two keys, because place search and address lookup run on the server, which sends no referrer:
 
-- `GOOGLE_MAPS_API_KEY` (browser, loads the map): restrict to websites `https://duffle.tomrossner.dev/*` and to the Maps JavaScript API.
+- `GOOGLE_MAPS_API_KEY` (browser, loads the map): restrict to websites `https://packstork.tomrossner.dev/*` and to the Maps JavaScript API.
 - `GOOGLE_MAPS_SERVER_KEY` (server): restrict to IP addresses with the VPS IP, and to Places API (New) and Geocoding API.
 
 Enable all three APIs in the project: Maps JavaScript API, Places API (New), and Geocoding API.
@@ -97,10 +97,10 @@ The first run builds, applies all migrations, starts the service, and waits for 
 ## 7. nginx and HTTPS
 
 ```bash
-cp /tmp/duffle/deploy/nginx/duffle.tomrossner.dev.conf /etc/nginx/sites-available/
-ln -s /etc/nginx/sites-available/duffle.tomrossner.dev.conf /etc/nginx/sites-enabled/
+cp /tmp/duffle/deploy/nginx/packstork.tomrossner.dev.conf /etc/nginx/sites-available/
+ln -s /etc/nginx/sites-available/packstork.tomrossner.dev.conf /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
-certbot --nginx -d duffle.tomrossner.dev --redirect
+certbot --nginx -d packstork.tomrossner.dev --redirect
 ```
 
 Certbot adds the certificate and the HTTP to HTTPS redirect, and renews it automatically.
@@ -142,5 +142,5 @@ If the new release fails its health check, the script switches back to the previ
 ```bash
 systemctl status duffle
 journalctl -u duffle -f
-curl -s https://duffle.tomrossner.dev/api/health
+curl -s https://packstork.tomrossner.dev/api/health
 ```
