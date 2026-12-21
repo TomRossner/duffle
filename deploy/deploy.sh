@@ -4,7 +4,7 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/srv/duffle}"
-REPO="${REPO:-https://github.com/TomRossner/duffle.git}"
+REPO="${REPO:-https://github.com/TomRossner/packstork.git}"
 BRANCH="${BRANCH:-master}"
 PORT="${PORT:-3000}"
 KEEP="${KEEP:-5}"

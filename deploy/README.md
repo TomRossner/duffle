@@ -49,7 +49,7 @@ sudo -u duffle mkdir -p /srv/duffle/{releases,shared/uploads,backups}
 Get the deploy files from the repo:
 
 ```bash
-git clone --depth 1 https://github.com/TomRossner/duffle.git /tmp/duffle
+git clone --depth 1 https://github.com/TomRossner/packstork.git /tmp/duffle
 install -o duffle -g duffle -m 755 /tmp/duffle/deploy/deploy.sh /tmp/duffle/deploy/backup.sh /srv/duffle/
 ```
 
