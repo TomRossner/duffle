@@ -9,7 +9,7 @@ import { NumberStepper } from "@/components/number-stepper";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
-import { PURPOSES } from "@/lib/planner";
+import { PURPOSES, type TripBrief } from "@/lib/planner";
 
 function Section({
   id,
@@ -42,22 +42,24 @@ function Section({
   );
 }
 
-/** The trip planner's brief: who, when, where and why, budget and a few preferences. Submits to startPlan. */
-export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }) {
+/** The trip planner's brief: who, when, where and why, budget and a few preferences. Submits to startPlan. Starts from `brief` when changing one. */
+export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: string; brief?: TripBrief }) {
   const t = useT("planner");
-  const [dateMode, setDateMode] = useState<"exact" | "flexible">("exact");
-  const [purpose, setPurpose] = useState<string>("ski");
-  const [budgetMode, setBudgetMode] = useState<"perPerson" | "total" | "tiers">("perPerson");
-  const [children, setChildren] = useState(0);
+  const dates = brief?.dates;
+  const flexible = dates?.kind === "flexible" ? dates : null;
+  const [dateMode, setDateMode] = useState<"exact" | "flexible">(dates?.kind ?? "exact");
+  const [purpose, setPurpose] = useState<string>(brief?.purpose ?? "ski");
+  const [budgetMode, setBudgetMode] = useState<"perPerson" | "total" | "tiers">(brief?.budget.kind ?? "perPerson");
+  const [children, setChildren] = useState(brief?.childAges.length ?? 0);
 
   return (
     <>
       <Section id="plan-who" icon={Users} title={t("form.who")} hint={t("form.whoHint")}>
         <Field label={t("form.from")}>
-          <AirportInput name="origin" placeholder={t("form.fromPlaceholder")} required />
+          <AirportInput name="origin" defaultValue={brief?.origin} placeholder={t("form.fromPlaceholder")} required />
         </Field>
         <div className="grid gap-4 sm:grid-cols-3">
-          <NumberStepper label={t("form.adults")} name="adults" min={1} max={20} defaultValue={2} required />
+          <NumberStepper label={t("form.adults")} name="adults" min={1} max={20} defaultValue={brief?.adults ?? 2} required />
           <NumberStepper
             label={t("form.children")}
             name="children"
@@ -70,6 +72,7 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
           <Field label={t("form.childAges")} className={children === 0 ? "opacity-60" : undefined}>
             <Input
               name="childAges"
+              defaultValue={brief?.childAges.join(", ")}
               placeholder={children === 0 ? undefined : t("form.childAgesPlaceholder")}
               inputMode="numeric"
               autoComplete="off"
@@ -92,11 +95,14 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
             </label>
           ))}
         </div>
-        <TripDatesFields />
+        <TripDatesFields
+          defaultStart={dates?.kind === "flexible" ? dates.earliest : dates?.start}
+          defaultEnd={dates?.kind === "flexible" ? dates.latest : dates?.end}
+        />
         {dateMode === "flexible" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberStepper label={t("form.minNights")} name="minNights" min={1} max={60} defaultValue={5} required />
-            <NumberStepper label={t("form.maxNights")} name="maxNights" min={1} max={60} defaultValue={7} required />
+            <NumberStepper label={t("form.minNights")} name="minNights" min={1} max={60} defaultValue={flexible?.minNights ?? 5} required />
+            <NumberStepper label={t("form.maxNights")} name="maxNights" min={1} max={60} defaultValue={flexible?.maxNights ?? 7} required />
           </div>
         ) : null}
       </Section>
@@ -114,18 +120,18 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
         {purpose === "event" ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("form.eventName")}>
-              <Input name="eventName" placeholder={t("form.eventNamePlaceholder")} required maxLength={120} />
+              <Input name="eventName" defaultValue={brief?.event?.name} placeholder={t("form.eventNamePlaceholder")} required maxLength={120} />
             </Field>
             <Field label={t("form.eventDate")}>
-              <Input name="eventDate" type="date" required />
+              <Input name="eventDate" type="date" defaultValue={brief?.event?.date} required />
             </Field>
           </div>
         ) : null}
         <Field label={t("form.places")}>
-          <Input name="places" placeholder={t("form.placesPlaceholder")} autoComplete="off" />
+          <Input name="places" defaultValue={brief?.places.join(", ")} placeholder={t("form.placesPlaceholder")} autoComplete="off" />
         </Field>
         <Field label={t("form.placeHints")}>
-          <Input name="placeHints" placeholder={t("form.placeHintsPlaceholder")} maxLength={300} autoComplete="off" />
+          <Input name="placeHints" defaultValue={brief?.placeHints} placeholder={t("form.placeHintsPlaceholder")} maxLength={300} autoComplete="off" />
         </Field>
       </Section>
 
@@ -139,10 +145,18 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
             </Select>
           </Field>
           {budgetMode !== "tiers" ? (
-            <NumberStepper label={t("form.amount")} name="budgetAmount" min={100} max={1_000_000} step={100} required />
+            <NumberStepper
+              label={t("form.amount")}
+              name="budgetAmount"
+              min={100}
+              max={1_000_000}
+              step={100}
+              defaultValue={brief && brief.budget.kind !== "tiers" ? brief.budget.amount : undefined}
+              required
+            />
           ) : null}
           <Field label={t("form.currency")}>
-            <CurrencySelect name="currency" defaultValue={defaultCurrency} />
+            <CurrencySelect name="currency" defaultValue={brief?.budget.currency ?? defaultCurrency} />
           </Field>
         </div>
       </Section>
@@ -150,7 +164,7 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
       <Section id="plan-prefs" icon={SlidersHorizontal} title={t("form.preferences")}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("form.stay")}>
-            <Select name="stay" defaultValue="any">
+            <Select name="stay" defaultValue={brief?.stay ?? "any"}>
               {(["any", "hotel", "apartment", "hostel", "chalet"] as const).map((value) => (
                 <option key={value} value={value}>
                   {t(`form.stays.${value}`)}
@@ -159,7 +173,7 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
             </Select>
           </Field>
           <Field label={t("form.car")}>
-            <Select name="car" defaultValue="maybe">
+            <Select name="car" defaultValue={brief?.car ?? "maybe"}>
               {(["maybe", "yes", "no"] as const).map((value) => (
                 <option key={value} value={value}>
                   {t(`form.cars.${value}`)}
@@ -168,7 +182,7 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
             </Select>
           </Field>
           <Field label={t("form.maxStops")}>
-            <Select name="maxStops" defaultValue="">
+            <Select name="maxStops" defaultValue={brief?.maxStops?.toString() ?? ""}>
               <option value="">{t("form.stops.any")}</option>
               <option value="0">{t("form.stops.direct")}</option>
               <option value="1">{t("form.stops.one")}</option>
@@ -176,7 +190,7 @@ export function PlanBriefFields({ defaultCurrency }: { defaultCurrency: string }
           </Field>
         </div>
         <Field label={t("form.note")}>
-          <Textarea name="note" rows={2} maxLength={500} placeholder={t("form.notePlaceholder")} />
+          <Textarea name="note" defaultValue={brief?.note} rows={2} maxLength={500} placeholder={t("form.notePlaceholder")} />
         </Field>
       </Section>
     </>

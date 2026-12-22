@@ -105,7 +105,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
         title={t("plan.title")}
         description={t("plan.summary", { travelers: String(travelers), origin: brief.data.origin })}
         actions={
-          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/trips/plan" />}>
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={`/trips/plan?from=${plan.id}`} />}>
             <ArrowLeft className="rtl:rotate-180" />
             {t("plan.back")}
           </Button>

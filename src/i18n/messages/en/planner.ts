@@ -2,8 +2,10 @@
 const planner = {
   entry: {
     title: "Plan it with Packstork",
-    body: "Say who's going, when and why. Packstork finds flights, stays and ways to get around, and suggests three priced plans for each place (budget, balanced and comfort) to turn into a trip.",
-    cta: "Plan a trip",
+    manual: "Fill it in yourself",
+    choose: "How to start the trip",
+    previous: "Previous option",
+    next: "Next option",
   },
   form: {
     title: "Plan a trip with Packstork",

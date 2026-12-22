@@ -4,8 +4,10 @@ import type { Translation } from "@/i18n/translate";
 const planner: Translation<Messages["planner"]> = {
   entry: {
     title: "Planéalo con Packstork",
-    body: "Di quién va, cuándo y por qué. Packstork busca vuelos, alojamientos y formas de moverte, y te propone tres planes con precio para cada destino (económico, equilibrado y cómodo) para convertir en un viaje.",
-    cta: "Planear un viaje",
+    manual: "Rellénalo a mano",
+    choose: "Cómo empezar el viaje",
+    previous: "Opción anterior",
+    next: "Opción siguiente",
   },
   form: {
     title: "Planea un viaje con Packstork",

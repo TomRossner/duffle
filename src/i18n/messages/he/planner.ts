@@ -4,8 +4,10 @@ import type { Translation } from "@/i18n/translate";
 const planner: Translation<Messages["planner"]> = {
   entry: {
     title: "תכננו עם Packstork",
-    body: "ספרו מי נוסע, מתי ולמה. Packstork מוצא טיסות, לינה ודרכים להתנייד, ומציע שלוש תוכניות עם מחירים לכל יעד (חסכונית, מאוזנת ונוחה) שאפשר להפוך לטיול.",
-    cta: "תכנון טיול",
+    manual: "מילוי ידני",
+    choose: "איך מתחילים את הטיול",
+    previous: "האפשרות הקודמת",
+    next: "האפשרות הבאה",
   },
   form: {
     title: "תכנון טיול עם Packstork",

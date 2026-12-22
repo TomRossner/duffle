@@ -371,7 +371,7 @@ function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: La
   return (
     <div className="grid gap-4">
       <div className="flex justify-end">
-        <div className="inline-flex rounded-full bg-secondary p-1" role="group" aria-label={t("board.layout")}>
+        <div className="flex w-full rounded-full bg-secondary p-1 sm:w-auto" role="group" aria-label={t("board.layout")}>
           {(
             [
               ["list", List, t("board.list")],
@@ -387,7 +387,7 @@ function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: La
                 setLayout(value);
               }}
               className={cn(
-                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors",
+                "inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors sm:h-8 sm:flex-none",
                 layout === value ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
               )}
             >
