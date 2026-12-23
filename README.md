@@ -15,69 +15,69 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### Plan a trip
 
-- **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare.
-- **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
-- **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
-- **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
-- **Ask Packstork.** An assistant on every trip finds what's missing and suggests changes. Nothing is added until a traveler approves it.
-- **Copy a trip.** Reuse an earlier trip on new dates and choose what comes along.
+- 🚀 **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare.
+- ⚖️ **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
+- 🏷️ **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
+- ✨ **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
+- 💬 **Ask Packstork.** An assistant on every trip finds what's missing and suggests changes. Nothing is added until a traveler approves it.
+- 📋 **Copy a trip.** Reuse an earlier trip on new dates and choose what comes along.
 
 ### Travel together
 
-- **Invites.** Admins invite people by email or with a join link.
-- **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on.
-- **To-dos.** Set them for everyone or one person, due a number of days before the trip, with reminders.
-- **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.
+- ✉️ **Invites.** Admins invite people by email or with a join link.
+- 🔔 **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on.
+- ✅ **To-dos.** Set them for everyone or one person, due a number of days before the trip, with reminders.
+- 👪 **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.
 
 ### Places, schedule and weather
 
-- **Map.** Search places with Google Maps and see them on the trip map.
-- **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans.
-- **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight.
-- **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out.
-- **Calendar feed.** Subscribe to your trips from Google Calendar, Apple Calendar or Outlook with a private link.
+- 🗺️ **Map.** Search places with Google Maps and see them on the trip map.
+- 🗓️ **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans.
+- ☀️ **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight.
+- 🌦️ **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out.
+- 📆 **Calendar feed.** Subscribe to your trips from Google Calendar, Apple Calendar or Outlook with a private link.
 
 ### Flights, stays and transport
 
-- **Flight lookup.** Fill in a flight from its number and date, including every leg when it stops on the way.
-- **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and everyone on board is told when times or terminals change.
-- **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers.
-- **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
+- 🔎 **Flight lookup.** Fill in a flight from its number and date, including every leg when it stops on the way.
+- ⏰ **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and everyone on board is told when times or terminals change.
+- 🚆 **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers.
+- 📌 **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
 
 ### Money
 
-- **Shared expenses.** Pay in any currency, converted to the trip currency, and split equally, by exact amounts or by percent.
-- **Receipts.** Attach a photo or PDF and let AI fill in the expense.
-- **Settle up.** See who owes what, pay with PayPal, Bit or PayBox, and record it.
-- **Budget sheets.** Plan flights, lodging, cars and custom tables, or import them from Excel.
+- 💸 **Shared expenses.** Pay in any currency, converted to the trip currency, and split equally, by exact amounts or by percent.
+- 🧾 **Receipts.** Attach a photo or PDF and let AI fill in the expense.
+- 🤝 **Settle up.** See who owes what, pay with PayPal, Bit or PayBox, and record it.
+- 📊 **Budget sheets.** Plan flights, lodging, cars and custom tables, or import them from Excel.
 
 ### Documents and packing
 
-- **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
-- **AI reading.** Fill in document and insurance details from an uploaded image or PDF.
-- **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
-- **Closet.** Save your clothes and get packing suggestions from the forecast and the day's plans.
-- **Packing lists.** Pack items into your own bags and keep a shared list for the group.
+- 📁 **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
+- 🤖 **AI reading.** Fill in document and insurance details from an uploaded image or PDF.
+- 🛂 **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
+- 👕 **Closet.** Save your clothes and get packing suggestions from the forecast and the day's plans.
+- 🧳 **Packing lists.** Pack items into your own bags and keep a shared list for the group.
 
 ### Your account and device
 
-- **Sign in** with Google or with email and password. Accounts are for people aged 16 and over.
-- **Six languages.** English, Hebrew, Spanish, French, German and Russian.
-- **Install it** as an app on a phone or computer.
-- **Offline trips.** Read trips that are on or start within two weeks without a connection. Signing out deletes the offline copy.
-- **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
+- 🔑 **Sign in** with Google or with email and password. Accounts are for people aged 16 and over.
+- 🌍 **Six languages.** English, Hebrew, Spanish, French, German and Russian.
+- 📲 **Install it** as an app on a phone or computer.
+- 📴 **Offline trips.** Read trips that are on or start within two weeks without a connection. Signing out deletes the offline copy.
+- 🔒 **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
 
 Some features need optional API keys, listed under [Run it locally](#run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset).
 
 ## Stack
 
-- [Next.js](https://nextjs.org) 16 and React 19
-- PostgreSQL with [Prisma](https://www.prisma.io) 7
-- [Auth.js](https://authjs.dev) (email and password, plus Google)
-- Tailwind CSS and Base UI
-- Optional AI features through the [Neon AI Gateway](https://neon.com) and the AI SDK
-- Uploads in `./uploads` locally, or any S3-compatible store such as Cloudflare R2. A file is deleted with the record that uses it (or when it is replaced), including when a trip or account is deleted
-- Installable as an app (PWA), with an offline page and optional push notifications
+- ⚡ [Next.js](https://nextjs.org) 16 and React 19
+- 🐘 PostgreSQL with [Prisma](https://www.prisma.io) 7
+- 🔐 [Auth.js](https://authjs.dev) (email and password, plus Google)
+- 🎨 Tailwind CSS and Base UI
+- 🧠 Optional AI features through the [Neon AI Gateway](https://neon.com) and the AI SDK
+- ☁️ Uploads in `./uploads` locally, or any S3-compatible store such as Cloudflare R2. A file is deleted with the record that uses it (or when it is replaced), including when a trip or account is deleted
+- 📱 Installable as an app (PWA), with an offline page and optional push notifications
 
 ## Run it locally
 
