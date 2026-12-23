@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/packstork-logo-dark.svg">
-    <img src="public/packstork-logo.svg" alt="Packstork" width="200">
+    <source media="(prefers-color-scheme: dark)" srcset="public/packstork-logo-horizontal-dark.svg">
+    <img src="public/packstork-logo-horizontal.svg" alt="Packstork" width="360">
   </picture>
 </p>
 
