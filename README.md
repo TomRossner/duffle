@@ -11,7 +11,7 @@
 
 Packstork is a shared trip planner. Create a trip, invite the people who are going, and keep the plan, the weather, the documents, the packing list, and who owes what in one account.
 
-## What you can do
+## 🧭 What you can do
 
 ### ✨ Plan a trip
 
@@ -67,7 +67,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Offline trips.** Read trips that are on or start within two weeks without a connection. Signing out deletes the offline copy.
 - **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
 
-Some features need optional API keys, listed under [Run it locally](#run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset).
+Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset).
 
 ## 🛠️ Stack
 
@@ -79,7 +79,7 @@ Some features need optional API keys, listed under [Run it locally](#run-it-loca
 - Uploads in `./uploads` locally, or any S3-compatible store such as Cloudflare R2. A file is deleted with the record that uses it (or when it is replaced), including when a trip or account is deleted
 - Installable as an app (PWA), with an offline page and optional push notifications
 
-## Run it locally
+## 💻 Run it locally
 
 You need Node.js 20.19 or newer and either Docker or a local PostgreSQL you start with `npm run db:local`.
 
@@ -135,7 +135,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `node scripts/build-flight-data.mjs` | Regenerates the airport and airline data behind flight autocomplete |
 | `node scripts/build-visa-data.mjs` | Regenerates the entry requirements behind a trip's visa notes, from the Passport Index CSV |
 
-## Production
+## 🚀 Production
 
 A single VPS can run `npm run build` and `npm run start` behind HTTPS. Set `AUTH_URL` to that public `https` origin and `AUTH_SECRET` to a long random string.
 
